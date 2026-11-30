@@ -1398,6 +1398,7 @@ void Spinner::Decrement() {
 }
 
 void Spinner::SetValue(float value) {
+    if (this->value != value) onChange.Arm();
     this->value = value;
     if ((hasMin && value < minValue) || (hasMax && value > maxValue)) {
         CPPFX_WARN("In Spinner " + ID + ": value set outside range.");
@@ -1596,6 +1597,11 @@ std::string Spinner::GetClassID() {
 }
 
 // --- EditableSpinner ---
+
+void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
+    Spinner::GetCallbacks(out);
+    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover, &editArea.onChange, &editArea.onSubmit, &editArea.onResize});
+}
 
 void EditableSpinner::SetValue(float value) {
     Spinner::SetValue(value);

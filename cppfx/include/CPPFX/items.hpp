@@ -1758,6 +1758,8 @@ public:
         decrementButton.SetX(xAnchor + width + editArea.border.GetThickness());
     }
 
+    void GetCallbacks(std::vector<Callback*>& out) override;
+
     void DrawMyself(float elapsedTime) const override;
     void DoFocusAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
