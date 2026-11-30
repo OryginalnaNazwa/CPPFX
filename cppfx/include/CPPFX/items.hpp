@@ -33,14 +33,14 @@ namespace CPPFX {
 /**
  *  @class Label
  *  @brief A simple text displayer.
- *  @details Displays the text. Position is based on alignment. Default alignment is CENTRE. Has border. By default consumes clicks.
+ *  @details Displays the text. Position is based on alignment. Default alignment is CENTRE. Has border. By default doesn't consume clicks.
  */
 class Label : public TextItem {
 public:
 
     Alignment alignment;
 
-    Label() : Item("Label"), TextItem("Label"), alignment(Alignment::CENTRE) {colour.SetColour(BLANK);}
+    Label() : Item("Label"), TextItem("Label"), alignment(Alignment::CENTRE) {colour.SetColour(BLANK); LetClicksThrough();}
 
     /**
      *  @brief Draws a rectangle and text in it.
