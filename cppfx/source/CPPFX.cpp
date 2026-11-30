@@ -123,7 +123,7 @@ void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) 
 
 void GUI::DefocusItems() {
     for (auto& [key, item] : Items) {
-        item->Defocus();
+        if (item->IsFocused()) item->Defocus();
     }
 }
 
