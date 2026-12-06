@@ -202,10 +202,16 @@ void TextItem::SyncUtf8() {
 
 //--- Container ---
 
-const std::unordered_set<std::string> Container::CONTAINERS = {"AnchorPane", "VBox", "HBox", "Workspace"};
+void Container::OrderIfContainer(Item* item) {
+    if (auto container = dynamic_cast<Container*>(item)) {
+        container->Order();
+    }
+}
 
-bool Container::IsContainer(const std::string& fxID) {
-    return CONTAINERS.contains(fxID);
+void Container::OrderImmediatelyIfContainer(Item* item) {
+    if (auto container = dynamic_cast<Container*>(item)) {
+        container->SetPositionsOfItems();
+    }
 }
 
 void Container::DoNotOrder() {

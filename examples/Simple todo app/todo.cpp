@@ -47,7 +47,7 @@ void LoadFromFile(CPPFX::GUI& gui) {
         if (press == "1") { // theres probably a better way to do it, but that's what I got to work
             added->SetPressed(true);
         } else added->SetPressed(false);
-        gui.GetVBox(CPPFX::GUI::GetAutomaticIDPrefix() + CPPFX::VBox::GetClassID())->AddItem(added); // automatic prefix + class name is the auto-generated ID for the first widget of this type. Next one would be GUI_AUTO_VBox1 and so on.
+        gui.GetVBox(CPPFX::GUI::GetAutomaticIDPrefix() + CPPFX::VBox::GetClassID() + "_0")->AddItem(added); // automatic prefix + class name + _0 is the auto-generated ID for the first widget of this type. Next one would be GUI_AUTO_VBox_1 and so on.
     }
 }
 

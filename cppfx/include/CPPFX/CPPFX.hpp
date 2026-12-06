@@ -32,7 +32,7 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 35
+#define CPPFX_VERSION_MINOR 36
 #define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
@@ -58,13 +58,8 @@ public:
 
     /**
      *  @brief Default constructor for GUI.
-     *  @details Screen based starts at false. Sets items counters to 0.
      */
-    GUI() : screenBased(false) {
-        for (auto& id : FXIDs) {
-            ItemsCounter.insert({id, 0}); // sets all the counters to 0
-        }
-    }
+    GUI() : screenBased(false) {}
 
     /**
      *  @brief Calls Close()
@@ -92,8 +87,8 @@ public:
      *  @details If the parameter is empty, ID is created automatically.
      *  @param ID ID of the created item, defaults to empty.
      *  @returns a pointer to the newly created item.
-     *  @warning Do not use the auto-generated prefix ("GUI_AUTO_") as a parameter, it's reserved. See: GetAutomaticPrefix()
-     *  @throws std::invalid_argument if ID is taken
+     *  @throws std::invalid_argument if ID is taken or starts with the automatic prefix ("GUI_AUTO_"), see GetAutomaticIDPrefix
+     *  @throws std::runtime_error if the widget has no fxID
      *  @tparam T widget type, must be derived from Item.
      */
     template <typename T>
@@ -108,8 +103,7 @@ public:
      *  @brief Adds a widget of this type.
      *  @param ID ID of the created item. Defaults to "", the library creates the ID then.
      *  @returns raw pointer to the created item, owned by GUI. Valid until Close or RemoveItem.
-     *  @throws std::invalid_argument if ID is taken
-     *  @warning Do not use the auto-generated prefix ("GUI_AUTO_") as a parameter, it's reserved.
+     *  @throws std::invalid_argument if ID is taken or starts with the automatic prefix ("GUI_AUTO_")
      *  @see AddItem
      */
     TextField* AddTextField(const std::string& ID = "");
@@ -450,8 +444,7 @@ public:
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
      * @param fxID widget type name
-     * @return number of widgets created
-     * @throws std::invalid_argument if such fxID doesn't exist
+     * @return number of how many widgets of this type were created or 0 if there weren't any (or fxID is invalid)
      */
     size_t GetTotalItemCount(const std::string& fxID) const;
 
@@ -471,32 +464,17 @@ public:
 
     /**
      * @brief Checks whether the item of specified ID is a container.
-     * @see GetContainersFxIDs
      * @param ID ID of the item to be checked
      * @returns true if the item is a container.
-     * @throws std::out_of_range if item doesn't exist.
+     * @see GetItem
      */
     bool IsItemContainer(const std::string& ID) const;
-
     /**
-     *  @brief Checks whether the widget type is a container
-     *  @param fxID widget type name, e.g "VBox"
+     *  @brief Checks whether the item is a container
+     *  @param item pointer to an item
      *  @returns true if it is a container
      */
-    static bool IsContainer(const std::string& fxID);
-    /**
-     * @brief Checks whether the ID is one of the library's internal use identifiers.
-     * @details fxIDs are the names of the classes of widgets.
-     * @param fxID string to be checked.
-     * @returns true if it is an fxID
-     */
-    static bool IsFxID(const std::string& fxID);
-
-    /**
-     *  @brief Returns the names of all widget types the GUI can create.
-     *  @returns an unordered set of fxIDs.
-     */
-    static const std::unordered_set<std::string>& GetFxIDs();
+    static bool IsContainer(const Item* item);
 
     /**
      *  @brief Grabs IDs of all items currently in GUI.
@@ -508,7 +486,7 @@ public:
      *  @brief Returns the prefix used to create IDs when user has specified none.
      *  @returns the prefix (GUI_AUTO_)
      */
-    static const std::string& GetAutomaticIDPrefix();
+    static std::string GetAutomaticIDPrefix();
 
     /**
      *  @brief Checks whether the given ID has been generated automatically.
@@ -517,12 +495,6 @@ public:
      *  @returns true if yes.
      */
     static bool IsIDAutomatic(const std::string& ID);
-
-    /**
-     *  @brief Gives a set of containers fxIDs.
-     *  @returns a set of names of containers.
-     */
-    static const std::unordered_set<std::string>& GetContainersFxIDs();
 
     /**
      *  @brief Overrides the items so all work in Screen coordinates.
@@ -576,18 +548,14 @@ private:
     void CreateItem(std::unique_ptr<Item>& item);
     /**
      *  @brief Creates an ID for a new item.
-     *  @details The default ID follows a pattern: GUI_AUTO_ + fxID + number of items of this type created so far (first item doesn't get any number), e.g GUI_AUTO_Label, GUI_AUTO_Label1...
+     *  @details The default ID follows a pattern: GUI_AUTO_ + fxID + _ + number of items of this type created so far, e.g GUI_AUTO_Label_0, GUI_AUTO_Label_1...
      *  @param item unique pointer to the newly created item.
      *  @param ID ID to be given to the new item. If empty, an automatic ID is generated.
-     *  @throws std::invalid_argument on duplicate IDs
+     *  @throws std::invalid_argument on duplicate IDs or if ID would collide with automatic ones
+     *  @throws std::runtime_error if a widget created lacks fxID
+     *  @see GetAutomaticIDPrefix
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
-
-    static const std::unordered_set<std::string> FXIDs; ///< list of widget names
-
-    static const std::string AUTOMATIC_ID_PREFIX; ///< prefix of every automatic ID
-
-    static const std::unordered_set<std::string> CONTAINERS; ///< list of which widgets are containers
 
     std::vector<std::string> ArmedCallbacksIDs;
     std::vector<std::unique_ptr<Item>> graveyard;
