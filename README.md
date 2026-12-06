@@ -72,6 +72,7 @@ You can also create your own ones:
 - define static `GetClassID()` for proper error reports if something goes wrong
 - every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least.
 
+Built-in widgets:
 - Label
 - TextField
 - PasswordField
