@@ -1363,19 +1363,25 @@ public:
      */
     enum TrailingZeros { KEEP, TRIM_WHOLE, TRIM };
 
-    static constexpr int MAX_PRECISION = 9; ///< floats don't hold more digits than that
+    static constexpr int MAX_PRECISION = 9; ///< enough digits to tell any two floats apart
 
     /**
      *  @param precision number of decimals, 0 - 9
      *  @param zeros what happens to trailing zeros
      *  @throws std::out_of_range if precision is outside 0 - 9
+     *  @note Prints a warning if precision is above 7.
+     *  @see SetPrecision
      */
     explicit NumberFormat(int precision = 2, TrailingZeros zeros = TrailingZeros::TRIM_WHOLE);
 
     /**
      *  @brief Sets the number of decimals.
+     *  @details A float holds about 7 significant digits, counting both sides of the point,
+     *           so decimals past that are noise. Up to 9 is accepted, as 9 digits are enough
+     *           to tell any two floats apart.
      *  @param digits 0 - 9
      *  @throws std::out_of_range if digits is outside 0 - 9
+     *  @note Prints a warning if digits is above 7.
      */
     void SetPrecision(int digits);
     /**
@@ -1391,6 +1397,8 @@ public:
      *  @returns current trailing zeros mode
      */
     TrailingZeros GetTrailingZeros() const;
+
+    bool operator==(const NumberFormat&) const = default; ///< same precision and trailing zeros mode
 
     /**
      *  @brief Formats a value with this format's settings.
@@ -1416,6 +1424,21 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static std::string Format(float value, int precision, TrailingZeros zeros);
+
+    /**
+     *  @brief Rounds a value to this format's precision.
+     *  @param value value to round
+     *  @returns the value as Format shows it, NaN and infinities unchanged
+     */
+    float Round(float value) const;
+    /**
+     *  @brief Rounds a value to a number of decimals.
+     *  @param value value to round
+     *  @param precision number of decimals, 0 - 9
+     *  @returns the value as Format shows it, NaN and infinities unchanged
+     *  @throws std::out_of_range if precision is outside 0 - 9
+     */
+    static float Round(float value, int precision);
 
 private:
     int precision;               ///< number of decimals

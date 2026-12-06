@@ -79,15 +79,14 @@ int main() {
     CPPFX::GUI gui;
 
     auto nodeChoice   = gui.AddSpinner();
-    nodeChoice->SetMin(); nodeChoice->SetMinValue(0.0f);
-    nodeChoice->SetMax();
+    nodeChoice->SetLowerBound(0.0f);
 
     auto lengthChoice = gui.AddEditableSpinner();
-    lengthChoice->SetMin(); lengthChoice->SetMinValue(1.0f);
+    lengthChoice->SetLowerBound(1.0f);
 
     auto angleChoice  = gui.AddEditableSpinner();
-    angleChoice->SetMin();  angleChoice->SetMinValue(0.0f);
-    angleChoice->SetMax();  angleChoice->SetMaxValue(360.0f);
+    angleChoice->SetLowerBound(0.0f);
+    angleChoice->SetUpperBound(360.0f);
     angleChoice->AllowWrap();
 
     auto nodeLabel   = gui.AddLabel();  nodeLabel->SetText("Active node index");
@@ -129,7 +128,8 @@ int main() {
     angleChoice->SetValue(nodes[0].angle);
 
     while (!WindowShouldClose()) {
-        nodeChoice->SetMaxValue((float)nodes.size() - 1);
+        nodeChoice->SetUpperBound((float)nodes.size() - 1);
+        nodeChoice->Clamp(); // bounds don't move the value on their own - removing the top node needs this
         int idx = (int)nodeChoice->GetValue();
 
         if (idx != prevIdx) {

@@ -341,7 +341,33 @@ public:
      *  @param origin starting point
      *  @throws std::invalid_argument if step is 0, or any argument is NaN or infinite
      */
-    static float RoundTo(float value, float step, float origin);
+    static float Round(float value, float step, float origin);
+    /**
+     *  @brief Rounds the held value to what it should be by going n steps from origin.
+     *  @details Goes through SetValue.
+     *  @see Round
+     */
+    virtual void RoundTo(float step, float origin);
+    /**
+     *  @brief Goes one step from a value to the next point of the grid made by step and origin.
+     *  @details A value off the grid goes to the nearest grid point in that direction - with step 5
+     *           and origin 0, 7 goes to 10 and, with step -5, to 5. A value less than GRID_TOLERANCE
+     *           of a step off the grid counts as on it, so float drift doesn't skip or repeat a point.
+     *  @param value value to step from
+     *  @param step size of the step, negative to go down
+     *  @param origin a point of the grid
+     *  @returns the next grid point, infinite if that's past the float range
+     *  @throws std::invalid_argument if step is 0, or any argument is NaN or infinite
+     */
+    static float Step(float value, float step, float origin);
+    /**
+     *  @brief Goes one step from the held value to the next point of the grid.
+     *  @details Goes through SetValue. Does nothing if the step goes past the float range.
+     *  @see Step
+     */
+    virtual void StepTo(float step, float origin);
+
+    static constexpr float GRID_TOLERANCE = 0.001f; ///< fraction of a step a value can be off the grid and still count as on it
     /**
      *  @brief Checks whether the given value is valid.
      *  @details Wrapper over std::isfinite.
@@ -364,7 +390,7 @@ public:
     static bool AreNearlyEqual(float a, float b, float tolerance);
     /**
      *  @brief Turns std::string into a float
-     *  @details Wrapper over std::from_chars.
+     *  @details Wrapper over std::from_chars. Also accepts a leading '+'.
      *  @param text text to be parsed into a number
      *  @returns std::nullopt if parsed value is invalid, float value otherwise
      */
@@ -485,6 +511,18 @@ public:
      *  @returns true if it is, false if it isn't or the bound is disabled
      */
     bool IsValueAtLowerBound(float value, float tolerance) const;
+    /**
+     *  @brief Checks whether the current value is at or above the upper bound.
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     *  @see IsValueAtUpperBound
+     */
+    bool IsAtUpperBound() const;
+    /**
+     *  @brief Checks whether the current value is at or below the lower bound.
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     *  @see IsValueAtLowerBound
+     */
+    bool IsAtLowerBound() const;
 
     /**
      *  @brief Clamps a value to given bounds.
@@ -497,6 +535,7 @@ public:
     static float ClampTo(float value, float lowerBound, float upperBound);
     /**
      *  @brief Gets a value clamped to enabled bounds
+     *  @details NaN and infinities are returned unchanged, so SetValue can reject them.
      *  @param value value to be clamped
      *  @returns clamped value
      *  @see ClampTo
@@ -506,6 +545,13 @@ public:
      *  @brief Clamps current value.
      */
     void Clamp();
+
+    /**
+     *  @brief Where a grid of steps starts.
+     *  @returns the lower bound if it's enabled, 0 otherwise
+     *  @see NumericValue::Step
+     */
+    virtual float GetGridOrigin() const;
 
 protected:
     /**

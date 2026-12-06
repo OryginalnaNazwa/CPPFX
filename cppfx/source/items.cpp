@@ -242,14 +242,11 @@ void NumericField::GetCallbacks(std::vector<Callback*>& out) {
 }
 
 void NumericField::SetValue(float value) {
-    if (!IsValidValue(value)) CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
-
     const bool wasArmed = onChange.IsArmed();
     const float oldValue = GetValue();
 
-    const std::string shown = numberFormat.Format(ClampValue(value));
-    NumericValue::SetValue(*StringToFloat(shown));
-    TextField::SetText(shown);
+    NumericValue::SetValue(numberFormat.Round(ClampValue(value)));
+    TextField::SetText(numberFormat.Format(this->value));
 
     if (!wasArmed && GetValue() == oldValue) onChange.Disarm();
 }
@@ -263,6 +260,10 @@ void NumericField::SetText(const std::string& text) {
 
 std::string NumericField::GetClassID() {
     return "NumericField";
+}
+
+void EmbeddedNumericField::DoFocusAction(float elapsedTime) {
+    if (IsFocused()) NumericField::DoFocusAction(elapsedTime);
 }
 
 //--- Button ---
@@ -1437,30 +1438,24 @@ std::string HBox::GetClassID() {
 //--- Spinner ---
 
 void Spinner::DrawMyself(float elapsedTime) const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
-    const std::string shown = (value == (int)value)
-        ? std::to_string((int)value)
-        : TextFormat("%.2f", value);
-    font.DrawAligned(shown, Alignment::CENTRE_LEFT,
-                     xAnchor + valueMargin, yAnchor, width - valueMargin, height);
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width - incrementButton.GetWidth(), height}, colour.GetColour());
+    font.DrawAligned(numberFormat.Format(value), Alignment::CENTRE_LEFT,
+                     xAnchor + valueMargin, yAnchor, width - valueMargin - incrementButton.GetWidth(), height);
 
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor, yAnchor, width, height);
+    showBorder.DrawMyself(xAnchor, yAnchor, width - incrementButton.GetWidth(), height);
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
 void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
         incrementButton.Focus();
-        const float old = value;
         incrementButton.onClick.ForceDo();
-        if (value != old) onChange.Arm();
     } else if (decrementButton.WasIClicked(mousePosition)) {
         decrementButton.Focus();
-        const float old = value;
         decrementButton.onClick.ForceDo();
-        if (value != old) onChange.Arm();
     }
     decrementButton.DoFocusAction(elapsedTime);
     incrementButton.DoFocusAction(elapsedTime);
@@ -1472,52 +1467,44 @@ void Spinner::DoFocusAction(float elapsedTime) {
 }
 
 bool Spinner::WasIClicked(Vector2 mousePosition) const {
-    float xClick = mousePosition.x, yClick = mousePosition.y;
-    if (xClick >= xAnchor && xClick <= (xAnchor + width + incrementButton.GetWidth()) && yClick >= yAnchor && yClick <= (yAnchor + height) ) {
-        return true;
-    }
-    return false;
+    const float right = incrementButton.GetX() + incrementButton.GetWidth();
+    return mousePosition.x >= xAnchor && mousePosition.x <= right
+        && mousePosition.y >= yAnchor && mousePosition.y <= yAnchor + height;
 }
 
 void Spinner::Increment() {
-    value += stepValue;
-    if (hasMax) {
-        if (value > maxValue) {
-            if (allowWrap && hasMin) {
-                value = minValue;
-            } else value = std::min(value, maxValue);
-        }
-    }
+    const float next = Step(value, stepValue, GetGridOrigin());
+    if (!IsValidValue(next)) return; // stepped past the float range
+    if (allowWrap && lowerBoundEnabled && upperBoundEnabled
+        && next > upperBound && !AreNearlyEqual(next, upperBound)) {
+        SetValue(lowerBound);
+    } else SetValue(next);
 }
 
 void Spinner::Decrement() {
-    value -= stepValue;
-    if (hasMin) {
-        if (value < minValue) {
-            if (allowWrap && hasMax) {
-                value = maxValue;
-            } else value = std::max(value, minValue);
-        }
-    }
+    const float next = Step(value, -stepValue, GetGridOrigin());
+    if (!IsValidValue(next)) return; // stepped past the float range
+    if (allowWrap && lowerBoundEnabled && upperBoundEnabled
+        && next < lowerBound && !AreNearlyEqual(next, lowerBound)) {
+        SetValue(upperBound);
+    } else SetValue(next);
 }
 
 void Spinner::SetValue(float value) {
-    if (this->value != value) onChange.Arm();
-    this->value = value;
-    if ((hasMin && value < minValue) || (hasMax && value > maxValue)) {
-        CPPFX_WARN("In Spinner " + ID + ": value set outside range.");
-    }
+    NumericValue::SetValue(numberFormat.Round(ClampValue(value)));
 }
 
 void Spinner::SetStep(float step) {
-    stepValue = step;
-    if (hasMin && hasMax && step > (maxValue - minValue)) {
-        CPPFX_WARN("In Spinner " + ID + ": step is more than the range from min to max.");
+    if (!IsValidValue(step) || step <= 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "step must be a positive finite number.");
     }
-}
-
-float Spinner::GetValue() const {
-    return value;
+    if (StringToFloat(numberFormat.Format(step)) != step) {
+        CPPFX_WARN("In " + GetFxID() + " " + ID + ": step has more decimals than numberFormat's precision - stepping might get stuck or skip values.");
+    }
+    stepValue = step;
+    if (lowerBoundEnabled && upperBoundEnabled && step > (upperBound - lowerBound)) {
+        CPPFX_WARN("In " + GetFxID() + " " + ID + ": step is more than the range from lower to upper bound.");
+    }
 }
 
 float Spinner::GetStep() const {
@@ -1526,8 +1513,8 @@ float Spinner::GetStep() const {
 
 void Spinner::SetX(float x) {
     Item::SetX(x);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() - incrementButton.GetWidth());
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() - decrementButton.GetWidth());
 }
 
 void Spinner::SetY(float y) {
@@ -1538,8 +1525,8 @@ void Spinner::SetY(float y) {
 
 void Spinner::SetWidth(float value) {
     Item::SetWidth(value);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() - incrementButton.GetWidth());
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() - decrementButton.GetWidth());
 }
 
 void Spinner::SetHeight(float value) {
@@ -1577,26 +1564,37 @@ bool Spinner::IsWrapAllowed() const {
 }
 
 void Spinner::Initialise() {
-    border.SetThickness(2.0f);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
-    incrementButton.SetY(yAnchor);
-    incrementButton.SetHeight(height / 2.0f);
-    incrementButton.SetWidth(75.0f);
-    incrementButton.SetText("/\\");
-    incrementButton.border.SetThickness(2.0f);
-    incrementButton.onClick.Set([this]() { Increment(); });
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetY(yAnchor + (height / 2.0f));
-    decrementButton.SetHeight(height / 2.0f);
-    decrementButton.SetWidth(75.0f);
-    decrementButton.SetText("\\/");
-    decrementButton.border.SetThickness(2.0f);
-    decrementButton.onClick.Set([this]() { Decrement(); });
+    const float DEFAULT_BORDER = 2.0f;
+    const float DEFAULT_BUTTON_SIZE = 75.0f;
+    const float HALFWAY_HEIGHT = height * 0.5f;
+    const float HOVER_COLOUR_BLEND = 0.25f;
 
-    decrementButton.hoveredColour.BlendTo(GREY, 0.25f);
-    incrementButton.hoveredColour.BlendTo(GREY, 0.25f);
+    showBorder.SetThickness(DEFAULT_BORDER);
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() + incrementButton.border.GetThickness());
+    incrementButton.SetY(yAnchor);
+    incrementButton.SetHeight(HALFWAY_HEIGHT);
+    incrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
+    incrementButton.SetText("/\\");
+    incrementButton.border.SetThickness(DEFAULT_BORDER);
+    incrementButton.onClick.Set([this]() { Increment(); });
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() + decrementButton.border.GetThickness());
+    decrementButton.SetY(yAnchor + HALFWAY_HEIGHT);
+    decrementButton.SetHeight(HALFWAY_HEIGHT);
+    decrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
+    decrementButton.SetText("\\/");
+    decrementButton.border.SetThickness(DEFAULT_BORDER);
+    decrementButton.onClick.Set([this]() { Decrement(); });
+    incrementButton.DoNotTruncate();
+    decrementButton.DoNotTruncate();
+    incrementButton.DoNotExpandToTextAutomatically();
+    decrementButton.DoNotExpandToTextAutomatically();
+
+    decrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);
+    incrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);
     decrementButton.SetHoverCallbacksToSwap();
     incrementButton.SetHoverCallbacksToSwap();
+
+    SetWidth(GetWidth() + DEFAULT_BUTTON_SIZE);
 }
 
 void Spinner::DoHoverAction(float /*elapsedTime*/, const Vector2 mousePosition) {
@@ -1622,20 +1620,7 @@ void Spinner::SetButtonsWidth(float value) {
     }
     incrementButton.SetWidth(value);
     decrementButton.SetWidth(value);
-}
-
-void Spinner::SetMaxValue(float value) {
-    maxValue = value;
-    if (minValue > maxValue) {
-        CPPFX_WARN("minValue greater than maxValue in Spinner " + ID);
-    }
-}
-
-void Spinner::SetMinValue(float value) {
-    minValue = value;
-    if (minValue > maxValue) {
-        CPPFX_WARN("minValue greater than maxValue in Spinner " + ID);
-    }
+    SetWidth(GetWidth());
 }
 
 void Spinner::SetToWorld() {
@@ -1650,50 +1635,12 @@ void Spinner::SetToScreen() {
     decrementButton.SetToScreen();
 }
 
-float Spinner::GetMaxValue() const {
-    return maxValue;
-}
-
-float Spinner::GetMinValue() const {
-    return minValue;
-}
-
-void Spinner::SetMaxLimit(const bool& flag) {
-    hasMax = flag;
-}
-
-void Spinner::SetMax() {
-    hasMax = true;
-}
-
-bool Spinner::HasMax() const {
-    return hasMax;
-}
-
-void Spinner::SetMinLimit(const bool& flag) {
-    hasMin = flag;
-}
-
-void Spinner::SetMin() {
-    hasMin = true;
-}
-
-bool Spinner::HasMin() const {
-    return hasMin;
-}
-
-bool Spinner::IsAtMax() const {
-    if (!hasMax) return false;
-    return maxValue == value;
-}
-
-bool Spinner::IsAtMin() const {
-    if (!hasMin) return false;
-    return minValue == value;
-}
-
 float Spinner::GetTotalWidth() const {
-    return Item::GetTotalWidth() + incrementButton.GetWidth();
+    return Item::GetTotalWidth() + (2.0f * showBorder.GetThickness());
+}
+
+float Spinner::GetTotalHeight() const {
+    return Item::GetTotalHeight() + (2.0f * showBorder.GetThickness());
 }
 
 std::string Spinner::GetClassID() {
@@ -1704,71 +1651,71 @@ std::string Spinner::GetClassID() {
 
 void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
     Spinner::GetCallbacks(out);
-    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover, &editArea.onChange, &editArea.onSubmit, &editArea.onResize});
+    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover,
+                           &editArea.onSubmit, &editArea.onInvalidInput});
+}
+
+void EditableSpinner::SyncEditArea() {
+    editArea.numberFormat = numberFormat;
+    editArea.upperBound = upperBound;
+    editArea.lowerBound = lowerBound;
+    editArea.upperBoundEnabled = upperBoundEnabled;
+    editArea.lowerBoundEnabled = lowerBoundEnabled;
+    editArea.border = showBorder;
+    editArea.colour = colour;
+    editArea.font = font;
+    editArea.SetTextMargin(valueMargin);
+}
+
+void EditableSpinner::CommitEditArea() {
+    if (!editArea.IsFocused()) return;
+    editArea.Defocus();
+    SetValue(editArea.GetValue()); // also shows the value again if the text was left empty
 }
 
 void EditableSpinner::SetValue(float value) {
+    SyncEditArea();
     Spinner::SetValue(value);
-    editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
+    editArea.SetValue(this->value);
 }
 
 void EditableSpinner::DrawMyself(float elapsedTime) const {
     editArea.DrawMyself(elapsedTime);
-    editArea.border.DrawMyself(xAnchor, yAnchor, width, height);
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor, yAnchor, width + incrementButton.GetWidth() + editArea.border.GetThickness(), height);
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
+}
+
+void EditableSpinner::DoPassiveAction(float elapsedTime) {
+    Spinner::DoPassiveAction(elapsedTime);
+    if (editArea.numberFormat != numberFormat && !editArea.IsFocused()) SetValue(value);
+    SyncEditArea();
 }
 
 void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
+        CommitEditArea();
         incrementButton.Focus();
-        const float old = value;
         incrementButton.onClick.ForceDo();
-        if (value != old) onChange.Arm();
-        editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
-        editArea.Defocus();
     } else if (decrementButton.WasIClicked(mousePosition)) {
+        CommitEditArea();
         decrementButton.Focus();
-        editArea.Defocus();
-        const float old = value;
         decrementButton.onClick.ForceDo();
-        if (value != old) onChange.Arm();
-        editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
     } else if (editArea.WasIClicked(mousePosition)) {
         editArea.Focus();
-        editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
     } else {
-        if (editArea.IsFocused()) {
-            float old = value;
-            try {
-                value = std::stof(editArea.GetText());
-            } catch (const std::invalid_argument&) {
-                //do nothing. Doesn't change the value.
-            } catch (const std::out_of_range&) {
-                value = editArea.GetText().starts_with('-') ? std::numeric_limits<float>::lowest()
-                                                            : std::numeric_limits<float>::max();
-            }
-            if (hasMax && value >= maxValue) {
-                value = maxValue;
-            } else if (hasMin && value <= minValue) {
-                value = minValue;
-            }
-            if (old != value) onChange.Arm();
-            editArea.Defocus();
-        }
+        CommitEditArea();
     }
-    decrementButton.DoFocusAction(elapsedTime);
-    incrementButton.DoFocusAction(elapsedTime);
-    editArea.DoFocusAction(elapsedTime);
+    DoFocusAction(elapsedTime);
 }
 
 void EditableSpinner::DoFocusAction(float elapsedTime) {
-    if (!IsFocused()) editArea.Defocus();
     incrementButton.DoFocusAction(elapsedTime);
     decrementButton.DoFocusAction(elapsedTime);
+    const bool wasEditing = editArea.IsFocused();
     editArea.DoFocusAction(elapsedTime);
+    if (wasEditing && !editArea.IsFocused()) SetValue(editArea.GetValue()); // submitted
 }
 
 void EditableSpinner::SetX(float x) {
@@ -1783,7 +1730,7 @@ void EditableSpinner::SetY(float y) {
 
 void EditableSpinner::SetWidth(float value) {
     Spinner::SetWidth(value);
-    editArea.SetWidth(width);
+    editArea.SetWidth(width - incrementButton.GetWidth());
 }
 
 void EditableSpinner::SetHeight(float value) {
@@ -1792,35 +1739,13 @@ void EditableSpinner::SetHeight(float value) {
 }
 
 void EditableSpinner::SetValueMargin(float value) {
-    if (value < 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Negative value margin");
-    }
+    Spinner::SetValueMargin(value);
     editArea.SetTextMargin(value);
 }
 
-float EditableSpinner::GetValueMargin() const {
-    return editArea.GetTextMargin();
-}
-
 void EditableSpinner::Defocus() {
-    editArea.Defocus();
+    CommitEditArea();
     Spinner::Defocus();
-    float old = value;
-    try {
-        value = std::stof(editArea.GetText());
-    } catch (const std::invalid_argument&) {
-        //no need to reset the value if it didn't change
-    } catch (const std::out_of_range&) {
-        value = editArea.GetText().starts_with('-') ? std::numeric_limits<float>::lowest()
-                                                    : std::numeric_limits<float>::max();
-    }
-    if (hasMax && value >= maxValue) {
-        value = maxValue;
-    } else if (hasMin && value <= minValue) {
-        value = minValue;
-    }
-    if (old != value) onChange.Arm();
-    editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
 }
 
 void EditableSpinner::SetToWorld() {

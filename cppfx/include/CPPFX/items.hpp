@@ -145,10 +145,13 @@ protected:
  */
 class EmbeddedTextField : public TextField, public virtual Embedded {
 public:
-
-    EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
+    friend class ComboBox;
+    friend class SearchableDropDown;
 
     void DoFocusAction(float elapsedTime) override;
+
+protected:
+    EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
 };
 
 /**
@@ -263,6 +266,37 @@ protected:
 };
 
 /**
+ *  @class EmbeddedNumericField
+ *  @brief NumericField used as a part of composite widgets.
+ *  @details numberFormat, the bounds and the value setters are hidden - the composite keeps them in step with its own.
+ *  @see Embedded
+ */
+class EmbeddedNumericField : public NumericField, public virtual Embedded {
+public:
+    friend class EditableSpinner;
+
+    void DoFocusAction(float elapsedTime) override;
+
+protected:
+    EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
+
+    using NumericField::numberFormat;
+    using NumericField::SetValue;
+    using NumericField::SetValueSafe;
+    using NumericField::SetValueFromString;
+    using NumericField::SetText;
+    using NumericField::SetUpperBound;
+    using NumericField::SetLowerBound;
+    using NumericField::EnableUpperBound;
+    using NumericField::DisableUpperBound;
+    using NumericField::SetUpperBoundEnabled;
+    using NumericField::EnableLowerBound;
+    using NumericField::DisableLowerBound;
+    using NumericField::SetLowerBoundEnabled;
+    using NumericField::Clamp;
+};
+
+/**
  * @class Button
  * @brief A single click pushable item.
  * @details Shows pressedColour for a moment after a click. Has border.
@@ -292,10 +326,12 @@ public:
  */
 class EmbeddedButton : public Button, public virtual Embedded {
 public:
-
-    EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
+    friend class Spinner;
 
     void DoFocusAction(float elapsedTime) override;
+
+protected:
+    EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
 };
 
 /**
@@ -1675,36 +1711,41 @@ public:
 /**
  *  @class Spinner
  *  @brief A value picker. Use buttons to increase or decrease value.
- *  @details Can wrap around. Composed of buttons. Has border. Has font. Min and max values can be set. Bounds are inclusive.
+ *  @details Can wrap around. Composed of buttons. Has border. Has font. Bounds come from NumericBounds and are inclusive.
+ *           Steps land on a grid counted from the lower bound if it's enabled, otherwise from 0 - with step 5 and
+ *           no lower bound, 7 goes up to 10 and down to 5. The value is shown with numberFormat.
+ *           Width includes the buttons.
  */
-class Spinner : virtual public Item {
+class Spinner : virtual public Item, public virtual NumericBounds {
 public:
     EmbeddedButton incrementButton;
     EmbeddedButton decrementButton;
 
     Font font;
+    Border showBorder; ///< border around the shown value
 
     Spinner()
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), value(0.0f), stepValue(1.0f),
-            hasMin(false), hasMax(false), minValue(0.0f), maxValue(100.0f), allowWrap(false)  {
-                Initialise();
+        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            Initialise();
     }
     explicit Spinner(const std::string& /*fxID*/)
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), value(0.0f), stepValue(1.0f),
-            hasMin(false), hasMax(false), minValue(0.0f), maxValue(100.0f), allowWrap(false) {
-                Initialise();
+        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            Initialise();
     }
 
     void DrawMyself(float elapsedTime) const override;
     void DoFocusAction(float elapsedTime) override;
     /**
      *  @brief Checks whether the buttons were clicked and calls their callback.
-     *  @details Calls onChange if value has changed.
      */
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
-    bool WasIClicked(Vector2 mousePosition) const override;
     void DoHoverAction(float elapsedTime, const Vector2 mousePosition) override;
     void Dehover() override;
+    /**
+     *  @see Item::WasIClicked
+     *  @details Reaches the buttons' right edge, past width by showBorder's thickness.
+     */
+    bool WasIClicked(Vector2 mousePosition) const override;
 
     void GetCallbacks(std::vector<Callback*>& out) override;
 
@@ -1713,76 +1754,30 @@ public:
 
     /**
      *  @brief Sets the current value.
-     *  @note Prints a warning if the value is outside the enabled bounds. It's set anyway.
+     *  @details Clamps to the enabled bounds, then rounds to numberFormat's precision, so the
+     *           value is always what's shown. Calls onChange only if the value changed.
+     *  @param value new value
+     *  @throws std::invalid_argument if the value is NaN or infinite
      */
-    virtual void SetValue(float value);
-    float GetValue() const;
+    void SetValue(float value) override;
     /**
      *  @brief Sets by how much will the value be incremented/decremented after a button press.
-     *  @note Prints a warning if the step is bigger than max - min, with both bounds enabled.
+     *  @param step new step, positive
+     *  @throws std::invalid_argument if the step isn't positive, or is NaN or infinite
+     *  @note Prints a warning if the step has more decimals than numberFormat's precision - the value
+     *        is rounded after every step, so it would get stuck or skip.
+     *  @note Prints a warning if the step is bigger than the range between the enabled bounds.
      */
     void SetStep(float step);
     float GetStep() const;
+    /**
+     *  @brief Makes the value wrap around between the bounds.
+     *  @details Going past the upper bound gives the lower one and the other way round. Needs both bounds enabled.
+     */
     void AllowWrap();
     void StopWrapping();
     void SetWrap(const bool flag);
     bool IsWrapAllowed() const;
-
-    /**
-     *  @brief Sets max value.
-     *  @param value new value to be set
-     *  @details Doesn't enable the bound - see SetMax. Max below min isn't supported.
-     *  @note Prints a warning if max is below min.
-     */
-    void SetMaxValue(float value);
-    /**
-     *  @brief Gets max value.
-     *  @returns maxValue
-     */
-    float GetMaxValue() const;
-    /**
-     *  @brief Sets min value.
-     *  @param value new value to be set
-     *  @details Doesn't enable the bound - see SetMin. Min above max isn't supported.
-     *  @note Prints a warning if min is above max.
-     */
-    void SetMinValue(float value);
-    /**
-     *  @brief Gets min value.
-     *  @returns minValue
-     */
-    float GetMinValue() const;
-    /**
-     *  @brief Sets a flag to enable/disable upper limit
-     *  @param flag whether to enable or disable (true or false)
-     */
-    void SetMaxLimit(const bool& flag);
-    /**
-     *  @brief Enables upper bound.
-     */
-    void SetMax();
-    bool HasMax() const;
-    /**
-     *  @brief Sets a flag to enable/disable lower limit
-     *  @param flag whether to enable or disable (true or false)
-     */
-    void SetMinLimit(const bool& flag);
-    /**
-     *  @brief Enables lower bound.
-     */
-    void SetMin();
-    bool HasMin() const;
-
-    /**
-     *  @brief Checks whether the current value is at max.
-     *  @returns False if max limit is not enabled or if value is lower than max
-     */
-    bool IsAtMax() const;
-    /**
-     *  @brief Checks whether the current value is at min.
-     *  @returns False if min limit is not enabled or if value is greater than min
-     */
-    bool IsAtMin() const;
 
     /**
      *  @brief Sets the distance between limits and the value display.
@@ -1804,7 +1799,7 @@ public:
     void SetY(float y) override;
     /**
      *  @see Item::SetWidth
-     *  @details Moves the buttons to the new right edge.
+     *  @details Width includes the buttons, so the shown value gets what's left. Moves the buttons to the new right edge.
      */
     void SetWidth(float value) override;
     /**
@@ -1815,6 +1810,7 @@ public:
 
     /**
      *  @brief Sets the width of the buttons.
+     *  @details Keeps the total width - the shown value gets the difference.
      *  @param value new width of the buttons
      *  @throws std::invalid_argument if value is negative.
      */
@@ -1822,9 +1818,14 @@ public:
 
     /**
      *  @see Item::GetTotalWidth
-     *  @details width + buttons width
+     *  @details width, plus showBorder and border on both sides
      */
     float GetTotalWidth() const override;
+    /**
+     *  @see Item::GetTotalHeight
+     *  @details height, plus showBorder and border on both sides
+     */
+    float GetTotalHeight() const override;
 
     /**
      *  @see Item::GetClassID()
@@ -1834,49 +1835,54 @@ public:
 protected:
     float valueMargin; ///< distance between value and border
 
-    float value; ///< current value
     float stepValue; ///< single press increase/decrease
-    bool hasMin; ///< does have a lower bound
-    bool hasMax; ///< does have an upper bound
-    float minValue; ///< value of the lower bound
-    float maxValue; ///< value of the upper bound
     bool allowWrap; ///< causes overflow and underflow of values: max + step = min, min - step = max.
 
     void Initialise(); ///< Sets up buttons
-    void Increment(); ///< Increases value by stepValue
-    void Decrement(); ///< Decreases value by stepValue
-
+    void Increment(); ///< Goes one step up the grid
+    void Decrement(); ///< Goes one step down the grid
 };
 
 /**
  *  @class EditableSpinner
  *  @brief Spinner in which you can enter a value.
- *  @details Composed of a Spinner and a TextField.
+ *  @details Composed of a Spinner and a NumericField. The text is read when the field loses focus or is
+ *           submitted, and before a button press, so typing 5 and pressing up gives 6. Text that isn't
+ *           a number keeps the previous value and arms editArea.onInvalidInput.
+ *           editArea keeps the spinner's value, bounds, numberFormat, showBorder, colour, font and value margin - set them on the spinner.
  */
 class EditableSpinner : virtual public Item, public Spinner {
 public:
-    EmbeddedTextField editArea;
+    EmbeddedNumericField editArea;
 
     EditableSpinner() : Item("EditableSpinner"), Spinner("EditableSpinner") {
         editArea.SetX(xAnchor);
         editArea.SetY(yAnchor);
-        editArea.SetWidth(width);
+        editArea.SetWidth(width - incrementButton.GetWidth());
         editArea.SetHeight(height);
         editArea.border.SetThickness(2.0f);
-        editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
         editArea.font.SetFontSize(font.GetFontSize());
-        incrementButton.SetX(xAnchor + width + editArea.border.GetThickness());
-        decrementButton.SetX(xAnchor + width + editArea.border.GetThickness());
+        SyncEditArea();
+        editArea.SetValue(value);
     }
 
+    /**
+     *  @see Item::GetCallbacks
+     *  @details Adds editArea's callbacks, onInvalidInput included.
+     */
     void GetCallbacks(std::vector<Callback*>& out) override;
 
     void DrawMyself(float elapsedTime) const override;
+    /**
+     *  @brief Copies the spinner's settings into editArea.
+     *  @details When numberFormat has changed, the value is set again, so it's rounded to the new precision. Not while typing.
+     *  @see SyncEditArea
+     */
+    void DoPassiveAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
     /**
-     *  @brief Defocuses and loads value.
-     *  @details Keeps the old value on invalid input. A number too big for a float becomes the float max and too small becomes lowest. Then clamps to the enabled bounds. Calls onChange if the value has changed.
+     *  @brief Defocuses and reads the text, if it was being edited.
      */
     void Defocus() override;
 
@@ -1905,7 +1911,7 @@ public:
     void SetHeight(float value) override;
     /**
      *  @see Spinner::SetValue
-     *  @details Puts the value into the text field
+     *  @details Puts the value into the text field.
      */
     void SetValue(float value) override;
 
@@ -1914,16 +1920,15 @@ public:
      *  @details Sets editArea's text margin.
      */
     void SetValueMargin(float margin) override;
-    /**
-     *  @see Spinner::GetValueMargin
-     *  @details Returns editArea's text margin.
-     */
-    float GetValueMargin() const override;
 
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
+
+private:
+    void SyncEditArea(); ///< copies bounds, numberFormat, showBorder, colour, font and value margin into editArea, without warnings. Not the value - SetValue does that
+    void CommitEditArea(); ///< if editArea is being edited, defocuses it and takes its value
 };
 
 /**

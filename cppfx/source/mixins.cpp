@@ -212,11 +212,31 @@ float NumericValue::GetValue() const {
     return value;
 }
 
-float NumericValue::RoundTo(float value, float step, float origin) {
-    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) throw std::invalid_argument("In NumericValue::RoundTo - invalid arguments");
-    if (step == 0.0f) throw std::invalid_argument("In NumericValue::RoundTo - step equal to 0");
+float NumericValue::Round(float value, float step, float origin) {
+    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) {
+        CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "Round", "arguments must be finite numbers.");
+    }
+    if (step == 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "Round", "step equal to 0.");
     const float k = std::round((value - origin) / step);
     return origin + (k * step);
+}
+
+void NumericValue::RoundTo(float step, float origin) {
+    SetValue(Round(value, step, origin));
+}
+
+float NumericValue::Step(float value, float step, float origin) {
+    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) {
+        CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "Step", "arguments must be finite numbers.");
+    }
+    if (step == 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "Step", "step equal to 0.");
+    const float shifted = value + (step * (0.5f + GRID_TOLERANCE));
+    if (!IsValidValue(shifted)) return shifted;
+    return Round(shifted, step, origin);
+}
+
+void NumericValue::StepTo(float step, float origin) {
+    SetValueSafe(Step(value, step, origin));
 }
 
 bool NumericValue::IsValidValue(float value) {
@@ -236,6 +256,10 @@ std::optional<float> NumericValue::StringToFloat(const std::string& text) {
     float result = 0.0f;
     const char* first = text.data();
     const char* last = first + text.size();
+    if (first != last && *first == '+') {
+        ++first;
+        if (first != last && *first == '-') return std::nullopt; // "+-5"
+    }
     auto [ptr, ec] = std::from_chars(first, last, result);
     if (ec != std::errc() || ptr != last || !IsValidValue(result)) return std::nullopt;
     return result;
@@ -301,6 +325,14 @@ bool NumericBounds::IsValueAtLowerBound(float value, float tolerance) const {
     return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound, tolerance));
 }
 
+bool NumericBounds::IsAtUpperBound() const {
+    return IsValueAtUpperBound(value);
+}
+
+bool NumericBounds::IsAtLowerBound() const {
+    return IsValueAtLowerBound(value);
+}
+
 float NumericBounds::ClampTo(float value, float lowerBound, float upperBound) {
     if (value > upperBound) return upperBound;
     if (value < lowerBound) return lowerBound;
@@ -308,6 +340,7 @@ float NumericBounds::ClampTo(float value, float lowerBound, float upperBound) {
 }
 
 float NumericBounds::ClampValue(float value) const {
+    if (!IsValidValue(value)) return value;
     return ClampTo(value,
                    lowerBoundEnabled ? lowerBound : -std::numeric_limits<float>::infinity(),
                    upperBoundEnabled ? upperBound :  std::numeric_limits<float>::infinity());
@@ -315,6 +348,10 @@ float NumericBounds::ClampValue(float value) const {
 
 void NumericBounds::Clamp() {
     SetValue(ClampValue(GetValue()));
+}
+
+float NumericBounds::GetGridOrigin() const {
+    return lowerBoundEnabled ? lowerBound : 0.0f;
 }
 
 void NumericBounds::WarnIfBoundsInverted() const {

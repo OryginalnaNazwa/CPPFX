@@ -10,6 +10,7 @@
 #include <vector>           // for vector
 #include <cstdio>           // for snprintf
 #include <string>
+#include <cmath>            // for isfinite
 
 using namespace CPPFX;
 
@@ -1228,6 +1229,7 @@ NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : precision(0), t
 
 void NumberFormat::SetPrecision(int digits) {
     CheckPrecision(digits);
+    if (digits > 7) CPPFX_WARN("In NumberFormat: precision above 7 - floats hold about 7 significant digits, the rest is noise.");
     precision = digits;
 }
 
@@ -1262,6 +1264,19 @@ std::string NumberFormat::Format(float value, int precision, TrailingZeros zeros
         text.erase(lastDigit + 1);
     }
     return text;
+}
+
+float NumberFormat::Round(float value) const {
+    return Round(value, precision);
+}
+
+float NumberFormat::Round(float value, int precision) {
+    CheckPrecision(precision);
+    if (!std::isfinite(value)) return value;
+    const std::string text = Format(value, precision, TrailingZeros::KEEP);
+    float result = value;
+    std::from_chars(text.data(), text.data() + text.size(), result);
+    return result;
 }
 
 void NumberFormat::CheckPrecision(int digits) {
