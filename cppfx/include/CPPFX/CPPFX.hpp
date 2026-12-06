@@ -116,6 +116,10 @@ public:
     /**
      *  @copydoc AddTextField
      */
+    NumericField* AddNumericField(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
     Label* AddLabel(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
@@ -266,6 +270,10 @@ public:
      *  @throws std::runtime_error if the item isn't of the right type.
      */
     TextField* GetTextField(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    NumericField* GetNumericField(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
      */

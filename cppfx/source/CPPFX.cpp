@@ -178,6 +178,10 @@ TextField* GUI::AddTextField(const std::string& ID) {
     return AddItem<TextField>(ID);
 }
 
+NumericField* GUI::AddNumericField(const std::string& ID) {
+    return AddItem<NumericField>(ID);
+}
+
 Label* GUI::AddLabel(const std::string& ID) {
     return AddItem<Label>(ID);
 }
@@ -351,6 +355,10 @@ bool GUI::IsIDAutomatic(const std::string& ID) {
 
 TextField* GUI::GetTextField(const std::string& ID) const {
     return GetItem<TextField>(ID);
+}
+
+NumericField* GUI::GetNumericField(const std::string& ID) const {
+    return GetItem<NumericField>(ID);
 }
 
 Label* GUI::GetLabel(const std::string& ID) const {
