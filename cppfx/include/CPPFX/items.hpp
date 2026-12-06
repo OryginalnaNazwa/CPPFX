@@ -1716,6 +1716,7 @@ public:
     EmbeddedButton decrementButton;
 
     Font font;
+    Border showBorder;
 
     Spinner()
         : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
@@ -1732,7 +1733,6 @@ public:
      *  @brief Checks whether the buttons were clicked and calls their callback.
      */
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
-    bool WasIClicked(Vector2 mousePosition) const override;
     void DoHoverAction(float elapsedTime, const Vector2 mousePosition) override;
     void Dehover() override;
 

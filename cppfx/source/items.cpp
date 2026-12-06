@@ -1438,14 +1438,15 @@ std::string HBox::GetClassID() {
 //--- Spinner ---
 
 void Spinner::DrawMyself(float elapsedTime) const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width - incrementButton.GetWidth(), height}, colour.GetColour());
     font.DrawAligned(numberFormat.Format(value), Alignment::CENTRE_LEFT,
-                     xAnchor + valueMargin, yAnchor, width - valueMargin, height);
+                     xAnchor + valueMargin, yAnchor, width - valueMargin - incrementButton.GetWidth(), height);
 
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor, yAnchor, width, height);
+    showBorder.DrawMyself(xAnchor, yAnchor, width - incrementButton.GetWidth(), height);
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width, height);
 }
 
 void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
@@ -1463,14 +1464,6 @@ void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
 void Spinner::DoFocusAction(float elapsedTime) {
     incrementButton.DoFocusAction(elapsedTime);
     decrementButton.DoFocusAction(elapsedTime);
-}
-
-bool Spinner::WasIClicked(Vector2 mousePosition) const {
-    float xClick = mousePosition.x, yClick = mousePosition.y;
-    if (xClick >= xAnchor && xClick <= (xAnchor + width + incrementButton.GetWidth()) && yClick >= yAnchor && yClick <= (yAnchor + height) ) {
-        return true;
-    }
-    return false;
 }
 
 void Spinner::Increment() {
@@ -1514,8 +1507,8 @@ float Spinner::GetStep() const {
 
 void Spinner::SetX(float x) {
     Item::SetX(x);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
+    incrementButton.SetX(xAnchor + width + border.GetThickness() - incrementButton.GetWidth());
+    decrementButton.SetX(xAnchor + width + border.GetThickness() - decrementButton.GetWidth());
 }
 
 void Spinner::SetY(float y) {
@@ -1526,8 +1519,8 @@ void Spinner::SetY(float y) {
 
 void Spinner::SetWidth(float value) {
     Item::SetWidth(value);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() - incrementButton.GetWidth());
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() - decrementButton.GetWidth());
 }
 
 void Spinner::SetHeight(float value) {
@@ -1565,26 +1558,33 @@ bool Spinner::IsWrapAllowed() const {
 }
 
 void Spinner::Initialise() {
-    border.SetThickness(2.0f);
-    incrementButton.SetX(xAnchor + width + border.GetThickness());
+    const float DEFAULT_BORDER = 2.0f;
+    const float DEFAULT_BUTTON_SIZE = 75.0f;
+    const float HALFWAY_HEIGHT = height * 0.5f;
+    const float HOVER_COLOUR_BLEND = 0.25f;
+
+    showBorder.SetThickness(DEFAULT_BORDER);
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness());
     incrementButton.SetY(yAnchor);
-    incrementButton.SetHeight(height / 2.0f);
-    incrementButton.SetWidth(75.0f);
+    incrementButton.SetHeight(HALFWAY_HEIGHT);
+    incrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
     incrementButton.SetText("/\\");
-    incrementButton.border.SetThickness(2.0f);
+    incrementButton.border.SetThickness(DEFAULT_BORDER);
     incrementButton.onClick.Set([this]() { Increment(); });
-    decrementButton.SetX(xAnchor + width + border.GetThickness());
-    decrementButton.SetY(yAnchor + (height / 2.0f));
-    decrementButton.SetHeight(height / 2.0f);
-    decrementButton.SetWidth(75.0f);
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness());
+    decrementButton.SetY(yAnchor + HALFWAY_HEIGHT);
+    decrementButton.SetHeight(HALFWAY_HEIGHT);
+    decrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
     decrementButton.SetText("\\/");
-    decrementButton.border.SetThickness(2.0f);
+    decrementButton.border.SetThickness(DEFAULT_BORDER);
     decrementButton.onClick.Set([this]() { Decrement(); });
 
-    decrementButton.hoveredColour.BlendTo(GREY, 0.25f);
-    incrementButton.hoveredColour.BlendTo(GREY, 0.25f);
+    decrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);
+    incrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);
     decrementButton.SetHoverCallbacksToSwap();
     incrementButton.SetHoverCallbacksToSwap();
+
+    SetWidth(GetWidth() + DEFAULT_BUTTON_SIZE);
 }
 
 void Spinner::DoHoverAction(float /*elapsedTime*/, const Vector2 mousePosition) {
@@ -1610,6 +1610,7 @@ void Spinner::SetButtonsWidth(float value) {
     }
     incrementButton.SetWidth(value);
     decrementButton.SetWidth(value);
+    SetWidth(GetWidth() - incrementButton.GetWidth());
 }
 
 void Spinner::SetToWorld() {
@@ -1625,7 +1626,7 @@ void Spinner::SetToScreen() {
 }
 
 float Spinner::GetTotalWidth() const {
-    return Item::GetTotalWidth() + incrementButton.GetWidth();
+    return Item::GetTotalWidth() + showBorder.GetThickness();
 }
 
 std::string Spinner::GetClassID() {
