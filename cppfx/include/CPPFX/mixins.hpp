@@ -364,7 +364,7 @@ public:
     static bool AreNearlyEqual(float a, float b, float tolerance);
     /**
      *  @brief Turns std::string into a float
-     *  @details Wrapper over std::from_chars.
+     *  @details Wrapper over std::from_chars. Also accepts a leading '+'.
      *  @param text text to be parsed into a number
      *  @returns std::nullopt if parsed value is invalid, float value otherwise
      */

@@ -213,8 +213,10 @@ float NumericValue::GetValue() const {
 }
 
 float NumericValue::RoundTo(float value, float step, float origin) {
-    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) throw std::invalid_argument("In NumericValue::RoundTo - invalid arguments");
-    if (step == 0.0f) throw std::invalid_argument("In NumericValue::RoundTo - step equal to 0");
+    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) {
+        CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "RoundTo", "arguments must be finite numbers.");
+    }
+    if (step == 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, "NumericValue", "RoundTo", "step equal to 0.");
     const float k = std::round((value - origin) / step);
     return origin + (k * step);
 }
@@ -236,6 +238,10 @@ std::optional<float> NumericValue::StringToFloat(const std::string& text) {
     float result = 0.0f;
     const char* first = text.data();
     const char* last = first + text.size();
+    if (first != last && *first == '+') {
+        ++first;
+        if (first != last && *first == '-') return std::nullopt; // "+-5"
+    }
     auto [ptr, ec] = std::from_chars(first, last, result);
     if (ec != std::errc() || ptr != last || !IsValidValue(result)) return std::nullopt;
     return result;

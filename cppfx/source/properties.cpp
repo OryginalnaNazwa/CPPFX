@@ -1228,6 +1228,7 @@ NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : precision(0), t
 
 void NumberFormat::SetPrecision(int digits) {
     CheckPrecision(digits);
+    if (digits > 7) CPPFX_WARN("In NumberFormat: precision above 7 - floats hold about 7 significant digits, the rest is noise.");
     precision = digits;
 }
 

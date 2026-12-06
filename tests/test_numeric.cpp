@@ -263,10 +263,19 @@ TEST(string_to_float_rejects_junk) {
     CHECK(!fx::NumericValue::StringToFloat("1e"));
 }
 
-TEST(string_to_float_rejects_spaces_and_plus) {
+TEST(string_to_float_rejects_spaces) {
     CHECK(!fx::NumericValue::StringToFloat(" 5"));
     CHECK(!fx::NumericValue::StringToFloat("5 "));
-    CHECK(!fx::NumericValue::StringToFloat("+5"));
+}
+
+TEST(string_to_float_accepts_a_leading_plus) {
+    CHECK(fx::NumericValue::StringToFloat("+5") == std::optional<float>(5.0f));
+    CHECK(fx::NumericValue::StringToFloat("+0.5") == std::optional<float>(0.5f));
+    CHECK(fx::NumericValue::StringToFloat("+1e3") == std::optional<float>(1000.0f));
+    CHECK(!fx::NumericValue::StringToFloat("+"));
+    CHECK(!fx::NumericValue::StringToFloat("++5"));
+    CHECK(!fx::NumericValue::StringToFloat("+-5"));
+    CHECK(!fx::NumericValue::StringToFloat("+inf"));
 }
 
 TEST(string_to_float_rejects_non_finite_words) {
