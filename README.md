@@ -66,18 +66,19 @@ See raylib for full explanation of how main loop works.
 Check out the examples provided in the `examples` folder for more.
 
 ## Widget list
-You can also create your own ones:
+You can also create your own:
 - make sure they derive from `Item`
 - they must call `Item("YourWidgetName")` in the constructor
 - define static `GetClassID()` for proper error reports if something goes wrong
 - every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least
 - custom Containers require definition of `SetPositionsOfItems()`
-- new callbacks need to be hooked up by overridding `GetCallbacks(std::vector<Callback*>&)`
+- new callbacks need to be hooked up by overriding `GetCallbacks(std::vector<Callback*>&)`
 
 Built-in widgets:
 - Label
 - TextField
 - PasswordField
+- NumericField
 - Button
 - PressedButton
 - VBox
@@ -88,10 +89,10 @@ Built-in widgets:
 - EditableSpinner
 - ProgressIndicator
 - ProgressBar
-- Dropdown
+- DropDown
 - ComboBox
 - SearchableDropDown
-- Checkbox (RadioButton)
+- CheckBox (RadioButton)
 - RadioGroup
 - List
 - PieChart
@@ -102,7 +103,7 @@ Built-in widgets:
 - Sprite
 
 ## Properties in some widgets
-You can create your own ones, compose them in.
+You can create your own, compose them into your widgets.
 They also have lots of static methods that should be useful for other things!
 
 - Border
