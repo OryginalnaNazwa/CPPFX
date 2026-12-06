@@ -67,9 +67,10 @@ Check out the examples provided in the examples folder for more.
 
 ## Widget list
 You can also create your own ones:
-- make sure they derive from Item,
-- they must initialise Item("YourWidgetName") in the constructor,
-- define static GetClassID for proper error reports if something goes wrong
+- make sure they derive from `Item`,
+- they must initialise `Item("YourWidgetName")` in the constructor,
+- define static `GetClassID()` for proper error reports if something goes wrong
+- every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least.
 
 - Label
 - TextField
