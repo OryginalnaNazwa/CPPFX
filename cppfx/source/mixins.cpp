@@ -4,6 +4,7 @@
 #include <cmath>
 #include <numeric>
 #include <charconv>
+#include <algorithm>
 
 using namespace CPPFX;
 
