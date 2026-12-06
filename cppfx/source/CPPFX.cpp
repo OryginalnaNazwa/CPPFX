@@ -145,7 +145,7 @@ void GUI::CreateItem(std::unique_ptr<Item>& item) {
 }
 
 void GUI::CreateItemID(std::unique_ptr<Item>& item, const std::string& ID) {
-    if (item->GetFxID() == "") CPPFX_THROW_GUI(std::runtime_error, "No fxID was set for a widget!");
+    if (item->GetFxID().empty()) CPPFX_THROW_GUI(std::runtime_error, "No fxID was set for a widget!");
     if (IsIDAutomatic(ID)) CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + " would collide with automatic IDs.");
     if (ID.empty()) {
         size_t currentCount = ItemsCounter[item->GetFxID()];
@@ -507,8 +507,8 @@ void GUI::SetBelowLowestPriority(const std::string& ID) {
 }
 
 size_t GUI::GetTotalItemCount(const std::string& fxID) const {
-    if (!ItemsCounter.contains(fxID)) return 0;
-    return ItemsCounter.at(fxID);
+    auto it = ItemsCounter.find(fxID);
+    return it == ItemsCounter.end() ? 0 : it->second;
 }
 
 void GUI::SetGlobalPrimaryColour(Color color) {

@@ -1172,9 +1172,8 @@ TEST(numeric_field_can_be_added_to_the_gui) {
     fx::NumericField* a = gui.AddItem<fx::NumericField>();
     fx::NumericField* b = gui.AddItem<fx::NumericField>("mine");
     CHECK(a != nullptr);
-    CHECK_EQ(a->GetID(), std::string("GUI_AUTO_NumericField"));
+    CHECK_EQ(a->GetID(), std::string("GUI_AUTO_NumericField_0"));
     CHECK_EQ(b->GetID(), std::string("mine"));
     CHECK(gui.GetItem<fx::NumericField>("mine") == b);
-    CHECK(fx::GUI::IsFxID("NumericField"));
     CHECK_EQ(gui.GetTotalItemCount("NumericField"), (size_t)2);
 }

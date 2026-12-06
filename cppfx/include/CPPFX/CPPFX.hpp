@@ -87,8 +87,8 @@ public:
      *  @details If the parameter is empty, ID is created automatically.
      *  @param ID ID of the created item, defaults to empty.
      *  @returns a pointer to the newly created item.
-     *  @warning Do not use the auto-generated prefix ("GUI_AUTO_") as a parameter, it's reserved. See: GetAutomaticPrefix()
-     *  @throws std::invalid_argument if ID is taken
+     *  @throws std::invalid_argument if ID is taken or starts with the automatic prefix ("GUI_AUTO_"), see GetAutomaticIDPrefix
+     *  @throws std::runtime_error if the widget has no fxID
      *  @tparam T widget type, must be derived from Item.
      */
     template <typename T>
@@ -103,8 +103,7 @@ public:
      *  @brief Adds a widget of this type.
      *  @param ID ID of the created item. Defaults to "", the library creates the ID then.
      *  @returns raw pointer to the created item, owned by GUI. Valid until Close or RemoveItem.
-     *  @throws std::invalid_argument if ID is taken
-     *  @warning Do not use the auto-generated prefix ("GUI_AUTO_") as a parameter, it's reserved.
+     *  @throws std::invalid_argument if ID is taken or starts with the automatic prefix ("GUI_AUTO_")
      *  @see AddItem
      */
     TextField* AddTextField(const std::string& ID = "");
@@ -549,12 +548,12 @@ private:
     void CreateItem(std::unique_ptr<Item>& item);
     /**
      *  @brief Creates an ID for a new item.
-     *  @details The default ID follows a pattern: GUI_AUTO_ + fxID + number of items of this type created so far (first item doesn't get any number), e.g GUI_AUTO_Label, GUI_AUTO_Label1...
+     *  @details The default ID follows a pattern: GUI_AUTO_ + fxID + _ + number of items of this type created so far, e.g GUI_AUTO_Label_0, GUI_AUTO_Label_1...
      *  @param item unique pointer to the newly created item.
      *  @param ID ID to be given to the new item. If empty, an automatic ID is generated.
      *  @throws std::invalid_argument on duplicate IDs or if ID would collide with automatic ones
      *  @throws std::runtime_error if a widget created lacks fxID
-     *  @see GetAutomatedIDPrefix
+     *  @see GetAutomaticIDPrefix
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
 
