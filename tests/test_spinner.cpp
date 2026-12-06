@@ -303,6 +303,9 @@ TEST(spinner_step_must_be_positive_and_finite) {
 }
 
 TEST(spinner_step_finer_than_the_precision_warns) {
+#ifdef NDEBUG
+    SKIP("CPPFX_WARN compiles to nothing under NDEBUG");
+#else
     fx::Spinner s;
     {
         CerrCapture cap;
@@ -314,15 +317,20 @@ TEST(spinner_step_finer_than_the_precision_warns) {
         s.SetStep(0.25f);
         CHECK(cap.Empty());
     }
+#endif
 }
 
 TEST(spinner_step_bigger_than_the_range_warns) {
+#ifdef NDEBUG
+    SKIP("CPPFX_WARN compiles to nothing under NDEBUG");
+#else
     fx::Spinner s;
     s.SetLowerBound(0.0f);
     s.SetUpperBound(5.0f);
     CerrCapture cap;
     s.SetStep(6.0f);
     CHECK(cap.Contains("range"));
+#endif
 }
 
 // --- NumericBounds: current value at a bound ---
@@ -461,6 +469,9 @@ TEST(editable_spinner_bounds_reach_the_field) {
 }
 
 TEST(editable_spinner_bounds_warn_once) {
+#ifdef NDEBUG
+    SKIP("CPPFX_WARN compiles to nothing under NDEBUG");
+#else
     fx::EditableSpinner s;
     s.SetUpperBound(1.0f);
     CerrCapture cap;
@@ -468,6 +479,7 @@ TEST(editable_spinner_bounds_warn_once) {
     const std::string out = cap.out.str();
     CHECK(out.find("below") != std::string::npos);
     CHECK_EQ(out.find("below"), out.rfind("below"));               // the field doesn't warn again
+#endif
 }
 
 TEST(editable_spinner_number_format_reaches_the_field) {
