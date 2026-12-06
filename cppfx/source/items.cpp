@@ -1266,9 +1266,7 @@ void Workspace::SetPositionsOfItems() {
         } else if (item->GetY() > this->yAnchor + this->height) {
             item->SetY(this->yAnchor + this->height - item->GetHeight());
         }
-        if (IsContainer(item->GetFxID())) {
-            dynamic_cast<Container*>(item)->Order();
-        }
+        OrderIfContainer(item);
     }
 }
 
@@ -1285,9 +1283,7 @@ void AnchorPane::SetPositionsOfItems() {
         //item->SetHeight(item->GetHeight() + previousHeight - height);
         if (item->GetY() + item->GetHeight() > maxY) maxY = item->GetY() + item->GetHeight();
         if (item->GetX() + item->GetWidth() > maxX) maxX = item->GetX() + item->GetWidth();
-        if (IsContainer(item->GetFxID())) {
-            dynamic_cast<Container*>(item)->Order();
-        }
+        OrderIfContainer(item);
     }
     if (maxX > xAnchor + width) {
         width = maxX - xAnchor;
@@ -1332,9 +1328,7 @@ void VBox::SetPositionsOfItems() {
 
     // nested containers arrange first, so they're measured at their real size
     for (auto* item : ItemsInDrawingOrder) {
-        if (IsContainer(item->GetFxID())) {
-            dynamic_cast<Container*>(item)->SetPositionsOfItems();
-        }
+        OrderImmediatelyIfContainer(item);
     }
 
     const float stackHeight = GetChildrenTotalLength();
@@ -1386,9 +1380,7 @@ void HBox::SetPositionsOfItems() {
 
     // nested containers arrange first, so they're measured at their real size
     for (auto* item : ItemsInDrawingOrder) {
-        if (IsContainer(item->GetFxID())) {
-            dynamic_cast<Container*>(item)->SetPositionsOfItems();
-        }
+        OrderImmediatelyIfContainer(item);
     }
 
     const float rowWidth = GetChildrenTotalLength();

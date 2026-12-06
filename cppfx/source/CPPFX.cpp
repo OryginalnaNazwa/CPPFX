@@ -13,13 +13,7 @@ using namespace CPPFX;
 const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
     CPPFX_STR(CPPFX_VERSION_MAJOR) "." CPPFX_STR(CPPFX_VERSION_MINOR) "." CPPFX_STR(CPPFX_VERSION_PATCH);
 
-const std::unordered_set<std::string> GUI::FXIDs = {"Label", "Button", "TextField", "NumericField", "CheckBox", "DropDown", "ComboBox", "SearchableDropDown",
-    "AnchorPane", "VBox", "HBox", "Workspace", "Spinner", "EditableSpinner",
-    "PasswordField", "ProgressBar", "ProgressIndicator", "PressedButton", "List", "RadioGroup", "PieChart", "Line", "Square", "Rectangle", "Circle", "Sprite"};
-
 const std::string GUI::AUTOMATIC_ID_PREFIX = "GUI_AUTO_";
-
-const std::unordered_set<std::string> GUI::CONTAINERS = {"AnchorPane", "VBox", "HBox", "Workspace"};
 
 //--- Main loop ---
 
@@ -154,23 +148,15 @@ void GUI::CreateItem(std::unique_ptr<Item>& item) {
 
 void GUI::CreateItemID(std::unique_ptr<Item>& item, const std::string& ID) {
     if (ID.empty()) {
-        try {
-            size_t currentCount = ItemsCounter.at(item->GetFxID());
-            std::string newID = currentCount == 0 ? item->GetFxID()
-                                    : item->GetFxID() + std::to_string(currentCount);
-            item->SetID(AUTOMATIC_ID_PREFIX + newID);
-        } catch (std::out_of_range& e) {
-            CPPFX_THROW_GUI(std::out_of_range, "Invalid creation of item with the fxid " + item->GetFxID() + " while trying to give it id " + ID + "or " + item->GetID());
-            //this shouldn't happen, left it for debug of virtual inheritance
-        }
-
+        size_t currentCount = ItemsCounter[item->GetFxID()];
+        std::string newID = item->GetFxID() + std::to_string(currentCount);
+        item->SetID(AUTOMATIC_ID_PREFIX + newID);
     } else {
         if (IsIDTaken(ID)) {
             CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + "already taken.");
         }
         item->SetID(ID);
     }
-
     ItemsCounter[item->GetFxID()]++;
 }
 
@@ -282,8 +268,8 @@ void GUI::RemoveItem(const std::string& ID) {
         CPPFX_THROW_GUI(std::out_of_range, "Item " + ID + " doesn't exist, cannot delete");
     }
     for (auto& [key, item] : Items) {
-        if (IsContainer(item->GetFxID())) {
-            GetContainer(item->GetID())->SafeRemoveItem(ID);
+        if (auto* container = dynamic_cast<Container*>(item.get())) {
+            container->SafeRemoveItem(ID);
         }
     }
     Item* removed = it->second.get();
@@ -313,26 +299,11 @@ bool GUI::HasItem(const std::string& ID) const {
 }
 
 bool GUI::IsItemContainer(const std::string& ID) const {
-    if (!IsIDTaken(ID)) {
-        CPPFX_THROW_GUI(std::out_of_range, "No item with " + ID + " found when trying to check whether it's a container.");
-    }
-    return IsContainer(Items.at(ID)->GetFxID());
+    return IsContainer(GetItem<Item>(ID));
 }
 
-bool GUI::IsContainer(const std::string& fxID) {
-    return CONTAINERS.contains(fxID);
-}
-
-const std::unordered_set<std::string>& GUI::GetContainersFxIDs() {
-    return CONTAINERS;
-}
-
-bool GUI::IsFxID(const std::string& fxID) {
-    return FXIDs.contains(fxID);
-}
-
-const std::unordered_set<std::string>& GUI::GetFxIDs() {
-    return FXIDs;
+bool GUI::IsContainer(const Item* item) {
+    return dynamic_cast<const Container*>(item);
 }
 
 std::unordered_set<std::string> GUI::GetItemsIDs() const {
@@ -538,11 +509,8 @@ void GUI::SetBelowLowestPriority(const std::string& ID) {
 }
 
 size_t GUI::GetTotalItemCount(const std::string& fxID) const {
-    if (IsFxID(fxID)) {
-        return ItemsCounter.at(fxID);
-    } else {
-        CPPFX_THROW_GUI(std::invalid_argument, "No item with internal ID " + fxID + " found. Check spelling.");
-    }
+    if (!ItemsCounter.contains(fxID)) return 0;
+    return ItemsCounter.at(fxID);
 }
 
 void GUI::SetGlobalPrimaryColour(Color color) {

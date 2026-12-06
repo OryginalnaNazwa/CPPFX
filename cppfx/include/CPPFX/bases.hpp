@@ -386,6 +386,17 @@ public:
      */
     static std::string GetClassID();
 
+    /**
+     *  @brief Flags the item for ordering if it is a container
+     *  @param item pointer to an item
+     */
+    static void OrderIfContainer(Item* item);
+    /**
+     *  @brief Orders the item if it is a container
+     *  @param item pointer to an item
+     */
+    static void OrderImmediatelyIfContainer(Item* item);
+
 protected:
     explicit Container(const std::string& i) : Item(i) {colour.SetColour(BLANK); priority = 10;}
     Container(const std::string& i, float w, float h) : Item(i, w, h) {colour.SetColour(BLANK); priority = 10;}
@@ -393,11 +404,9 @@ protected:
     std::unordered_map<std::string, Item*> Items; ///< children by ID
     std::vector<Item*> ItemsInDrawingOrder;        ///< children in the order they are arranged
 
-    bool needsOrdering = false; ///< dirty arrangement of children
 
-    /// Checks whether the fxID belongs to a container type.
-    static bool IsContainer(const std::string& fxID);
-    static const std::unordered_set<std::string> CONTAINERS; ///< fxIDs of container types
+
+    bool needsOrdering = false; ///< dirty arrangement of children
 };
 
 /**

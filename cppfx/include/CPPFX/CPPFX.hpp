@@ -60,11 +60,7 @@ public:
      *  @brief Default constructor for GUI.
      *  @details Screen based starts at false. Sets items counters to 0.
      */
-    GUI() : screenBased(false) {
-        for (auto& id : FXIDs) {
-            ItemsCounter.insert({id, 0}); // sets all the counters to 0
-        }
-    }
+    GUI() : screenBased(false) {}
 
     /**
      *  @brief Calls Close()
@@ -471,32 +467,17 @@ public:
 
     /**
      * @brief Checks whether the item of specified ID is a container.
-     * @see GetContainersFxIDs
      * @param ID ID of the item to be checked
      * @returns true if the item is a container.
-     * @throws std::out_of_range if item doesn't exist.
+     * @see GetItem
      */
     bool IsItemContainer(const std::string& ID) const;
-
     /**
      *  @brief Checks whether the widget type is a container
-     *  @param fxID widget type name, e.g "VBox"
+     *  @param item pointer to an item
      *  @returns true if it is a container
      */
-    static bool IsContainer(const std::string& fxID);
-    /**
-     * @brief Checks whether the ID is one of the library's internal use identifiers.
-     * @details fxIDs are the names of the classes of widgets.
-     * @param fxID string to be checked.
-     * @returns true if it is an fxID
-     */
-    static bool IsFxID(const std::string& fxID);
-
-    /**
-     *  @brief Returns the names of all widget types the GUI can create.
-     *  @returns an unordered set of fxIDs.
-     */
-    static const std::unordered_set<std::string>& GetFxIDs();
+    static bool IsContainer(const Item* item);
 
     /**
      *  @brief Grabs IDs of all items currently in GUI.
@@ -517,12 +498,6 @@ public:
      *  @returns true if yes.
      */
     static bool IsIDAutomatic(const std::string& ID);
-
-    /**
-     *  @brief Gives a set of containers fxIDs.
-     *  @returns a set of names of containers.
-     */
-    static const std::unordered_set<std::string>& GetContainersFxIDs();
 
     /**
      *  @brief Overrides the items so all work in Screen coordinates.
@@ -583,11 +558,9 @@ private:
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
 
-    static const std::unordered_set<std::string> FXIDs; ///< list of widget names
+    static const std::unordered_set<std::string> FXIDs; ///< list of default widget names
 
     static const std::string AUTOMATIC_ID_PREFIX; ///< prefix of every automatic ID
-
-    static const std::unordered_set<std::string> CONTAINERS; ///< list of which widgets are containers
 
     std::vector<std::string> ArmedCallbacksIDs;
     std::vector<std::unique_ptr<Item>> graveyard;
