@@ -284,17 +284,218 @@ public:
     void SetShowingPercentage(bool flag);
     bool IsShowingPercentage() const;
 
-protected:
-    explicit HasPercentages(bool show) : showPercentage(show) {}
-    ~HasPercentages() = default;
-
-    bool showPercentage;
-
     /**
      *  @brief Formats a fraction as a percentage, rounded to one decimal place.
      *  @param fraction e.g. 0.425 gives "42.5%", 0.42 gives "42%"
      */
     static std::string FormatPercentage(float fraction);
+
+protected:
+    explicit HasPercentages(bool show) : showPercentage(show) {}
+    ~HasPercentages() = default;
+
+    bool showPercentage;
+};
+
+/**
+ *  @class NumericValue
+ *  @brief Used for widgets that hold a single numeric value.
+ *  @details Rejects NaN and infinities. Also holds static helpers usable without a widget.
+ */
+class NumericValue : public virtual Item {
+public:
+    NumberFormat numberFormat;
+
+    /**
+     *  @brief Sets the value.
+     *  @param value new value
+     *  @throws std::invalid_argument if the value is NaN or infinite
+     */
+    virtual void SetValue(float value);
+    /**
+     *  @brief Sets the value, or does nothing if it's NaN or infinite.
+     *  @details Goes through SetValue, so overrides still apply.
+     *  @param value new value
+     *  @return true if value was changed
+     *  @see SetValue
+     */
+    bool SetValueSafe(float value);
+    void SetValueToString(const std::string& stringValue);
+    /**
+     *  @brief Gets the value.
+     *  @returns value
+     */
+    float GetValue() const;
+
+
+    static float RoundTo(float value, float step, float origin);
+    /**
+     *  @brief Checks whether the given value is valid.
+     *  @details Wrapper over std::isfinite.
+     *  @param value value to be checked
+     *  @returns true if value is finite
+     */
+    static bool IsValidValue(float value);
+    /**
+     *  @brief Checks whether two values are equal within the default tolerance.
+     *  @details Machine epsilon, scaled by the larger magnitude when it's above 1.
+     *  @returns true if they are
+     */
+    static bool AreNearlyEqual(float a, float b);
+    /**
+     *  @brief Checks whether two values are equal within a given tolerance.
+     *  @param tolerance largest difference still counted as equal
+     *  @returns true if they are
+     */
+    static bool AreNearlyEqual(float a, float b, float tolerance);
+    /**
+     *  @brief Turns std::string into a float
+     *  @details Wrapper over std::from_chars.
+     *  @param text text to be parsed into a number
+     *  @returns std::nullopt if parsed value is invalid, float value otherwise
+     */
+    static std::optional<float> StringToFloat(const std::string& text);
+
+protected:
+    /**
+     *  @brief Value starts at 0.
+     */
+    NumericValue() : value(0.0f) {}
+    ~NumericValue() = default;
+
+    float value; ///< the held value, always finite
+};
+
+/**
+ *  @class NumericBounds
+ *  @brief Used for widgets whose value can be bounded from above, below, or both.
+ *  @details Bounds are inclusive. A disabled bound keeps its value, so it can be switched
+ *           off and back on. Setting a bound enables it.
+ */
+class NumericBounds : virtual public NumericValue {
+public:
+    /**
+     *  @brief Sets the upper bound and enables it.
+     *  @param bound new upper bound
+     *  @throws std::invalid_argument if the bound is NaN or infinite
+     *  @note Prints a warning if both bounds are enabled and the upper one is below the lower one.
+     */
+    virtual void SetUpperBound(float bound);
+    /**
+     *  @brief Gets the upper bound, enabled or not.
+     *  @returns upper bound
+     */
+    virtual float GetUpperBound() const;
+    /**
+     *  @brief Sets the lower bound and enables it.
+     *  @param bound new lower bound
+     *  @throws std::invalid_argument if the bound is NaN or infinite
+     *  @note Prints a warning if both bounds are enabled and the lower one is above the upper one.
+     */
+    virtual void SetLowerBound(float bound);
+    /**
+     *  @brief Gets the lower bound, enabled or not.
+     *  @returns lower bound
+     */
+    virtual float GetLowerBound() const;
+
+    /**
+     *  @brief Enables the upper bound with its last value.
+     *  @note Prints a warning if this leaves the bounds inverted.
+     */
+    virtual void EnableUpperBound();
+    /**
+     *  @brief Disables the upper bound. Its value is kept.
+     */
+    virtual void DisableUpperBound();
+    /**
+     *  @brief Sets whether the upper bound is enabled.
+     *  @param flag true - enabled
+     *  @note Prints a warning if enabling leaves the bounds inverted.
+     */
+    virtual void SetUpperBoundEnabled(bool flag);
+    /**
+     *  @brief Checks whether the upper bound is enabled.
+     *  @returns true if it is
+     */
+    bool IsUpperBoundEnabled() const;
+    /**
+     *  @brief Enables the lower bound with its last value.
+     *  @note Prints a warning if this leaves the bounds inverted.
+     */
+    virtual void EnableLowerBound();
+    /**
+     *  @brief Disables the lower bound. Its value is kept.
+     */
+    virtual void DisableLowerBound();
+    /**
+     *  @brief Sets whether the lower bound is enabled.
+     *  @param flag true - enabled
+     *  @note Prints a warning if enabling leaves the bounds inverted.
+     */
+    virtual void SetLowerBoundEnabled(bool flag);
+    /**
+     *  @brief Checks whether the lower bound is enabled.
+     *  @returns true if it is
+     */
+    bool IsLowerBoundEnabled() const;
+
+    /**
+     *  @brief Checks whether a value is at or above the upper bound.
+     *  @details Uses the default tolerance, so a value drifted just below the bound still counts.
+     *  @param value value to check
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     *  @see NumericValue::AreNearlyEqual
+     */
+    bool IsValueAtUpperBound(float value) const;
+    /**
+     *  @brief Checks whether a value is at or above the upper bound, within a given tolerance.
+     *  @param value value to check
+     *  @param tolerance largest distance below the bound still counted as at it
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     */
+    bool IsValueAtUpperBound(float value, float tolerance) const;
+    /**
+     *  @brief Checks whether a value is at or below the lower bound.
+     *  @details Uses the default tolerance, so a value drifted just above the bound still counts.
+     *  @param value value to check
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     *  @see NumericValue::AreNearlyEqual
+     */
+    bool IsValueAtLowerBound(float value) const;
+    /**
+     *  @brief Checks whether a value is at or below the lower bound, within a given tolerance.
+     *  @param value value to check
+     *  @param tolerance largest distance above the bound still counted as at it
+     *  @returns true if it is, false if it isn't or the bound is disabled
+     */
+    bool IsValueAtLowerBound(float value, float tolerance) const;
+
+    /**
+     *  @brief Clamps a value to the enabled bounds.
+     *  @details Exact, no tolerance. With inverted bounds the result is always one of the two bounds.
+     *  @param value value to clamp
+     *  @returns clamped value
+     */
+    virtual float ClampValue(float value) const;
+
+protected:
+    /**
+     *  @brief Both bounds disabled, upper at 100, lower at 0.
+     */
+    NumericBounds() : upperBound(100.0f), lowerBound(0.0f), upperBoundEnabled(false), lowerBoundEnabled(false) {}
+    ~NumericBounds() = default;
+
+    float upperBound;       ///< upper bound, kept while disabled
+    float lowerBound;       ///< lower bound, kept while disabled
+    bool upperBoundEnabled; ///< whether the upper bound is in use
+    bool lowerBoundEnabled; ///< whether the lower bound is in use
+
+private:
+    /**
+     *  @brief Prints a warning if both bounds are enabled and the upper one is below the lower one.
+     */
+    void WarnIfBoundsInverted() const;
 };
 
 }

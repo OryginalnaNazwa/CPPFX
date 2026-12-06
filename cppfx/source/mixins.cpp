@@ -2,6 +2,8 @@
 #include <stdexcept>  // for invalid_argument
 #include <string>     // for operator+, allocator, char_traits, basic_string
 #include <cmath>
+#include <numeric>
+#include <charconv>
 
 using namespace CPPFX;
 
@@ -175,4 +177,123 @@ std::string HasPercentages::FormatPercentage(float fraction) {
     const int tenths = (int)std::lround(fraction * 1000.0f);
     if (tenths % 10 == 0) return TextFormat("%d%%", tenths / 10);
     return TextFormat("%.1f%%", (float)tenths / 10.0f);
+}
+
+// needs <algorithm>, <cmath>, <limits>, <stdexcept>
+
+// --- NumericValue ---
+
+void NumericValue::SetValue(float value) {
+    if (!IsValidValue(value)) {
+        CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
+    }
+    if (this->value != value) onChange.Arm();
+    this->value = value;
+}
+
+bool NumericValue::SetValueSafe(float value) {
+    if (IsValidValue(value)) {
+        SetValue(value);
+        return true;
+    }
+    return false;
+}
+
+float NumericValue::GetValue() const {
+    return value;
+}
+
+float NumericValue::RoundTo(float value, float step, float origin) {
+    const float k = std::round((value - origin) / step);
+    return origin + (k * step);
+}
+
+bool NumericValue::IsValidValue(float value) {
+    return std::isfinite(value);
+}
+
+bool NumericValue::AreNearlyEqual(float a, float b) {
+    const float scale = std::max({1.0f, std::abs(a), std::abs(b)});
+    return AreNearlyEqual(a, b, std::numeric_limits<float>::epsilon() * scale);
+}
+
+bool NumericValue::AreNearlyEqual(float a, float b, float tolerance) {
+    return std::abs(a - b) <= tolerance;
+}
+
+std::optional<float> NumericValue::StringToFloat(const std::string& text) {
+    float result = 0.0f;
+    const char* first = text.data();
+    const char* last = first + text.size();
+    auto [ptr, ec] = std::from_chars(first, last, result);
+    if (ec != std::errc() || ptr != last || !IsValidValue(result)) return std::nullopt;
+    return result;
+}
+
+// --- NumericBounds ---
+
+void NumericBounds::SetUpperBound(float bound) {
+    if (!IsValidValue(bound)) {
+        CPPFX_THROW(std::invalid_argument, "upper bound must be a finite number.");
+    }
+    upperBound = bound;
+    upperBoundEnabled = true;
+    WarnIfBoundsInverted();
+}
+
+float NumericBounds::GetUpperBound() const { return upperBound; }
+
+void NumericBounds::SetLowerBound(float bound) {
+    if (!IsValidValue(bound)) {
+        CPPFX_THROW(std::invalid_argument, "lower bound must be a finite number.");
+    }
+    lowerBound = bound;
+    lowerBoundEnabled = true;
+    WarnIfBoundsInverted();
+}
+
+float NumericBounds::GetLowerBound() const { return lowerBound; }
+
+void NumericBounds::EnableUpperBound() { SetUpperBoundEnabled(true); }
+void NumericBounds::DisableUpperBound() { SetUpperBoundEnabled(false); }
+void NumericBounds::SetUpperBoundEnabled(bool flag) {
+    upperBoundEnabled = flag;
+    WarnIfBoundsInverted();
+}
+bool NumericBounds::IsUpperBoundEnabled() const { return upperBoundEnabled; }
+
+void NumericBounds::EnableLowerBound() { SetLowerBoundEnabled(true); }
+void NumericBounds::DisableLowerBound() { SetLowerBoundEnabled(false); }
+void NumericBounds::SetLowerBoundEnabled(bool flag) {
+    lowerBoundEnabled = flag;
+    WarnIfBoundsInverted();
+}
+bool NumericBounds::IsLowerBoundEnabled() const { return lowerBoundEnabled; }
+
+bool NumericBounds::IsValueAtUpperBound(float value) const {
+    return upperBoundEnabled && (value >= upperBound || AreNearlyEqual(value, upperBound));
+}
+
+bool NumericBounds::IsValueAtUpperBound(float value, float tolerance) const {
+    return upperBoundEnabled && (value >= upperBound || AreNearlyEqual(value, upperBound, tolerance));
+}
+
+bool NumericBounds::IsValueAtLowerBound(float value) const {
+    return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound));
+}
+
+bool NumericBounds::IsValueAtLowerBound(float value, float tolerance) const {
+    return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound, tolerance));
+}
+
+float NumericBounds::ClampValue(float value) const {
+    if (upperBoundEnabled && value > upperBound) return upperBound;
+    if (lowerBoundEnabled && value < lowerBound) return lowerBound;
+    return value;
+}
+
+void NumericBounds::WarnIfBoundsInverted() const {
+    if (upperBoundEnabled && lowerBoundEnabled && upperBound < lowerBound) {
+        CPPFX_WARN("In " + GetFxID() + " " + ID + ": upper bound is below lower bound. Clamping won't work properly.");
+    }
 }

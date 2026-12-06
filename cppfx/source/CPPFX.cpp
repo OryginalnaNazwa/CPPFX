@@ -13,7 +13,7 @@ using namespace CPPFX;
 const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
     CPPFX_STR(CPPFX_VERSION_MAJOR) "." CPPFX_STR(CPPFX_VERSION_MINOR) "." CPPFX_STR(CPPFX_VERSION_PATCH);
 
-const std::unordered_set<std::string> GUI::FXIDs = {"Label", "Button", "TextField", "CheckBox", "DropDown", "ComboBox", "SearchableDropDown",
+const std::unordered_set<std::string> GUI::FXIDs = {"Label", "Button", "TextField", "NumericField", "CheckBox", "DropDown", "ComboBox", "SearchableDropDown",
     "AnchorPane", "VBox", "HBox", "Workspace", "Spinner", "EditableSpinner",
     "PasswordField", "ProgressBar", "ProgressIndicator", "PressedButton", "List", "RadioGroup", "PieChart", "Line", "Square", "Rectangle", "Circle", "Sprite"};
 
