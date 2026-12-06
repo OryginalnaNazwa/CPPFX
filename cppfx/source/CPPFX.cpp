@@ -83,7 +83,7 @@ void GUI::UpdateHover() {
 
 void GUI::HandleClick() {
     for (auto& [key, item] : Items) {
-        if (std::ranges::find(hits, item.get()) == hits.end() && item->IsFocused()) item->Defocus();
+        if (item->IsFocused() && std::ranges::find(hits, item.get()) == hits.end() ) item->Defocus();
     }
     for (auto& item : hits) {
         if (!item->IsFocused()) item->Focus();

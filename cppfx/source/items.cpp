@@ -1636,8 +1636,8 @@ std::string Spinner::GetClassID() {
 
 void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
     Spinner::GetCallbacks(out);
-    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover, &editArea.onChange, &editArea.onSubmit,
-                           &editArea.onResize, &editArea.onInvalidInput});
+    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover,
+                           &editArea.onSubmit, &editArea.onInvalidInput});
 }
 
 void EditableSpinner::SyncEditArea() {
