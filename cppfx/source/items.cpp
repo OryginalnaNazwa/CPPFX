@@ -1446,7 +1446,7 @@ void Spinner::DrawMyself(float elapsedTime) const {
     decrementButton.DrawMyself(elapsedTime);
 
     showBorder.DrawMyself(xAnchor, yAnchor, width - incrementButton.GetWidth(), height);
-    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width, height);
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
 void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
@@ -1507,8 +1507,8 @@ float Spinner::GetStep() const {
 
 void Spinner::SetX(float x) {
     Item::SetX(x);
-    incrementButton.SetX(xAnchor + width + border.GetThickness() - incrementButton.GetWidth());
-    decrementButton.SetX(xAnchor + width + border.GetThickness() - decrementButton.GetWidth());
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() - incrementButton.GetWidth());
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() - decrementButton.GetWidth());
 }
 
 void Spinner::SetY(float y) {
@@ -1564,14 +1564,14 @@ void Spinner::Initialise() {
     const float HOVER_COLOUR_BLEND = 0.25f;
 
     showBorder.SetThickness(DEFAULT_BORDER);
-    incrementButton.SetX(xAnchor + width + showBorder.GetThickness());
+    incrementButton.SetX(xAnchor + width + showBorder.GetThickness() + incrementButton.border.GetThickness());
     incrementButton.SetY(yAnchor);
     incrementButton.SetHeight(HALFWAY_HEIGHT);
     incrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
     incrementButton.SetText("/\\");
     incrementButton.border.SetThickness(DEFAULT_BORDER);
     incrementButton.onClick.Set([this]() { Increment(); });
-    decrementButton.SetX(xAnchor + width + showBorder.GetThickness());
+    decrementButton.SetX(xAnchor + width + showBorder.GetThickness() + decrementButton.border.GetThickness());
     decrementButton.SetY(yAnchor + HALFWAY_HEIGHT);
     decrementButton.SetHeight(HALFWAY_HEIGHT);
     decrementButton.SetWidth(DEFAULT_BUTTON_SIZE);
@@ -1610,7 +1610,7 @@ void Spinner::SetButtonsWidth(float value) {
     }
     incrementButton.SetWidth(value);
     decrementButton.SetWidth(value);
-    SetWidth(GetWidth() - incrementButton.GetWidth());
+    SetWidth(GetWidth());
 }
 
 void Spinner::SetToWorld() {
@@ -1649,6 +1649,10 @@ void EditableSpinner::SyncEditArea() {
     editArea.lowerBoundEnabled = lowerBoundEnabled;
     editArea.border = showBorder;
     editArea.colour = colour;
+    editArea.font = font;
+    editArea.SetTextMargin(valueMargin);
+    editArea.SetValue(value);
+    dirty = false;
 }
 
 void EditableSpinner::CommitEditArea() {
@@ -1665,22 +1669,22 @@ void EditableSpinner::SetValue(float value) {
 
 void EditableSpinner::SetUpperBound(float bound) {
     Spinner::SetUpperBound(bound);
-    SyncEditArea();
+    dirty = true;
 }
 
 void EditableSpinner::SetLowerBound(float bound) {
     Spinner::SetLowerBound(bound);
-    SyncEditArea();
+    dirty = true;
 }
 
 void EditableSpinner::SetUpperBoundEnabled(bool flag) {
     Spinner::SetUpperBoundEnabled(flag);
-    SyncEditArea();
+    dirty = true;
 }
 
 void EditableSpinner::SetLowerBoundEnabled(bool flag) {
     Spinner::SetLowerBoundEnabled(flag);
-    SyncEditArea();
+    dirty = true;
 }
 
 void EditableSpinner::DrawMyself(float elapsedTime) const {
@@ -1688,12 +1692,13 @@ void EditableSpinner::DrawMyself(float elapsedTime) const {
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor, yAnchor, width + incrementButton.GetWidth() + editArea.border.GetThickness(), height);
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), (2.0f * width + showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
 void EditableSpinner::DoPassiveAction(float elapsedTime) {
     Spinner::DoPassiveAction(elapsedTime);
     if (editArea.numberFormat != numberFormat && !editArea.IsFocused()) SetValue(value);
+    if (dirty) SyncEditArea();
 }
 
 void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {

@@ -1930,6 +1930,7 @@ public:
     static std::string GetClassID();
 
 private:
+    bool dirty;
     void SyncEditArea(); ///< copies bounds and numberFormat into editArea, without warnings
     void CommitEditArea(); ///< if editArea is being edited, defocuses it and takes its value
 };
