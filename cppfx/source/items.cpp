@@ -161,6 +161,110 @@ void EmbeddedTextField::DoFocusAction(float elapsedTime) {
     if (IsFocused()) TextField::DoFocusAction(elapsedTime);
 }
 
+// --- PasswordField ---
+
+std::string PasswordField::ShownFromTo(size_t from, size_t to) const {
+    if (IsPasswordVisible()) return StringFromTo(from, to);
+    to = std::min(to, Length());
+    std::string out;
+    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)mask);
+    return out;
+}
+
+void PasswordField::SetMask(char32_t character) {
+    mask = character;
+    if (!font.HasGlyph((int)mask)) {
+        std::string glyph;
+        Font::AppendCodepoint(glyph, (int)mask);
+        font.AddCharset(glyph);
+    }
+}
+
+void PasswordField::SetMask(const std::string& character) {
+    int size = 0;
+    const int cp = GetCodepointNext(character.c_str(), &size);
+    if (character.empty() || (size_t)size != character.size()) {
+        CPPFX_THROW(std::invalid_argument, "Mask must be exactly one character.");
+    }
+    SetMask((char32_t)cp);
+}
+
+char32_t PasswordField::GetMask() const {
+    return mask;
+}
+
+void PasswordField::MakePasswordVisible() {
+    isPasswordVisible = true;
+}
+
+void PasswordField::MakePasswordHidden() {
+    isPasswordVisible = false;
+}
+
+void PasswordField::SetPasswordVisibility(bool visible) {
+    isPasswordVisible = visible;
+}
+
+void PasswordField::SwitchPasswordVisibility() {
+    isPasswordVisible = !isPasswordVisible;
+}
+
+bool PasswordField::IsPasswordVisible() const {
+    return isPasswordVisible;
+}
+
+std::string PasswordField::GetClassID() {
+    return "PasswordField";
+}
+
+// --- NumericField ---
+
+void NumericField::DoFocusAction(float elapsedTime) {
+    const bool wasArmed = onChange.IsArmed();
+    const float oldValue = GetValue();
+    TextField::DoFocusAction(elapsedTime);
+    if (!wasArmed && GetValue() == oldValue) onChange.Disarm();
+}
+
+void NumericField::Defocus() {
+    TextField::Defocus();
+    if (IsTextEmpty()) return;
+
+    const std::optional<float> parsed = StringToFloat(GetText());
+    if (!parsed) onInvalidInput.Arm();
+
+    SetValue(parsed.value_or(GetValue()));
+}
+
+void NumericField::GetCallbacks(std::vector<Callback*>& out) {
+    TextField::GetCallbacks(out);
+    out.push_back(&onInvalidInput);
+}
+
+void NumericField::SetValue(float value) {
+    if (!IsValidValue(value)) CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
+
+    const bool wasArmed = onChange.IsArmed();
+    const float oldValue = GetValue();
+
+    const std::string shown = numberFormat.Format(ClampValue(value));
+    NumericValue::SetValue(*StringToFloat(shown));
+    TextField::SetText(shown);
+
+    if (!wasArmed && GetValue() == oldValue) onChange.Disarm();
+}
+
+void NumericField::SetText(const std::string& text) {
+    const std::optional<float> parsed = StringToFloat(text);
+    if (!parsed) CPPFX_WARN("In " + GetFxID() + " " + GetID() + ": invalid text set. Keeping the previous value.");
+
+    SetValue(parsed.value_or(GetValue()));
+}
+
+std::string NumericField::GetClassID() {
+    return "NumericField";
+}
+
 //--- Button ---
 
 void Button::DrawMyself(float /*elapsedTime*/) const {
@@ -1398,6 +1502,7 @@ void Spinner::Decrement() {
 }
 
 void Spinner::SetValue(float value) {
+    if (this->value != value) onChange.Arm();
     this->value = value;
     if ((hasMin && value < minValue) || (hasMax && value > maxValue)) {
         CPPFX_WARN("In Spinner " + ID + ": value set outside range.");
@@ -1597,6 +1702,11 @@ std::string Spinner::GetClassID() {
 
 // --- EditableSpinner ---
 
+void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
+    Spinner::GetCallbacks(out);
+    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover, &editArea.onChange, &editArea.onSubmit, &editArea.onResize});
+}
+
 void EditableSpinner::SetValue(float value) {
     Spinner::SetValue(value);
     editArea.SetText(value == (int)value ? TextFormat("%d", (int)value) : TextFormat("%.2f", value));
@@ -1725,62 +1835,6 @@ void EditableSpinner::SetToScreen() {
 
 std::string EditableSpinner::GetClassID() {
     return "EditableSpinner";
-}
-
-// --- PasswordField ---
-
-std::string PasswordField::ShownFromTo(size_t from, size_t to) const {
-    if (IsPasswordVisible()) return StringFromTo(from, to);
-    to = std::min(to, Length());
-    std::string out;
-    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)mask);
-    return out;
-}
-
-void PasswordField::SetMask(char32_t character) {
-    mask = character;
-    if (!font.HasGlyph((int)mask)) {
-        std::string glyph;
-        Font::AppendCodepoint(glyph, (int)mask);
-        font.AddCharset(glyph);
-    }
-}
-
-void PasswordField::SetMask(const std::string& character) {
-    int size = 0;
-    const int cp = GetCodepointNext(character.c_str(), &size);
-    if (character.empty() || (size_t)size != character.size()) {
-        CPPFX_THROW(std::invalid_argument, "Mask must be exactly one character.");
-    }
-    SetMask((char32_t)cp);
-}
-
-char32_t PasswordField::GetMask() const {
-    return mask;
-}
-
-void PasswordField::MakePasswordVisible() {
-    isPasswordVisible = true;
-}
-
-void PasswordField::MakePasswordHidden() {
-    isPasswordVisible = false;
-}
-
-void PasswordField::SetPasswordVisibility(bool visible) {
-    isPasswordVisible = visible;
-}
-
-void PasswordField::SwitchPasswordVisibility() {
-    isPasswordVisible = !isPasswordVisible;
-}
-
-bool PasswordField::IsPasswordVisible() const {
-    return isPasswordVisible;
-}
-
-std::string PasswordField::GetClassID() {
-    return "PasswordField";
 }
 
 // --- ProgressIndicator ---

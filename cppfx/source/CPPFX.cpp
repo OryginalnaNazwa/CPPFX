@@ -13,7 +13,7 @@ using namespace CPPFX;
 const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
     CPPFX_STR(CPPFX_VERSION_MAJOR) "." CPPFX_STR(CPPFX_VERSION_MINOR) "." CPPFX_STR(CPPFX_VERSION_PATCH);
 
-const std::unordered_set<std::string> GUI::FXIDs = {"Label", "Button", "TextField", "CheckBox", "DropDown", "ComboBox", "SearchableDropDown",
+const std::unordered_set<std::string> GUI::FXIDs = {"Label", "Button", "TextField", "NumericField", "CheckBox", "DropDown", "ComboBox", "SearchableDropDown",
     "AnchorPane", "VBox", "HBox", "Workspace", "Spinner", "EditableSpinner",
     "PasswordField", "ProgressBar", "ProgressIndicator", "PressedButton", "List", "RadioGroup", "PieChart", "Line", "Square", "Rectangle", "Circle", "Sprite"};
 
@@ -123,7 +123,7 @@ void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) 
 
 void GUI::DefocusItems() {
     for (auto& [key, item] : Items) {
-        item->Defocus();
+        if (item->IsFocused()) item->Defocus();
     }
 }
 
@@ -176,6 +176,10 @@ void GUI::CreateItemID(std::unique_ptr<Item>& item, const std::string& ID) {
 
 TextField* GUI::AddTextField(const std::string& ID) {
     return AddItem<TextField>(ID);
+}
+
+NumericField* GUI::AddNumericField(const std::string& ID) {
+    return AddItem<NumericField>(ID);
 }
 
 Label* GUI::AddLabel(const std::string& ID) {
@@ -351,6 +355,10 @@ bool GUI::IsIDAutomatic(const std::string& ID) {
 
 TextField* GUI::GetTextField(const std::string& ID) const {
     return GetItem<TextField>(ID);
+}
+
+NumericField* GUI::GetNumericField(const std::string& ID) const {
+    return GetItem<NumericField>(ID);
 }
 
 Label* GUI::GetLabel(const std::string& ID) const {

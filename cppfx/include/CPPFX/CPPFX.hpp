@@ -32,8 +32,8 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 33
-#define CPPFX_VERSION_PATCH 3
+#define CPPFX_VERSION_MINOR 34
+#define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
 
@@ -113,6 +113,10 @@ public:
      *  @see AddItem
      */
     TextField* AddTextField(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    NumericField* AddNumericField(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
      */
@@ -266,6 +270,10 @@ public:
      *  @throws std::runtime_error if the item isn't of the right type.
      */
     TextField* GetTextField(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    NumericField* GetNumericField(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
      */
@@ -549,7 +557,7 @@ private:
     bool needsSorting = false; ///< lazy sort
 
     void DrawUI(Camera2D camera) const; ///< draws the items
-    void CollectHits(Vector2 worldMouse, Vector2 screenMouse);
+    void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
     void HandleClick(); ///< defocuses and arms onClick
     void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked); ///< does focused and passive actions

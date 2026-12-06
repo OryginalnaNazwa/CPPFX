@@ -34,9 +34,12 @@ jobs:
 
       # raylib compiles against X11/OpenGL/ALSA headers, which a bare Ubuntu
       # runner does not ship. Windows runners need nothing extra.
+      # apt-get update first: the runner image's package index goes stale and
+      # points at versions the mirrors have already replaced (404 on fetch).
       - name: Install raylib build deps (Linux)
         if: runner.os == 'Linux'
         run: |
+            sudo apt-get update
             sudo apt-get install -y xvfb libasound2-dev libx11-dev libxrandr-dev \
             libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev \
             libxinerama-dev libwayland-dev libxkbcommon-dev

@@ -9,6 +9,7 @@
 #include <set>              // for set
 #include <vector>           // for vector
 #include <cstdio>           // for snprintf
+#include <string>
 
 using namespace CPPFX;
 
@@ -1217,4 +1218,54 @@ void Callback::SetID(const std::string& ID) {
 
 std::string Callback::GetID() const {
     return ID;
+}
+
+// --- NumberFormat ---
+
+NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : precision(0), trailingZeros(zeros) {
+    SetPrecision(precision);
+}
+
+void NumberFormat::SetPrecision(int digits) {
+    CheckPrecision(digits);
+    precision = digits;
+}
+
+int NumberFormat::GetPrecision() const { return precision; }
+void NumberFormat::SetTrailingZeros(TrailingZeros mode) { trailingZeros = mode; }
+NumberFormat::TrailingZeros NumberFormat::GetTrailingZeros() const { return trailingZeros; }
+
+std::string NumberFormat::Format(float value) const {
+    return Format(value, precision, trailingZeros);
+}
+
+std::string NumberFormat::FormatPercentage(float fraction) const {
+    return Format(fraction * 100.0f) + "%";
+}
+
+std::string NumberFormat::Format(float value, int precision, TrailingZeros zeros) {
+    CheckPrecision(precision);
+    char buffer[64]; // FLT_MAX in fixed notation with 9 decimals is 50 characters
+    auto [end, ec] = std::to_chars(buffer, buffer + sizeof(buffer), value, std::chars_format::fixed, precision);
+    std::string text(buffer, end);
+
+    if (text.front() == '-' && text.find_first_not_of("-0.") == std::string::npos) {
+        text.erase(0, 1); // rounded to zero, so no minus
+    }
+    const size_t point = text.find('.');
+    if (point == std::string::npos || zeros == TrailingZeros::KEEP) return text;
+
+    const size_t lastDigit = text.find_last_not_of('0');
+    if (lastDigit == point) {
+        text.erase(point); // whole number: both trimming modes drop the decimals
+    } else if (zeros == TrailingZeros::TRIM) {
+        text.erase(lastDigit + 1);
+    }
+    return text;
+}
+
+void NumberFormat::CheckPrecision(int digits) {
+    if (digits < 0 || digits > MAX_PRECISION) {
+        throw std::out_of_range("In NumberFormat: Precision must be between 0 and 9.");
+    }
 }
