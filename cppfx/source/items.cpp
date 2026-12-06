@@ -1632,7 +1632,11 @@ void Spinner::SetToScreen() {
 }
 
 float Spinner::GetTotalWidth() const {
-    return Item::GetTotalWidth() + showBorder.GetThickness();
+    return Item::GetTotalWidth() + (2.0f * showBorder.GetThickness());
+}
+
+float Spinner::GetTotalHeight() const {
+    return Item::GetTotalHeight() + (2.0f * showBorder.GetThickness());
 }
 
 std::string Spinner::GetClassID() {
@@ -1657,7 +1661,6 @@ void EditableSpinner::SyncEditArea() {
     editArea.colour = colour;
     editArea.font = font;
     editArea.SetTextMargin(valueMargin);
-    if (!editArea.IsFocused()) editArea.SetValue(value);
 }
 
 void EditableSpinner::CommitEditArea() {
@@ -1672,28 +1675,12 @@ void EditableSpinner::SetValue(float value) {
     editArea.SetValue(this->value);
 }
 
-void EditableSpinner::SetUpperBound(float bound) {
-    Spinner::SetUpperBound(bound);
-}
-
-void EditableSpinner::SetLowerBound(float bound) {
-    Spinner::SetLowerBound(bound);
-}
-
-void EditableSpinner::SetUpperBoundEnabled(bool flag) {
-    Spinner::SetUpperBoundEnabled(flag);
-}
-
-void EditableSpinner::SetLowerBoundEnabled(bool flag) {
-    Spinner::SetLowerBoundEnabled(flag);
-}
-
 void EditableSpinner::DrawMyself(float elapsedTime) const {
     editArea.DrawMyself(elapsedTime);
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), (2.0f * + showBorder.GetThickness() + width), height + (2.0f * showBorder.GetThickness()));
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
 void EditableSpinner::DoPassiveAction(float elapsedTime) {

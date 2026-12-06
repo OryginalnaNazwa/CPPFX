@@ -448,12 +448,15 @@ TEST(editable_spinner_bounds_reach_the_field) {
     fx::EditableSpinner s;
     s.SetUpperBound(10.0f);
     s.SetLowerBound(-2.0f);
+    s.DoPassiveAction(0.0f);
     CHECK_EQ(s.editArea.GetUpperBound(), 10.0f);
     CHECK_EQ(s.editArea.GetLowerBound(), -2.0f);
     CHECK(s.editArea.IsUpperBoundEnabled());
     s.DisableUpperBound();
+    s.DoPassiveAction(0.0f);
     CHECK(!s.editArea.IsUpperBoundEnabled());
     s.EnableUpperBound();
+    s.DoPassiveAction(0.0f);
     CHECK(s.editArea.IsUpperBoundEnabled());
 }
 

@@ -1709,6 +1709,7 @@ public:
  *  @details Can wrap around. Composed of buttons. Has border. Has font. Bounds come from NumericBounds and are inclusive.
  *           Steps land on a grid counted from the lower bound if it's enabled, otherwise from 0 - with step 5 and
  *           no lower bound, 7 goes up to 10 and down to 5. The value is shown with numberFormat.
+ *           Width includes the buttons.
  */
 class Spinner : virtual public Item, public virtual NumericBounds {
 public:
@@ -1716,7 +1717,7 @@ public:
     EmbeddedButton decrementButton;
 
     Font font;
-    Border showBorder;
+    Border showBorder; ///< border around the shown value
 
     Spinner()
         : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
@@ -1739,7 +1740,7 @@ public:
      *  @see Item::WasIClicked
      *  @details Reaches the buttons' right edge, past width by showBorder's thickness.
      */
-    virtual bool WasIClicked(Vector2 mousePosition) const override;
+    bool WasIClicked(Vector2 mousePosition) const override;
 
     void GetCallbacks(std::vector<Callback*>& out) override;
 
@@ -1793,7 +1794,7 @@ public:
     void SetY(float y) override;
     /**
      *  @see Item::SetWidth
-     *  @details Moves the buttons to the new right edge.
+     *  @details Width includes the buttons, so the shown value gets what's left. Moves the buttons to the new right edge.
      */
     void SetWidth(float value) override;
     /**
@@ -1804,6 +1805,7 @@ public:
 
     /**
      *  @brief Sets the width of the buttons.
+     *  @details Keeps the total width - the shown value gets the difference.
      *  @param value new width of the buttons
      *  @throws std::invalid_argument if value is negative.
      */
@@ -1811,9 +1813,14 @@ public:
 
     /**
      *  @see Item::GetTotalWidth
-     *  @details width + buttons width
+     *  @details width, plus showBorder and border on both sides
      */
     float GetTotalWidth() const override;
+    /**
+     *  @see Item::GetTotalHeight
+     *  @details height, plus showBorder and border on both sides
+     */
+    float GetTotalHeight() const override;
 
     /**
      *  @see Item::GetClassID()
@@ -1837,7 +1844,7 @@ protected:
  *  @details Composed of a Spinner and a NumericField. The text is read when the field loses focus or is
  *           submitted, and before a button press, so typing 5 and pressing up gives 6. Text that isn't
  *           a number keeps the previous value and arms editArea.onInvalidInput.
- *           editArea keeps the spinner's value, bounds and numberFormat - set them on the spinner.
+ *           editArea keeps the spinner's value, bounds, numberFormat, showBorder, colour, font and value margin - set them on the spinner.
  */
 class EditableSpinner : virtual public Item, public Spinner {
 public:
@@ -1862,13 +1869,13 @@ public:
 
     void DrawMyself(float elapsedTime) const override;
     /**
-     *  @brief Copies numberFormat into editArea when it changes.
-     *  @details Not while typing. The value is set again, so it's rounded to the new precision.
+     *  @brief Copies the spinner's settings into editArea.
+     *  @details When numberFormat has changed, the value is set again, so it's rounded to the new precision. Not while typing.
+     *  @see SyncEditArea
      */
     void DoPassiveAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
-
     /**
      *  @brief Defocuses and reads the text, if it was being edited.
      */
@@ -1904,27 +1911,6 @@ public:
     void SetValue(float value) override;
 
     /**
-     *  @see NumericBounds::SetUpperBound
-     *  @details Also sets editArea's.
-     */
-    void SetUpperBound(float bound) override;
-    /**
-     *  @see NumericBounds::SetLowerBound
-     *  @details Also sets editArea's.
-     */
-    void SetLowerBound(float bound) override;
-    /**
-     *  @see NumericBounds::SetUpperBoundEnabled
-     *  @details Also sets editArea's.
-     */
-    void SetUpperBoundEnabled(bool flag) override;
-    /**
-     *  @see NumericBounds::SetLowerBoundEnabled
-     *  @details Also sets editArea's.
-     */
-    void SetLowerBoundEnabled(bool flag) override;
-
-    /**
      *  @see Spinner::SetValueMargin
      *  @details Sets editArea's text margin.
      */
@@ -1936,7 +1922,7 @@ public:
     static std::string GetClassID();
 
 private:
-    void SyncEditArea(); ///< copies bounds and numberFormat into editArea, without warnings
+    void SyncEditArea(); ///< copies bounds, numberFormat, showBorder, colour, font and value margin into editArea, without warnings. Not the value - SetValue does that
     void CommitEditArea(); ///< if editArea is being edited, defocuses it and takes its value
 };
 
