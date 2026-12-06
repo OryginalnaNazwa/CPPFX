@@ -63,14 +63,16 @@ int main() {
 
 See raylib for full explanation of how main loop works.
 
-Check out the examples provided in the examples folder for more.
+Check out the examples provided in the `examples` folder for more.
 
 ## Widget list
 You can also create your own ones:
-- make sure they derive from `Item`,
-- they must initialise `Item("YourWidgetName")` in the constructor,
+- make sure they derive from `Item`
+- they must call `Item("YourWidgetName")` in the constructor
 - define static `GetClassID()` for proper error reports if something goes wrong
-- every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least.
+- every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least
+- custom Containers require definition of `SetPositionsOfItems()`
+- new callbacks need to be hooked up by overridding `GetCallbacks(std::vector<Callback*>&)`
 
 Built-in widgets:
 - Label
