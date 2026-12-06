@@ -1466,6 +1466,12 @@ void Spinner::DoFocusAction(float elapsedTime) {
     decrementButton.DoFocusAction(elapsedTime);
 }
 
+bool Spinner::WasIClicked(Vector2 mousePosition) const {
+    const float right = incrementButton.GetX() + incrementButton.GetWidth();
+    return mousePosition.x >= xAnchor && mousePosition.x <= right
+        && mousePosition.y >= yAnchor && mousePosition.y <= yAnchor + height;
+}
+
 void Spinner::Increment() {
     const float next = Step(value, stepValue, GetGridOrigin());
     if (!IsValidValue(next)) return; // stepped past the float range
@@ -1651,8 +1657,7 @@ void EditableSpinner::SyncEditArea() {
     editArea.colour = colour;
     editArea.font = font;
     editArea.SetTextMargin(valueMargin);
-    editArea.SetValue(value);
-    dirty = false;
+    if (!editArea.IsFocused()) editArea.SetValue(value);
 }
 
 void EditableSpinner::CommitEditArea() {
@@ -1669,22 +1674,18 @@ void EditableSpinner::SetValue(float value) {
 
 void EditableSpinner::SetUpperBound(float bound) {
     Spinner::SetUpperBound(bound);
-    dirty = true;
 }
 
 void EditableSpinner::SetLowerBound(float bound) {
     Spinner::SetLowerBound(bound);
-    dirty = true;
 }
 
 void EditableSpinner::SetUpperBoundEnabled(bool flag) {
     Spinner::SetUpperBoundEnabled(flag);
-    dirty = true;
 }
 
 void EditableSpinner::SetLowerBoundEnabled(bool flag) {
     Spinner::SetLowerBoundEnabled(flag);
-    dirty = true;
 }
 
 void EditableSpinner::DrawMyself(float elapsedTime) const {
@@ -1692,13 +1693,13 @@ void EditableSpinner::DrawMyself(float elapsedTime) const {
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
-    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), (2.0f * width + showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
+    border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), (2.0f * + showBorder.GetThickness() + width), height + (2.0f * showBorder.GetThickness()));
 }
 
 void EditableSpinner::DoPassiveAction(float elapsedTime) {
     Spinner::DoPassiveAction(elapsedTime);
     if (editArea.numberFormat != numberFormat && !editArea.IsFocused()) SetValue(value);
-    if (dirty) SyncEditArea();
+    SyncEditArea();
 }
 
 void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {

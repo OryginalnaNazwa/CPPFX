@@ -1735,6 +1735,11 @@ public:
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
     void DoHoverAction(float elapsedTime, const Vector2 mousePosition) override;
     void Dehover() override;
+    /**
+     *  @see Item::WasIClicked
+     *  @details Reaches the buttons' right edge, past width by showBorder's thickness.
+     */
+    virtual bool WasIClicked(Vector2 mousePosition) const override;
 
     void GetCallbacks(std::vector<Callback*>& out) override;
 
@@ -1863,6 +1868,7 @@ public:
     void DoPassiveAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime) override;
     void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
+
     /**
      *  @brief Defocuses and reads the text, if it was being edited.
      */
@@ -1930,7 +1936,6 @@ public:
     static std::string GetClassID();
 
 private:
-    bool dirty;
     void SyncEditArea(); ///< copies bounds and numberFormat into editArea, without warnings
     void CommitEditArea(); ///< if editArea is being edited, defocuses it and takes its value
 };
