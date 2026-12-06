@@ -321,8 +321,14 @@ public:
      */
     bool SetValueSafe(float value);
     /**
+<<<<<<< ours
      *  @brief Sets value based on a string
      *  @see SetValue
+=======
+     *  @brief Sets the value from text.
+     *  @param stringValue the number as text, e.g. "12.5"
+     *  @throws std::invalid_argument if the text isn't a finite number
+>>>>>>> theirs
      *  @see StringToFloat
      */
     void SetValueFromString(const std::string& stringValue);
@@ -333,12 +339,22 @@ public:
     float GetValue() const;
 
     /**
+<<<<<<< ours
      *  @brief Rounds value to what it should be by going n steps from origin
      *  @details Rounds against floating point arithmetic - A hundred 0.01 steps should give 100, but they'll give something like 99.9994.
      *  @param value value to be rounded
      *  @param step value of each step
      *  @param origin starting point
      *  @throws std::invalid_argument if step is 0
+=======
+     *  @brief Rounds a value to the nearest point of a grid.
+     *  @details The grid is origin + k * step for every whole k. Halves round away from the origin.
+     *  @param value value to round
+     *  @param step distance between the grid's points
+     *  @param origin any point of the grid, e.g. the lower bound
+     *  @returns the nearest grid point
+     *  @throws std::invalid_argument if any argument is NaN or infinite, or step is 0
+>>>>>>> theirs
      */
     static float RoundTo(float value, float step, float origin);
     /**
@@ -351,6 +367,7 @@ public:
     /**
      *  @brief Checks whether two values are equal within the default tolerance.
      *  @details Machine epsilon, scaled by the larger magnitude when it's above 1.
+     *           Absolute below 1, so not meant for comparing very small numbers.
      *  @returns true if they are
      */
     static bool AreNearlyEqual(float a, float b);
@@ -382,7 +399,8 @@ protected:
  *  @class NumericBounds
  *  @brief Used for widgets whose value can be bounded from above, below, or both.
  *  @details Bounds are inclusive. A disabled bound keeps its value, so it can be switched
- *           off and back on. Setting a bound enables it.
+ *           off and back on. Setting a bound enables it. Bounds apply to values set
+ *           afterwards - call Clamp to apply them to the current one.
  */
 class NumericBounds : virtual public NumericValue {
 public:
@@ -484,13 +502,20 @@ public:
     bool IsValueAtLowerBound(float value, float tolerance) const;
 
     /**
+<<<<<<< ours
      *  @brief Clamps a value to given bounds bounds.
      *  @details Exact, no tolerance. With inverted bounds the result is always one of the two bounds.
+=======
+     *  @brief Clamps a value to this widget's enabled bounds.
+     *  @details A disabled bound doesn't clamp.
+>>>>>>> theirs
      *  @param value value to clamp
      *  @param lowerBound lower bound
      *  @param upperBound upper bound
      *  @returns clamped value
+     *  @see ClampTo
      */
+<<<<<<< ours
     static float ClampTo(float value, float lowerBound, float upperBound);
     /**
      *  @brief Gets a value clamped to enabled bounds
@@ -502,6 +527,24 @@ public:
      *  @brief Clamps current value.
      */
     void Clamp();
+=======
+    virtual float ClampValue(float value) const;
+    /**
+     *  @brief Clamps the current value to the enabled bounds.
+     *  @details Calls onChange if the value changed.
+     */
+    void Clamp();
+    /**
+     *  @brief Clamps a value between two bounds.
+     *  @details Exact, no tolerance. Pass an infinity to leave a side open.
+     *           With inverted bounds the result is always one of the two bounds.
+     *  @param value value to clamp
+     *  @param lowerBound lowest value allowed
+     *  @param upperBound highest value allowed
+     *  @returns clamped value
+     */
+    static float ClampTo(float value, float lowerBound, float upperBound);
+>>>>>>> theirs
 
 protected:
     /**

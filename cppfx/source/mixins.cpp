@@ -2,6 +2,8 @@
 #include <stdexcept>  // for invalid_argument
 #include <string>     // for operator+, allocator, char_traits, basic_string
 #include <cmath>
+#include <limits>     // for numeric_limits
+#include <optional>
 #include <numeric>
 #include <charconv>
 #include <algorithm>
@@ -297,6 +299,19 @@ bool NumericBounds::IsValueAtLowerBound(float value, float tolerance) const {
     return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound, tolerance));
 }
 
+<<<<<<< ours
+=======
+float NumericBounds::ClampValue(float value) const {
+    return ClampTo(value,
+                   lowerBoundEnabled ? lowerBound : -std::numeric_limits<float>::infinity(),
+                   upperBoundEnabled ? upperBound :  std::numeric_limits<float>::infinity());
+}
+
+void NumericBounds::Clamp() {
+    SetValue(ClampValue(GetValue()));
+}
+
+>>>>>>> theirs
 float NumericBounds::ClampTo(float value, float lowerBound, float upperBound) {
     if (value > upperBound) return upperBound;
     if (value < lowerBound) return lowerBound;

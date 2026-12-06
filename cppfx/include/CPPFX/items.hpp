@@ -234,7 +234,8 @@ public:
 
     /**
      *  @brief Sets the value and shows it as text.
-     *  @details Clamps to the enabled bounds. Calls onChange only if the value changed.
+     *  @details Clamps to the enabled bounds, then rounds to numberFormat's precision, so the
+     *           value is always what the field shows. Calls onChange only if the value changed.
      *  @param value new value
      *  @throws std::invalid_argument if the value is NaN or infinite
      */
@@ -243,6 +244,7 @@ public:
      *  @brief Sets the value from text.
      *  @details The text is read and shown again with numberFormat, so "05" becomes "5".
      *  @param text new text, a number
+     *           Empty text isn't a number either - use ClearText to show the prompt.
      *  @note Prints a warning if the text isn't a number, and keeps the previous value.
      */
     void SetText(const std::string& text) override;
