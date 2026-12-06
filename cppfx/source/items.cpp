@@ -1584,6 +1584,10 @@ void Spinner::Initialise() {
     decrementButton.SetText("\\/");
     decrementButton.border.SetThickness(DEFAULT_BORDER);
     decrementButton.onClick.Set([this]() { Decrement(); });
+    incrementButton.DoNotTruncate();
+    decrementButton.DoNotTruncate();
+    incrementButton.DoNotExpandToTextAutomatically();
+    decrementButton.DoNotExpandToTextAutomatically();
 
     decrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);
     incrementButton.hoveredColour.BlendTo(GREY, HOVER_COLOUR_BLEND);

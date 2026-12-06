@@ -1,0 +1,49 @@
+diff --git a/cppfx/include/CPPFX/items.hpp b/cppfx/include/CPPFX/items.hpp
+index 2900b7b..616ab08 100644
+--- a/cppfx/include/CPPFX/items.hpp
++++ b/cppfx/include/CPPFX/items.hpp
+@@ -145,10 +145,13 @@ protected:
+  */
+ class EmbeddedTextField : public TextField, public virtual Embedded {
+ public:
+-
+-    EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
++    friend class ComboBox;
++    friend class SearchableDropDown;
+ 
+     void DoFocusAction(float elapsedTime) override;
++
++protected:
++    EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
+ };
+ 
+ /**
+@@ -272,11 +275,11 @@ class EmbeddedNumericField : public NumericField, public virtual Embedded {
+ public:
+     friend class EditableSpinner;
+ 
+-    EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
+-
+     void DoFocusAction(float elapsedTime) override;
+ 
+ protected:
++    EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
++
+     using NumericField::numberFormat;
+     using NumericField::SetValue;
+     using NumericField::SetValueSafe;
+@@ -323,10 +326,12 @@ public:
+  */
+ class EmbeddedButton : public Button, public virtual Embedded {
+ public:
+-
+-    EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
++    friend class Spinner;
+ 
+     void DoFocusAction(float elapsedTime) override;
++
++protected:
++    EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
+ };
+ 
+ /**
