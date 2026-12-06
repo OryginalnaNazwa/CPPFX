@@ -1398,6 +1398,8 @@ public:
      */
     TrailingZeros GetTrailingZeros() const;
 
+    bool operator==(const NumberFormat&) const = default; ///< same precision and trailing zeros mode
+
     /**
      *  @brief Formats a value with this format's settings.
      *  @param value value to format
@@ -1422,6 +1424,21 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static std::string Format(float value, int precision, TrailingZeros zeros);
+
+    /**
+     *  @brief Rounds a value to this format's precision.
+     *  @param value value to round
+     *  @returns the value as Format shows it, NaN and infinities unchanged
+     */
+    float Round(float value) const;
+    /**
+     *  @brief Rounds a value to a number of decimals.
+     *  @param value value to round
+     *  @param precision number of decimals, 0 - 9
+     *  @returns the value as Format shows it, NaN and infinities unchanged
+     *  @throws std::out_of_range if precision is outside 0 - 9
+     */
+    static float Round(float value, int precision);
 
 private:
     int precision;               ///< number of decimals

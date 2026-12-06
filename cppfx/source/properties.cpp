@@ -10,6 +10,7 @@
 #include <vector>           // for vector
 #include <cstdio>           // for snprintf
 #include <string>
+#include <cmath>            // for isfinite
 
 using namespace CPPFX;
 
@@ -1263,6 +1264,19 @@ std::string NumberFormat::Format(float value, int precision, TrailingZeros zeros
         text.erase(lastDigit + 1);
     }
     return text;
+}
+
+float NumberFormat::Round(float value) const {
+    return Round(value, precision);
+}
+
+float NumberFormat::Round(float value, int precision) {
+    CheckPrecision(precision);
+    if (!std::isfinite(value)) return value;
+    const std::string text = Format(value, precision, TrailingZeros::KEEP);
+    float result = value;
+    std::from_chars(text.data(), text.data() + text.size(), result);
+    return result;
 }
 
 void NumberFormat::CheckPrecision(int digits) {

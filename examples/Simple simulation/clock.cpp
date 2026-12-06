@@ -26,10 +26,8 @@ int main()
     //gui initialisation
     auto speedPicker = gui.AddSpinner("SpeedPicker");
     speedPicker->SetXY(100.0f);
-    speedPicker->SetMin(); // turns on the lower bound
-    speedPicker->SetMinValue(1.0f); // sets it
-    speedPicker->SetMax(); // the same but the other side
-    speedPicker->SetMaxValue(10.0f);
+    speedPicker->SetLowerBound(1.0f); // sets the lower bound and turns it on
+    speedPicker->SetUpperBound(10.0f); // the same but the other side
     speedPicker->SetValue(1.0f); // sets the current value
 
     auto startButton = gui.AddPressedButton("StartButton");

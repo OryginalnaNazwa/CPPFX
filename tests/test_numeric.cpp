@@ -304,31 +304,31 @@ TEST(string_to_float_keeps_negative_zero) {
     CHECK(z && *z == 0.0f && std::signbit(*z));
 }
 
-// --- RoundTo ---------------------------------------------------------
+// --- Round -----------------------------------------------------------
 
 TEST(round_to_snaps_to_the_grid) {
-    CHECK_EQ(fx::NumericValue::RoundTo(1.234f, 0.25f, 0.0f), 1.25f);
-    CHECK_EQ(fx::NumericValue::RoundTo(1.1f, 0.25f, 0.0f), 1.0f);
-    CHECK_EQ(fx::NumericValue::RoundTo(7.0f, 5.0f, 0.0f), 5.0f);
-    CHECK_EQ(fx::NumericValue::RoundTo(8.0f, 5.0f, 0.0f), 10.0f);
+    CHECK_EQ(fx::NumericValue::Round(1.234f, 0.25f, 0.0f), 1.25f);
+    CHECK_EQ(fx::NumericValue::Round(1.1f, 0.25f, 0.0f), 1.0f);
+    CHECK_EQ(fx::NumericValue::Round(7.0f, 5.0f, 0.0f), 5.0f);
+    CHECK_EQ(fx::NumericValue::Round(8.0f, 5.0f, 0.0f), 10.0f);
 }
 
 TEST(round_to_respects_the_origin) {
     // min 0.5, step 1: the grid is 0.5, 1.5, 2.5 - not whole numbers.
-    CHECK_EQ(fx::NumericValue::RoundTo(2.2f, 1.0f, 0.5f), 2.5f);
-    CHECK_EQ(fx::NumericValue::RoundTo(1.9f, 1.0f, 0.5f), 1.5f);
-    CHECK_EQ(fx::NumericValue::RoundTo(0.5f, 1.0f, 0.5f), 0.5f);
+    CHECK_EQ(fx::NumericValue::Round(2.2f, 1.0f, 0.5f), 2.5f);
+    CHECK_EQ(fx::NumericValue::Round(1.9f, 1.0f, 0.5f), 1.5f);
+    CHECK_EQ(fx::NumericValue::Round(0.5f, 1.0f, 0.5f), 0.5f);
 }
 
 TEST(round_to_handles_negatives) {
-    CHECK_EQ(fx::NumericValue::RoundTo(-1.3f, 0.5f, 0.0f), -1.5f);
-    CHECK_EQ(fx::NumericValue::RoundTo(-1.2f, 0.5f, 0.0f), -1.0f);
+    CHECK_EQ(fx::NumericValue::Round(-1.3f, 0.5f, 0.0f), -1.5f);
+    CHECK_EQ(fx::NumericValue::Round(-1.2f, 0.5f, 0.0f), -1.0f);
 }
 
 TEST(round_to_breaks_ties_away_from_zero) {
     // std::round rounds halves away from zero.
-    CHECK_EQ(fx::NumericValue::RoundTo(0.125f, 0.25f, 0.0f), 0.25f);
-    CHECK_EQ(fx::NumericValue::RoundTo(-0.125f, 0.25f, 0.0f), -0.25f);
+    CHECK_EQ(fx::NumericValue::Round(0.125f, 0.25f, 0.0f), 0.25f);
+    CHECK_EQ(fx::NumericValue::Round(-0.125f, 0.25f, 0.0f), -0.25f);
 }
 
 TEST(round_to_stops_step_drift) {
@@ -338,28 +338,28 @@ TEST(round_to_stops_step_drift) {
     CHECK(drifted != 1.0f);
 
     float rounded = 0.0f;
-    for (int i = 0; i < 100; ++i) rounded = fx::NumericValue::RoundTo(rounded + 0.01f, 0.01f, 0.0f);
+    for (int i = 0; i < 100; ++i) rounded = fx::NumericValue::Round(rounded + 0.01f, 0.01f, 0.0f);
     CHECK_EQ(rounded, 1.0f);
 
     float tenths = 0.0f;
-    for (int i = 0; i < 100; ++i) tenths = fx::NumericValue::RoundTo(tenths + 0.1f, 0.1f, 0.0f);
+    for (int i = 0; i < 100; ++i) tenths = fx::NumericValue::Round(tenths + 0.1f, 0.1f, 0.0f);
     CHECK_EQ(tenths, 10.0f);
 }
 
 TEST(round_to_rejects_a_zero_step) {
-    CHECK_THROWS_AS(fx::NumericValue::RoundTo(1.0f, 0.0f, 0.0f), std::invalid_argument);
-    CHECK_THROWS_AS(fx::NumericValue::RoundTo(1.0f, -0.0f, 0.0f), std::invalid_argument);
+    CHECK_THROWS_AS(fx::NumericValue::Round(1.0f, 0.0f, 0.0f), std::invalid_argument);
+    CHECK_THROWS_AS(fx::NumericValue::Round(1.0f, -0.0f, 0.0f), std::invalid_argument);
 }
 
 TEST(round_to_rejects_non_finite_arguments) {
-    CHECK_THROWS_AS(fx::NumericValue::RoundTo(NAN_F, 1.0f, 0.0f), std::invalid_argument);
-    CHECK_THROWS_AS(fx::NumericValue::RoundTo(1.0f, INF_F, 0.0f), std::invalid_argument);
-    CHECK_THROWS_AS(fx::NumericValue::RoundTo(1.0f, 1.0f, -INF_F), std::invalid_argument);
+    CHECK_THROWS_AS(fx::NumericValue::Round(NAN_F, 1.0f, 0.0f), std::invalid_argument);
+    CHECK_THROWS_AS(fx::NumericValue::Round(1.0f, INF_F, 0.0f), std::invalid_argument);
+    CHECK_THROWS_AS(fx::NumericValue::Round(1.0f, 1.0f, -INF_F), std::invalid_argument);
 }
 
 TEST(round_to_a_negative_step_gives_the_same_grid) {
-    CHECK_EQ(fx::NumericValue::RoundTo(1.234f, -0.25f, 0.0f), 1.25f);
-    CHECK_EQ(fx::NumericValue::RoundTo(2.2f, -1.0f, 0.5f), 2.5f);
+    CHECK_EQ(fx::NumericValue::Round(1.234f, -0.25f, 0.0f), 1.25f);
+    CHECK_EQ(fx::NumericValue::Round(2.2f, -1.0f, 0.5f), 2.5f);
 }
 
 // --- SetValueFromString ----------------------------------------------
@@ -612,7 +612,7 @@ TEST(at_bound_absorbs_one_step_of_drift) {
 
 TEST(at_bound_default_tolerance_misses_accumulated_drift) {
     // Known: 100 steps of 0.01f end 11 float steps short of 1, which the
-    // default tolerance doesn't cover. The tolerance overload or RoundTo does.
+    // default tolerance doesn't cover. The tolerance overload or Round does.
     BoundsProbe b;
     b.SetUpperBound(1.0f);
     float v = 0.0f;
