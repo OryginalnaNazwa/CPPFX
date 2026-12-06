@@ -185,9 +185,7 @@ std::string HasPercentages::FormatPercentage(float fraction) {
 // --- NumericValue ---
 
 void NumericValue::SetValue(float value) {
-    if (!IsValidValue(value)) {
-        CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
-    }
+    if (!IsValidValue(value)) { CPPFX_THROW(std::invalid_argument, "value must be a finite number."); }
     if (this->value != value) onChange.Arm();
     this->value = value;
 }
@@ -200,11 +198,19 @@ bool NumericValue::SetValueSafe(float value) {
     return false;
 }
 
+void NumericValue::SetValueFromString(const std::string& stringValue) {
+    const std::optional<float> parsed = StringToFloat(stringValue);
+    if (!parsed) CPPFX_THROW(std::invalid_argument, "\"" + stringValue + "\" is not a number.");
+    SetValue(*parsed);
+}
+
 float NumericValue::GetValue() const {
     return value;
 }
 
 float NumericValue::RoundTo(float value, float step, float origin) {
+    if (!IsValidValue(value) || !IsValidValue(origin) || !IsValidValue(step)) throw std::invalid_argument("In NumericValue::RoundTo - invalid arguments");
+    if (step == 0.0f) throw std::invalid_argument("In NumericValue::RoundTo - step equal to 0");
     const float k = std::round((value - origin) / step);
     return origin + (k * step);
 }
@@ -237,6 +243,8 @@ void NumericBounds::SetUpperBound(float bound) {
     if (!IsValidValue(bound)) {
         CPPFX_THROW(std::invalid_argument, "upper bound must be a finite number.");
     }
+    bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
+    if (!fits) CPPFX_WARN("Precision is lower than decimal places of the upper bound - rounding might go over it.");
     upperBound = bound;
     upperBoundEnabled = true;
     WarnIfBoundsInverted();
@@ -248,6 +256,8 @@ void NumericBounds::SetLowerBound(float bound) {
     if (!IsValidValue(bound)) {
         CPPFX_THROW(std::invalid_argument, "lower bound must be a finite number.");
     }
+    bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
+    if (!fits) CPPFX_WARN("Precision is lower than decimal places of the lower bound - rounding might go below it.");
     lowerBound = bound;
     lowerBoundEnabled = true;
     WarnIfBoundsInverted();
@@ -287,10 +297,20 @@ bool NumericBounds::IsValueAtLowerBound(float value, float tolerance) const {
     return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound, tolerance));
 }
 
-float NumericBounds::ClampValue(float value) const {
-    if (upperBoundEnabled && value > upperBound) return upperBound;
-    if (lowerBoundEnabled && value < lowerBound) return lowerBound;
+float NumericBounds::ClampTo(float value, float lowerBound, float upperBound) {
+    if (value > upperBound) return upperBound;
+    if (value < lowerBound) return lowerBound;
     return value;
+}
+
+float NumericBounds::ClampValue(float value) const {
+    return ClampTo(value,
+                   lowerBoundEnabled ? lowerBound : -std::numeric_limits<float>::infinity(),
+                   upperBoundEnabled ? upperBound :  std::numeric_limits<float>::infinity());
+}
+
+void NumericBounds::Clamp() {
+    SetValue(ClampValue(GetValue()));
 }
 
 void NumericBounds::WarnIfBoundsInverted() const {

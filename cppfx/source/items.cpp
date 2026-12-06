@@ -242,11 +242,14 @@ void NumericField::GetCallbacks(std::vector<Callback*>& out) {
 }
 
 void NumericField::SetValue(float value) {
+    if (!IsValidValue(value)) CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
+
     const bool wasArmed = onChange.IsArmed();
     const float oldValue = GetValue();
 
-    NumericValue::SetValue(ClampValue(value));
-    TextField::SetText(numberFormat.Format(GetValue()));
+    const std::string shown = numberFormat.Format(ClampValue(value));
+    NumericValue::SetValue(*StringToFloat(shown));
+    TextField::SetText(shown);
 
     if (!wasArmed && GetValue() == oldValue) onChange.Disarm();
 }

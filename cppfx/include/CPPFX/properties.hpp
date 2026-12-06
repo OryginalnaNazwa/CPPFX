@@ -1416,13 +1416,6 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static std::string Format(float value, int precision, TrailingZeros zeros);
-    /**
-     *  @brief Reads a value from text.
-     *  @details The whole text has to be a number. No spaces, no leading +.
-     *  @param text text to read
-     *  @returns the value, or nothing if the text isn't a finite float
-     */
-    static std::optional<float> Parse(const std::string& text);
 
 private:
     int precision;               ///< number of decimals

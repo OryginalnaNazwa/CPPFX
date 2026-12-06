@@ -320,14 +320,26 @@ public:
      *  @see SetValue
      */
     bool SetValueSafe(float value);
-    void SetValueToString(const std::string& stringValue);
+    /**
+     *  @brief Sets value based on a string
+     *  @see SetValue
+     *  @see StringToFloat
+     */
+    void SetValueFromString(const std::string& stringValue);
     /**
      *  @brief Gets the value.
      *  @returns value
      */
     float GetValue() const;
 
-
+    /**
+     *  @brief Rounds value to what it should be by going n steps from origin
+     *  @details Rounds against floating point arithmetic - A hundred 0.01 steps should give 100, but they'll give something like 99.9994.
+     *  @param value value to be rounded
+     *  @param step value of each step
+     *  @param origin starting point
+     *  @throws std::invalid_argument if step is 0
+     */
     static float RoundTo(float value, float step, float origin);
     /**
      *  @brief Checks whether the given value is valid.
@@ -472,12 +484,24 @@ public:
     bool IsValueAtLowerBound(float value, float tolerance) const;
 
     /**
-     *  @brief Clamps a value to the enabled bounds.
+     *  @brief Clamps a value to given bounds bounds.
      *  @details Exact, no tolerance. With inverted bounds the result is always one of the two bounds.
      *  @param value value to clamp
+     *  @param lowerBound lower bound
+     *  @param upperBound upper bound
      *  @returns clamped value
      */
-    virtual float ClampValue(float value) const;
+    static float ClampTo(float value, float lowerBound, float upperBound);
+    /**
+     *  @brief Gets a value clamped to enabled bounds
+     *  @param value value to be clamped
+     *  @returns clamped value
+     */
+    float ClampValue(float value) const;
+    /**
+     *  @brief Clamps current value.
+     */
+    void Clamp();
 
 protected:
     /**
