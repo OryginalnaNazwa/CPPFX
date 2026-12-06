@@ -58,7 +58,6 @@ public:
 
     /**
      *  @brief Default constructor for GUI.
-     *  @details Screen based starts at false. Sets items counters to 0.
      */
     GUI() : screenBased(false) {}
 
@@ -446,8 +445,7 @@ public:
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
      * @param fxID widget type name
-     * @return number of widgets created
-     * @throws std::invalid_argument if such fxID doesn't exist
+     * @return number of how many widgets of this type were created or 0 if there weren't any (or fxID is invalid)
      */
     size_t GetTotalItemCount(const std::string& fxID) const;
 
@@ -473,7 +471,7 @@ public:
      */
     bool IsItemContainer(const std::string& ID) const;
     /**
-     *  @brief Checks whether the widget type is a container
+     *  @brief Checks whether the item is a container
      *  @param item pointer to an item
      *  @returns true if it is a container
      */
@@ -557,8 +555,6 @@ private:
      *  @throws std::invalid_argument on duplicate IDs
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
-
-    static const std::unordered_set<std::string> FXIDs; ///< list of default widget names
 
     static const std::string AUTOMATIC_ID_PREFIX; ///< prefix of every automatic ID
 

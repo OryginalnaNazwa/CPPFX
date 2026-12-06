@@ -153,7 +153,7 @@ void GUI::CreateItemID(std::unique_ptr<Item>& item, const std::string& ID) {
         item->SetID(AUTOMATIC_ID_PREFIX + newID);
     } else {
         if (IsIDTaken(ID)) {
-            CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + "already taken.");
+            CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + " already taken.");
         }
         item->SetID(ID);
     }

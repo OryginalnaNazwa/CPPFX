@@ -404,8 +404,6 @@ protected:
     std::unordered_map<std::string, Item*> Items; ///< children by ID
     std::vector<Item*> ItemsInDrawingOrder;        ///< children in the order they are arranged
 
-
-
     bool needsOrdering = false; ///< dirty arrangement of children
 };
 
