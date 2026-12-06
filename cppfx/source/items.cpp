@@ -247,10 +247,6 @@ void NumericField::SetValue(float value) {
     const bool wasArmed = onChange.IsArmed();
     const float oldValue = GetValue();
 
-<<<<<<< ours
-=======
-    // stores what's shown, so reading the text back never changes the value
->>>>>>> theirs
     const std::string shown = numberFormat.Format(ClampValue(value));
     NumericValue::SetValue(*StringToFloat(shown));
     TextField::SetText(shown);

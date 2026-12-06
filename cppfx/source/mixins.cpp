@@ -187,7 +187,9 @@ std::string HasPercentages::FormatPercentage(float fraction) {
 // --- NumericValue ---
 
 void NumericValue::SetValue(float value) {
-    if (!IsValidValue(value)) { CPPFX_THROW(std::invalid_argument, "value must be a finite number."); }
+    if (!IsValidValue(value)) {
+        CPPFX_THROW(std::invalid_argument, "value must be a finite number.");
+    }
     if (this->value != value) onChange.Arm();
     this->value = value;
 }
@@ -245,8 +247,8 @@ void NumericBounds::SetUpperBound(float bound) {
     if (!IsValidValue(bound)) {
         CPPFX_THROW(std::invalid_argument, "upper bound must be a finite number.");
     }
-    bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
-    if (!fits) CPPFX_WARN("Precision is lower than decimal places of the upper bound - rounding might go over it.");
+    const bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
+    if (!fits) CPPFX_WARN("In " + GetFxID() + " " + ID + ": precision is lower than the upper bound's decimal places - rounding might go over it.");
     upperBound = bound;
     upperBoundEnabled = true;
     WarnIfBoundsInverted();
@@ -258,8 +260,8 @@ void NumericBounds::SetLowerBound(float bound) {
     if (!IsValidValue(bound)) {
         CPPFX_THROW(std::invalid_argument, "lower bound must be a finite number.");
     }
-    bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
-    if (!fits) CPPFX_WARN("Precision is lower than decimal places of the lower bound - rounding might go below it.");
+    const bool fits = StringToFloat(numberFormat.Format(bound)) == bound;
+    if (!fits) CPPFX_WARN("In " + GetFxID() + " " + ID + ": precision is lower than the lower bound's decimal places - rounding might go below it.");
     lowerBound = bound;
     lowerBoundEnabled = true;
     WarnIfBoundsInverted();
@@ -299,19 +301,6 @@ bool NumericBounds::IsValueAtLowerBound(float value, float tolerance) const {
     return lowerBoundEnabled && (value <= lowerBound || AreNearlyEqual(value, lowerBound, tolerance));
 }
 
-<<<<<<< ours
-=======
-float NumericBounds::ClampValue(float value) const {
-    return ClampTo(value,
-                   lowerBoundEnabled ? lowerBound : -std::numeric_limits<float>::infinity(),
-                   upperBoundEnabled ? upperBound :  std::numeric_limits<float>::infinity());
-}
-
-void NumericBounds::Clamp() {
-    SetValue(ClampValue(GetValue()));
-}
-
->>>>>>> theirs
 float NumericBounds::ClampTo(float value, float lowerBound, float upperBound) {
     if (value > upperBound) return upperBound;
     if (value < lowerBound) return lowerBound;

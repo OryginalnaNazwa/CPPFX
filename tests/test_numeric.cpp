@@ -823,7 +823,10 @@ TEST(numeric_field_rounding_can_step_past_an_off_grid_bound) {
     // Documented edge: bounds apply before rounding, so a bound that isn't
     // on the precision's grid can be overshot by the rounding.
     fx::NumericField f;
-    f.SetUpperBound(9.996f);
+    {
+        CerrCapture quiet;
+        f.SetUpperBound(9.996f);
+    }
     f.SetValue(20.0f);
     CHECK_EQ(f.GetValue(), 10.0f);
 }
