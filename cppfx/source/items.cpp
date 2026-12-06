@@ -1647,6 +1647,8 @@ void EditableSpinner::SyncEditArea() {
     editArea.lowerBound = lowerBound;
     editArea.upperBoundEnabled = upperBoundEnabled;
     editArea.lowerBoundEnabled = lowerBoundEnabled;
+    editArea.border = showBorder;
+    editArea.colour = colour;
 }
 
 void EditableSpinner::CommitEditArea() {
@@ -1683,7 +1685,6 @@ void EditableSpinner::SetLowerBoundEnabled(bool flag) {
 
 void EditableSpinner::DrawMyself(float elapsedTime) const {
     editArea.DrawMyself(elapsedTime);
-    editArea.border.DrawMyself(xAnchor, yAnchor, width, height);
     incrementButton.DrawMyself(elapsedTime);
     decrementButton.DrawMyself(elapsedTime);
 
@@ -1732,7 +1733,7 @@ void EditableSpinner::SetY(float y) {
 
 void EditableSpinner::SetWidth(float value) {
     Spinner::SetWidth(value);
-    editArea.SetWidth(width);
+    editArea.SetWidth(width - incrementButton.GetWidth());
 }
 
 void EditableSpinner::SetHeight(float value) {
@@ -1741,14 +1742,8 @@ void EditableSpinner::SetHeight(float value) {
 }
 
 void EditableSpinner::SetValueMargin(float value) {
-    if (value < 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Negative value margin");
-    }
+    Spinner::SetValueMargin(value);
     editArea.SetTextMargin(value);
-}
-
-float EditableSpinner::GetValueMargin() const {
-    return editArea.GetTextMargin();
 }
 
 void EditableSpinner::Defocus() {

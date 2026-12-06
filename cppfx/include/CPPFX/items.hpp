@@ -1841,14 +1841,12 @@ public:
     EditableSpinner() : Item("EditableSpinner"), Spinner("EditableSpinner") {
         editArea.SetX(xAnchor);
         editArea.SetY(yAnchor);
-        editArea.SetWidth(width);
+        editArea.SetWidth(width - incrementButton.GetWidth());
         editArea.SetHeight(height);
         editArea.border.SetThickness(2.0f);
         editArea.font.SetFontSize(font.GetFontSize());
         SyncEditArea();
         editArea.SetValue(value);
-        incrementButton.SetX(xAnchor + width + editArea.border.GetThickness());
-        decrementButton.SetX(xAnchor + width + editArea.border.GetThickness());
     }
 
     /**
@@ -1925,11 +1923,6 @@ public:
      *  @details Sets editArea's text margin.
      */
     void SetValueMargin(float margin) override;
-    /**
-     *  @see Spinner::GetValueMargin
-     *  @details Returns editArea's text margin.
-     */
-    float GetValueMargin() const override;
 
     /**
      *  @see Item::GetClassID()
