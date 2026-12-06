@@ -66,6 +66,11 @@ See raylib for full explanation of how main loop works.
 Check out the examples provided in the examples folder for more.
 
 ## Widget list
+You can also create your own ones:
+- make sure they derive from Item,
+- they must initialise Item("YourWidgetName") in the constructor,
+- define static GetClassID for proper error reports if something goes wrong
+
 - Label
 - TextField
 - PasswordField
@@ -93,6 +98,9 @@ Check out the examples provided in the examples folder for more.
 - Sprite
 
 ## Properties in some widgets
+You can create your own ones, compose them in.
+They also have lots of static methods that should be useful for other things!
+
 - Border
 - Font
 - Colour
