@@ -487,7 +487,7 @@ public:
      *  @brief Returns the prefix used to create IDs when user has specified none.
      *  @returns the prefix (GUI_AUTO_)
      */
-    static const std::string& GetAutomaticIDPrefix();
+    static std::string GetAutomaticIDPrefix();
 
     /**
      *  @brief Checks whether the given ID has been generated automatically.
@@ -552,11 +552,11 @@ private:
      *  @details The default ID follows a pattern: GUI_AUTO_ + fxID + number of items of this type created so far (first item doesn't get any number), e.g GUI_AUTO_Label, GUI_AUTO_Label1...
      *  @param item unique pointer to the newly created item.
      *  @param ID ID to be given to the new item. If empty, an automatic ID is generated.
-     *  @throws std::invalid_argument on duplicate IDs
+     *  @throws std::invalid_argument on duplicate IDs or if ID would collide with automatic ones
+     *  @throws std::runtime_error if a widget created lacks fxID
+     *  @see GetAutomatedIDPrefix
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
-
-    static const std::string AUTOMATIC_ID_PREFIX; ///< prefix of every automatic ID
 
     std::vector<std::string> ArmedCallbacksIDs;
     std::vector<std::unique_ptr<Item>> graveyard;

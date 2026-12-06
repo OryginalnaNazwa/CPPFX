@@ -13,8 +13,6 @@ using namespace CPPFX;
 const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
     CPPFX_STR(CPPFX_VERSION_MAJOR) "." CPPFX_STR(CPPFX_VERSION_MINOR) "." CPPFX_STR(CPPFX_VERSION_PATCH);
 
-const std::string GUI::AUTOMATIC_ID_PREFIX = "GUI_AUTO_";
-
 //--- Main loop ---
 
 void GUI::DoUI(Camera2D camera) {
@@ -147,14 +145,14 @@ void GUI::CreateItem(std::unique_ptr<Item>& item) {
 }
 
 void GUI::CreateItemID(std::unique_ptr<Item>& item, const std::string& ID) {
+    if (item->GetFxID() == "") CPPFX_THROW_GUI(std::runtime_error, "No fxID was set for a widget!");
+    if (IsIDAutomatic(ID)) CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + " would collide with automatic IDs.");
     if (ID.empty()) {
         size_t currentCount = ItemsCounter[item->GetFxID()];
-        std::string newID = item->GetFxID() + std::to_string(currentCount);
-        item->SetID(AUTOMATIC_ID_PREFIX + newID);
+        std::string newID = GetAutomaticIDPrefix() + item->GetFxID() + "_" + std::to_string(currentCount);
+        item->SetID(newID);
     } else {
-        if (IsIDTaken(ID)) {
-            CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + " already taken.");
-        }
+        if (IsIDTaken(ID)) CPPFX_THROW_GUI(std::invalid_argument, "ID " + ID + " already taken.");
         item->SetID(ID);
     }
     ItemsCounter[item->GetFxID()]++;
@@ -314,12 +312,12 @@ std::unordered_set<std::string> GUI::GetItemsIDs() const {
     return ids;
 }
 
-const std::string& GUI::GetAutomaticIDPrefix() {
-    return AUTOMATIC_ID_PREFIX;
+std::string GUI::GetAutomaticIDPrefix() {
+    return "GUI_AUTO_";
 }
 
 bool GUI::IsIDAutomatic(const std::string& ID) {
-    return ID.starts_with(AUTOMATIC_ID_PREFIX);
+    return ID.starts_with(GetAutomaticIDPrefix());
 }
 
 //--- Getters ---
