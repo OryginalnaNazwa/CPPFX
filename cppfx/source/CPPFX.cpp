@@ -65,12 +65,10 @@ void GUI::CollectHits(Vector2 screenMouse, Vector2 worldMouse) {
 }
 
 void GUI::UpdateHover() {
-    for (auto& [key, item] : Items) {
-        if (std::ranges::find(hits, item.get()) != hits.end()) {
-            item->Hover();
-        }
-        else item->Dehover();
-    }
+    for (Item* item : hovered)
+        if (std::ranges::find(hits, item) == hits.end()) item->Dehover();
+    for (Item* item : hits) item->Hover();  // only arms onHover on the false→true change
+    hovered = hits;                          // reuses capacity, no allocation once warmed up
 }
 
 void GUI::HandleClick() {

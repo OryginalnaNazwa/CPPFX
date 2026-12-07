@@ -560,6 +560,7 @@ private:
     std::vector<std::string> ArmedCallbacksIDs;
     std::vector<std::unique_ptr<Item>> graveyard;
     std::vector<Item*> hits;
+    std::vector<Item*> hovered;  // last frame's hits
 };
 
 }
