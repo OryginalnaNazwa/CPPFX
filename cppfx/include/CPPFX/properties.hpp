@@ -1314,12 +1314,6 @@ public:
      *  @details Does nothing if it's not set or armed.
      */
     void Do();
-    /**
-     *  @brief Executes callback. FOR COMPOSITES.
-     *  @details Ignores state of arming. Throws if not set. For use in composites which control the composed-in widgets and don't need to arm them.
-     *  @throws std::runtime_error if callback is not set.
-     */
-    void ForceDo();
     void Clear(); ///< Unsets the callback, leaving it empty
     /**
      *  @brief Sets the callback.

@@ -1181,14 +1181,6 @@ void Callback::Do() {
     }
 }
 
-void Callback::ForceDo() {
-    if (!IsSet()) {
-        CPPFX_THROW_NO_ITEM(std::runtime_error, ID, ID, "No callback set.");
-    }
-    Disarm();
-    Execute();
-}
-
 void Callback::Execute() {
     auto fn = slot; // in case callback deletes itself
     fn();

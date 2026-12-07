@@ -1718,8 +1718,8 @@ public:
  */
 class Spinner : virtual public Item, public virtual NumericBounds {
 public:
-    EmbeddedButton incrementButton;
-    EmbeddedButton decrementButton;
+    EmbeddedButton incrementButton; ///< its onClick calls Increment by default, can be replaced
+    EmbeddedButton decrementButton; ///< its onClick calls Decrement by default, can be replaced
 
     Font font;
     Border showBorder; ///< border around the shown value

@@ -1444,10 +1444,10 @@ void Spinner::DrawMyself(float elapsedTime) const {
 void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
         incrementButton.Focus();
-        incrementButton.onClick.ForceDo();
+        incrementButton.onClick.Arm();
     } else if (decrementButton.WasIClicked(mousePosition)) {
         decrementButton.Focus();
-        decrementButton.onClick.ForceDo();
+        decrementButton.onClick.Arm();
     }
     decrementButton.DoFocusAction(elapsedTime);
     incrementButton.DoFocusAction(elapsedTime);
@@ -1601,6 +1601,7 @@ void Spinner::Dehover() {
 }
 
 void Spinner::GetCallbacks(std::vector<Callback*>& out) {
+    out.insert(out.end(), {&incrementButton.onClick, &decrementButton.onClick}); // first, so the onChange they arm fires the same frame
     Item::GetCallbacks(out);
     out.insert(out.end(), {&incrementButton.onHover, &incrementButton.onDehover,
                            &decrementButton.onHover, &decrementButton.onDehover});
@@ -1689,11 +1690,11 @@ void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
         CommitEditArea();
         incrementButton.Focus();
-        incrementButton.onClick.ForceDo();
+        incrementButton.onClick.Arm();
     } else if (decrementButton.WasIClicked(mousePosition)) {
         CommitEditArea();
         decrementButton.Focus();
-        decrementButton.onClick.ForceDo();
+        decrementButton.onClick.Arm();
     } else if (editArea.WasIClicked(mousePosition)) {
         editArea.Focus();
     } else {
