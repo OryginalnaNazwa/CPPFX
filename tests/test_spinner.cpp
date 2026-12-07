@@ -48,12 +48,19 @@ struct CerrCapture {
 /// Callbacks only arm once something is set, so give them a no-op.
 void Watch(fx::Callback& cb) { cb.Set([] {}); }
 
+/// Clicks a button, then fires its onClick the way the GUI would after the focus actions.
 void Up(fx::Spinner& s, int times = 1) {
-    for (int i = 0; i < times; ++i) s.DoFocusAction(0.0f, UP_BUTTON);
+    for (int i = 0; i < times; ++i) {
+        s.DoFocusAction(0.0f, UP_BUTTON);
+        s.incrementButton.onClick.Do();
+    }
 }
 
 void Down(fx::Spinner& s, int times = 1) {
-    for (int i = 0; i < times; ++i) s.DoFocusAction(0.0f, DOWN_BUTTON);
+    for (int i = 0; i < times; ++i) {
+        s.DoFocusAction(0.0f, DOWN_BUTTON);
+        s.decrementButton.onClick.Do();
+    }
 }
 
 /// Clicks the text area and replaces the text.
