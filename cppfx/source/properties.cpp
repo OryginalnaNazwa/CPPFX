@@ -386,7 +386,7 @@ const Colour& OverrideColour::Checked(const char* func) const {
 
 // --- Property ---
 
-std::string Property::GetFxID() const {
+const std::string& Property::GetFxID() const {
     return fxID;
 }
 
@@ -578,7 +578,7 @@ void CPPFX::Font::SetFilePath(const std::string& path) {
     filePath = path;
 }
 
-std::string CPPFX::Font::GetFilePath() const {
+const std::string& CPPFX::Font::GetFilePath() const {
     return filePath;
 }
 
@@ -641,6 +641,7 @@ void CPPFX::Font::LoadFont(const std::string& fileName) {
             }
             delete f;
         });
+    atlasID = NextAtlasID();
     loadedFrom = fileName;
     warnedCodepoints.clear();
 
@@ -665,6 +666,7 @@ void CPPFX::Font::LoadFont(const std::string& fileName) {
 
 void CPPFX::Font::UnloadFont() {
     font.reset();               // drops one share; unloads only if it was the last
+    atlasID = 0;
     loadedFrom.clear();
     warnedCodepoints.clear();
 }
@@ -688,6 +690,7 @@ void CPPFX::Font::SetFont(const ::Font& newFont) {
     // no-op deleter: somebody else owns this atlas, we only borrow it
     font = std::shared_ptr<::Font>(new ::Font(newFont),
                                    [](::Font* f) { delete f; });
+    atlasID = NextAtlasID();
     loadedFrom.clear();       // borrowed - never reload over the top of it
     warnedCodepoints.clear();
 }
@@ -993,6 +996,52 @@ float CPPFX::Font::MeasureTextHeight(const std::string& text) const {
     return MeasureText(text).y;
 }
 
+std::string CPPFX::Font::Truncate(const std::string& text, float maxWidth) const {
+    const std::string mark = "...";
+    if (MeasureTextWidth(text) <= maxWidth) return text;
+    const ::Font f = Resolve();
+    if (!IsDrawable(f)) return mark;
+
+    // The sums raylib's MeasureTextEx does, kept running so each longer
+    // start of the text costs one glyph instead of measuring it again.
+    const float scale = GetScaleFactor();
+    const float gap = GetSpacing();
+    auto advance = [&f](int codepoint) {
+        const int i = ::GetGlyphIndex(f, codepoint);
+        return (f.glyphs[i].advanceX > 0) ? static_cast<float>(f.glyphs[i].advanceX)
+                                          : f.recs[i].width + static_cast<float>(f.glyphs[i].offsetX);
+    };
+    const float dot = advance('.');
+
+    float widestLine = 0.0f, line = 0.0f; // summed advances
+    int longestLine = 0, lineLength = 0;  // codepoints
+    size_t kept = 0;                      // bytes of text that fit with the mark
+
+    const char* ptr = text.c_str();
+    while (*ptr != '\0') {
+        int size = 0;
+        const int codepoint = ::GetCodepointNext(ptr, &size);
+        if (size <= 0) size = 1;
+
+        if (codepoint == '\n') {
+            widestLine = std::max(widestLine, line);
+            longestLine = std::max(longestLine, lineLength);
+            line = 0.0f;
+            lineLength = 0;
+        } else {
+            line += advance(codepoint);
+            ++lineLength;
+        }
+
+        const float width = std::max(widestLine, line + dot + dot + dot) * scale
+                          + static_cast<float>(std::max(longestLine, lineLength + 3) - 1) * gap;
+        if (width > maxWidth) break;
+        ptr += size;
+        kept = static_cast<size_t>(ptr - text.c_str());
+    }
+    return text.substr(0, kept) + mark;
+}
+
 float CPPFX::Font::GetCapHeight() const {
     const ::Font f = Resolve();
     const int i = SafeGlyphIndex(f, 'H');
@@ -1021,11 +1070,20 @@ void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignmen
     DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
 }
 
+CPPFX::Font::LayoutKey CPPFX::Font::GetLayoutKey() const {
+    return LayoutKey{atlasID, fontSize, GetSpacing(), lineSpacing, IsDrawable(Resolve())};
+}
+
+unsigned long long CPPFX::Font::NextAtlasID() {
+    static unsigned long long last = 0;
+    return ++last;
+}
+
 bool CPPFX::Font::IsDrawable(const ::Font& f) {
     return f.texture.id != 0 && ::IsFontValid(f);   // atlas on the GPU, glyphs in RAM
 }
 
-std::string CPPFX::Font::GetLoadedPath() const {
+const std::string& CPPFX::Font::GetLoadedPath() const {
     return loadedFrom;
 }
 
@@ -1049,7 +1107,7 @@ void OverrideFont::SetFilePath(const std::string& path) {
     Checked(__func__).SetFilePath(path);
 }
 
-std::string OverrideFont::GetFilePath() const           { return Checked(__func__).GetFilePath(); }
+const std::string& OverrideFont::GetFilePath() const   { return Checked(__func__).GetFilePath(); }
 void OverrideFont::ClearFilePath()                      { Checked(__func__).ClearFilePath(); }
 
 void OverrideFont::LoadFont() {
@@ -1138,6 +1196,9 @@ void OverrideFont::DrawTextAt(const std::string& text, Vector2 inkTopLeft, Color
 Vector2 OverrideFont::MeasureText(const std::string& text) const     { return Checked(__func__).MeasureText(text); }
 float OverrideFont::MeasureTextWidth(const std::string& text) const  { return Checked(__func__).MeasureTextWidth(text); }
 float OverrideFont::MeasureTextHeight(const std::string& text) const { return Checked(__func__).MeasureTextHeight(text); }
+std::string OverrideFont::Truncate(const std::string& text, float maxWidth) const {
+    return Checked(__func__).Truncate(text, maxWidth);
+}
 
 float OverrideFont::GetCapHeight() const                { return Checked(__func__).GetCapHeight(); }
 float OverrideFont::GetCapOffset() const                { return Checked(__func__).GetCapOffset(); }
@@ -1155,7 +1216,7 @@ void OverrideFont::DrawAligned(const std::string& text, const Alignment& alignme
     Checked(__func__).DrawAligned(text, alignment, x, y, width, height, tint);
 }
 
-std::string OverrideFont::GetLoadedPath() const         { return Checked(__func__).GetLoadedPath(); }
+const std::string& OverrideFont::GetLoadedPath() const { return Checked(__func__).GetLoadedPath(); }
 CPPFX::Font OverrideFont::GetOverride() const { return Checked(__func__); }
 
 // --- Callback ---
@@ -1209,7 +1270,7 @@ void Callback::SetID(const std::string& ID) {
     this->ID = ID;
 }
 
-std::string Callback::GetID() const {
+const std::string& Callback::GetID() const {
     return ID;
 }
 

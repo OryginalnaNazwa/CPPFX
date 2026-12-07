@@ -34,27 +34,26 @@ void Item::GetCallbacks(std::vector<Callback*>& out) {
     out.insert(out.end(), {&onClick, &onMove, &onChange, &onFocus, &onResize, &onHover, &onDehover});
 }
 
+const std::vector<Callback*>& Item::Callbacks() {
+    if (callbackCacheDirty) {
+        callbackCache.clear();
+        GetCallbacks(callbackCache);
+        callbackCacheDirty = false;
+    }
+    return callbackCache;
+}
+
 bool Item::HasArmedCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    return std::any_of(callbacks.begin(), callbacks.end(),
-                       [](const Callback* c) { return c->IsArmed(); });
+    return std::ranges::any_of(Callbacks(), [](const Callback* c) { return c->IsArmed(); });
 }
 
 void Item::DoCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    for (auto& cb : callbacks) {
-        cb->Do();
-    }
+    const std::vector<Callback*> callbacks = Callbacks(); // copy: a callback may change the list
+    for (Callback* cb : callbacks) cb->Do();
 }
 
 void Item::DisarmCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    for (auto& cb : callbacks) {
-        cb->Disarm();
-    }
+    for (Callback* cb : Callbacks()) cb->Disarm();
 }
 
 void Item::Hover() {
@@ -252,7 +251,7 @@ float Item::GetTotalWidth() const {
     return width + (2.0f * border.GetThickness());
 }
 
-std::string Item::GetFxID() const {
+const std::string& Item::GetFxID() const {
     return fxID;
 }
 
@@ -260,30 +259,10 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
-size_t Item::GetPriority() const {
-    return priority;
-}
-
-std::string Item::GetID() const {
+const std::string& Item::GetID() const {
     return ID;
 }
 
 bool Item::IsFocused() const {
     return focused;
-}
-
-bool Item::IsInactive() const {
-    return inactive;
-}
-
-bool Item::IsScreenBased() const {
-    return screenBased;
-}
-
-bool Item::DoesEatClicks() const {
-    return eatsClick;
-}
-
-bool Item::IsVisible() const {
-    return visible;
 }

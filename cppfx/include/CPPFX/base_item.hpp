@@ -115,7 +115,7 @@ public:
      *  @brief Checks whether the item is inactive.
      *  @returns true if inactive
      */
-    virtual bool IsInactive() const;
+    bool IsInactive() const { return inactive; }
 
     /**
      *  @brief Sets the coordinates' system of the item to World.
@@ -129,7 +129,7 @@ public:
      *  @brief Checks whether the current coordinates' system of the item is Screen based.
      *  @returns true if screen based.
      */
-    virtual bool IsScreenBased() const;
+    bool IsScreenBased() const { return screenBased; }
 
     /**
      *  @brief Makes the item invisible.
@@ -148,7 +148,7 @@ public:
      *  @brief Checks whether the item is visible.
      *  @returns true if visible.
      */
-    virtual bool IsVisible() const;
+    bool IsVisible() const { return visible; }
 
     /**
      *  @brief Makes the item invisible and not interactable.
@@ -177,7 +177,7 @@ public:
      *  @brief Checks whether the item eats clicks.
      *  @returns true if eats clicks.
      */
-    virtual bool DoesEatClicks() const;
+    bool DoesEatClicks() const { return eatsClick; }
 
     /**
      *  @brief Launches on click.
@@ -387,19 +387,19 @@ public:
      *  @details Remember that larger number is lesser priority.
      *  @returns number representing priority
      */
-    virtual size_t GetPriority() const;
+    size_t GetPriority() const { return priority; }
     /**
      *  @brief Returns the item's ID.
      *  @returns ID
      */
-    virtual std::string GetID() const;
+    virtual const std::string& GetID() const;
 
     /**
      *  @brief Returns the internal library identifier of the item.
      *  @details Roughly the name of the class.
      *  @returns Internal ID
      */
-    std::string GetFxID() const;
+    const std::string& GetFxID() const;
     /**
      *  @brief Returns the internal library identifier of the item.
      *  @details The same as GetFxID, but static.
@@ -411,6 +411,7 @@ public:
     static std::string GetClassID();
 
 protected:
+    std::vector<Callback*> callbackCache;
     std::string ID; ///< ID used by the user, variable.
     float xAnchor; ///< top left x coordinate.
     float yAnchor; ///< top left y coordinate.
@@ -423,12 +424,19 @@ protected:
     bool eatsClick; ///< if false, allows the click to continue under it
     size_t priority; ///< drawing order; @see SetPriority.
     bool hovered;   ///< is widget under cursor
+    bool callbackCacheDirty = true;
     /**
      *  @brief Gets the list of the callbacks in the widget
      *  @details By default lists onClick, onMove, onResize, onFocus and onChange. For derived: call base, then push their own
      *  @param out this will be the list
      */
     virtual void GetCallbacks(std::vector<Callback*>& out);
+    /**
+     *  @brief Returns cached callbacks
+     *  @details Gets them if dirty.
+     *  @see GetCallbacks
+     */
+    const std::vector<Callback*>& Callbacks();
 
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.

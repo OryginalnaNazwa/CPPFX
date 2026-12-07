@@ -429,7 +429,7 @@ public:
      *  @brief Returns name of the property.
      *  @returns Name of the property.
      */
-    std::string GetFxID() const;
+    const std::string& GetFxID() const;
 
 protected:
     std::string fxID; ///< internal use ID
@@ -736,7 +736,7 @@ public:
      *  @brief Gets the stored file path.
      *  @returns Path LoadFont() will load from. Empty if none is set.
      */
-    std::string GetFilePath() const;
+    const std::string& GetFilePath() const;
     /**
      *  @brief Clears the stored file path.
      *  @details Doesn't unload the current font.
@@ -1037,6 +1037,16 @@ public:
      *           fontSize + lineSpacing per newline.
      */
     float MeasureTextHeight(const std::string& text) const;
+    /**
+     *  @brief Cuts text to fit a width, ending it with an ellipsis.
+     *  @details Keeps whole codepoints, so multi-byte characters are never
+     *           split. Measures the same way as MeasureText, in one pass.
+     *  @param text text to cut
+     *  @param maxWidth width to fit into
+     *  @returns The text unchanged if it fits, otherwise the longest start of
+     *           it that fits with "..." after it. Just "..." if nothing does.
+     */
+    std::string Truncate(const std::string& text, float maxWidth) const;
 
     /**
      *  @brief Gets the ink height of a capital letter.
@@ -1106,12 +1116,31 @@ public:
     static bool IsDrawable(const ::Font& f);
 
     /**
+     *  @brief Everything text measurement depends on.
+     *  @details Two fonts with equal keys measure any text the same, so a
+     *           widget can keep a layout until its font's key changes.
+     */
+    struct LayoutKey {
+        unsigned long long atlas = 0; ///< which atlas; 0 is raylib's default font
+        float size = 0.0f;            ///< font size
+        float spacing = 0.0f;         ///< resolved horizontal spacing
+        float lineSpacing = 0.0f;     ///< extra gap between lines
+        bool drawable = false;        ///< false before InitWindow, when measuring gives 0
+        bool operator==(const LayoutKey&) const = default;
+    };
+    /**
+     *  @brief Gets the current layout key.
+     *  @see LayoutKey
+     */
+    LayoutKey GetLayoutKey() const;
+
+    /**
      *  @brief Gets the path the current atlas was loaded from.
      *  @details Empty when the default font is in use or the atlas was
      *           borrowed via SetFont. Unlike GetFilePath this reflects what
      *           is loaded, not what would load next.
      */
-    std::string GetLoadedPath() const;
+    const std::string& GetLoadedPath() const;
 
 private:
     std::shared_ptr<::Font> font;         ///< atlas; null means use the default font
@@ -1123,6 +1152,7 @@ private:
     std::vector<int> codepoints;          ///< charset baked into the atlas
     mutable std::set<int> warnedCodepoints; ///< deduplicates missing glyph warnings
     std::string loadedFrom;               ///< path the current atlas came from; empty if borrowed
+    unsigned long long atlasID = 0;       ///< unique per loaded or borrowed atlas, 0 for the default font
 
     /**
      *  @brief Gets the font to actually draw with.
@@ -1158,6 +1188,10 @@ private:
      *  @returns Index, or -1 when there is nothing to index into.
      */
     static int SafeGlyphIndex(const ::Font& f, int codepoint);
+    /**
+     *  @brief Gets a new atlas ID, never given out before.
+     */
+    static unsigned long long NextAtlasID();
 };
 
 /**
@@ -1198,7 +1232,7 @@ public:
     /// @throws std::logic_error if no font is set
     ///@{
     void SetFilePath(const std::string& path);
-    std::string GetFilePath() const;
+    const std::string& GetFilePath() const;
     void ClearFilePath();
 
     void LoadFont();
@@ -1255,6 +1289,7 @@ public:
     Vector2 MeasureText(const std::string& text) const;
     float MeasureTextWidth(const std::string& text) const;
     float MeasureTextHeight(const std::string& text) const;
+    std::string Truncate(const std::string& text, float maxWidth) const;
 
     float GetCapHeight() const;
     float GetCapOffset() const;
@@ -1266,7 +1301,7 @@ public:
                      float x, float y, float width, float height,
                      Color tint) const;
 
-    std::string GetLoadedPath() const;
+    const std::string& GetLoadedPath() const;
     ///@}
 
 private:
@@ -1332,7 +1367,7 @@ public:
     bool IsSet() const;
 
     void SetID(const std::string& ID);
-    std::string GetID() const;
+    const std::string& GetID() const;
 
 private:
     bool armed; ///< whether it should be called

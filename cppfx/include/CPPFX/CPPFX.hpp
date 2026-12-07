@@ -24,7 +24,6 @@
  *           Also defines the CPPFX_VERSION macros for compile-time checks.
  */
 
-
 /**
  * @name Version
  * @brief CPPFX version
@@ -32,7 +31,7 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 37
+#define CPPFX_VERSION_MINOR 38
 #define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
@@ -560,6 +559,7 @@ private:
     std::vector<std::string> ArmedCallbacksIDs;
     std::vector<std::unique_ptr<Item>> graveyard;
     std::vector<Item*> hits;
+    std::vector<Item*> hovered;  // last frame's hits
 };
 
 }

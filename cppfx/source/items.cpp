@@ -88,7 +88,7 @@ void TextField::ClearPromptText() {
     promptText = "";
 }
 
-std::string TextField::GetPromptText() const {
+const std::string& TextField::GetPromptText() const {
     return promptText;
 }
 
@@ -2364,7 +2364,7 @@ void PressedButton::ClearPressedText() {
     pressedText = "";
 }
 
-std::string PressedButton::GetPressedText() const {
+const std::string& PressedButton::GetPressedText() const {
     return pressedText;
 }
 
@@ -2706,7 +2706,7 @@ void Sprite::SetFilePath(const std::string& path) {
     filePath = path;
 }
 
-std::string Sprite::GetFilePath() const {
+const std::string& Sprite::GetFilePath() const {
     return filePath;
 }
 

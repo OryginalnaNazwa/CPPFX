@@ -263,13 +263,13 @@ protected:
     void SetToWorld() override { Item::SetToWorld(); }
     void ConsumeClicks() override { Item::ConsumeClicks(); }
     void LetClicksThrough() override { Item::LetClicksThrough(); }
-    bool DoesEatClicks() const override { return Item::DoesEatClicks(); }
+    bool DoesEatClicks() const { return Item::DoesEatClicks(); }
     void SetID(const std::string& id) override { Item::SetID(id); }
-    std::string GetID() const override { return Item::GetID(); }
+    const std::string& GetID() const override { return Item::GetID(); }
     void SetPriority(int value) override { Item::SetPriority(value); }
     void MoveUpPriority() override { Item::MoveUpPriority(); }
     void MoveDownPriority() override { Item::MoveDownPriority(); }
-    size_t GetPriority() const override { return Item::GetPriority(); }
+    size_t GetPriority() const { return Item::GetPriority(); }
 };
 
 /**
