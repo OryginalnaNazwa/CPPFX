@@ -84,15 +84,18 @@ void GUI::HandleClick() {
 }
 
 void GUI::DrawUI(Camera2D camera) const {
-    for (auto& item : ItemsInDrawingOrder) {
-        if (item->IsVisible()) {
-            if (screenBased || item->IsScreenBased()) {
-                EndMode2D();
-                item->DrawMyself(elapsedTime);
-                BeginMode2D(camera);
-            } else item->DrawMyself(elapsedTime);
+    bool inScreen = false; // DoUI is called inside BeginMode2D
+    for (const Item* item : ItemsInDrawingOrder) {
+        if (!item->IsVisible()) continue;
+        const bool wantScreen = screenBased || item->IsScreenBased();
+        if (wantScreen != inScreen) {
+            if (wantScreen) EndMode2D();
+            else BeginMode2D(camera);
+            inScreen = wantScreen;
         }
+        item->DrawMyself(elapsedTime);
     }
+    if (inScreen) BeginMode2D(camera);
 }
 
 void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) {
