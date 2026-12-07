@@ -34,27 +34,26 @@ void Item::GetCallbacks(std::vector<Callback*>& out) {
     out.insert(out.end(), {&onClick, &onMove, &onChange, &onFocus, &onResize, &onHover, &onDehover});
 }
 
+const std::vector<Callback*>& Item::Callbacks() {
+    if (callbackCacheDirty) {
+        callbackCache.clear();
+        GetCallbacks(callbackCache);
+        callbackCacheDirty = false;
+    }
+    return callbackCache;
+}
+
 bool Item::HasArmedCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    return std::any_of(callbacks.begin(), callbacks.end(),
-                       [](const Callback* c) { return c->IsArmed(); });
+    return std::ranges::any_of(Callbacks(), [](const Callback* c) { return c->IsArmed(); });
 }
 
 void Item::DoCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    for (auto& cb : callbacks) {
-        cb->Do();
-    }
+    const std::vector<Callback*> callbacks = Callbacks(); // copy: a callback may change the list
+    for (Callback* cb : callbacks) cb->Do();
 }
 
 void Item::DisarmCallbacks() {
-    std::vector<Callback*> callbacks;
-    GetCallbacks(callbacks);
-    for (auto& cb : callbacks) {
-        cb->Disarm();
-    }
+    for (Callback* cb : Callbacks()) cb->Disarm();
 }
 
 void Item::Hover() {

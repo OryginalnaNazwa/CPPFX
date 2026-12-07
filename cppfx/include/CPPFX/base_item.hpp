@@ -411,6 +411,7 @@ public:
     static std::string GetClassID();
 
 protected:
+    std::vector<Callback*> callbackCache;
     std::string ID; ///< ID used by the user, variable.
     float xAnchor; ///< top left x coordinate.
     float yAnchor; ///< top left y coordinate.
@@ -423,12 +424,19 @@ protected:
     bool eatsClick; ///< if false, allows the click to continue under it
     size_t priority; ///< drawing order; @see SetPriority.
     bool hovered;   ///< is widget under cursor
+    bool callbackCacheDirty = true;
     /**
      *  @brief Gets the list of the callbacks in the widget
      *  @details By default lists onClick, onMove, onResize, onFocus and onChange. For derived: call base, then push their own
      *  @param out this will be the list
      */
     virtual void GetCallbacks(std::vector<Callback*>& out);
+    /**
+     *  @brief Returns cached callbacks
+     *  @details Gets them if dirty.
+     *  @see GetCallbacks
+     */
+    const std::vector<Callback*>& Callbacks();
 
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.
