@@ -115,7 +115,7 @@ public:
      *  @brief Checks whether the item is inactive.
      *  @returns true if inactive
      */
-    virtual bool IsInactive() const;
+    bool IsInactive() const { return inactive; }
 
     /**
      *  @brief Sets the coordinates' system of the item to World.
@@ -129,7 +129,7 @@ public:
      *  @brief Checks whether the current coordinates' system of the item is Screen based.
      *  @returns true if screen based.
      */
-    virtual bool IsScreenBased() const;
+    bool IsScreenBased() const { return screenBased; }
 
     /**
      *  @brief Makes the item invisible.
@@ -148,7 +148,7 @@ public:
      *  @brief Checks whether the item is visible.
      *  @returns true if visible.
      */
-    virtual bool IsVisible() const;
+    bool IsVisible() const { return visible; }
 
     /**
      *  @brief Makes the item invisible and not interactable.
@@ -177,7 +177,7 @@ public:
      *  @brief Checks whether the item eats clicks.
      *  @returns true if eats clicks.
      */
-    virtual bool DoesEatClicks() const;
+    bool DoesEatClicks() const { return eatsClick; }
 
     /**
      *  @brief Launches on click.
@@ -387,7 +387,7 @@ public:
      *  @details Remember that larger number is lesser priority.
      *  @returns number representing priority
      */
-    virtual size_t GetPriority() const;
+    size_t GetPriority() const { return priority; }
     /**
      *  @brief Returns the item's ID.
      *  @returns ID

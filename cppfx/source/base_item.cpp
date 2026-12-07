@@ -260,30 +260,10 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
-size_t Item::GetPriority() const {
-    return priority;
-}
-
 const std::string& Item::GetID() const {
     return ID;
 }
 
 bool Item::IsFocused() const {
     return focused;
-}
-
-bool Item::IsInactive() const {
-    return inactive;
-}
-
-bool Item::IsScreenBased() const {
-    return screenBased;
-}
-
-bool Item::DoesEatClicks() const {
-    return eatsClick;
-}
-
-bool Item::IsVisible() const {
-    return visible;
 }
