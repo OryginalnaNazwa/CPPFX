@@ -113,13 +113,17 @@ public:
      *  @param y top edge of the box
      *  @param width width of the box
      *  @param height height of the box
-     *  @returns The string actually drawn, truncated or not.
+     *           The layout is kept between frames and only redone when the
+     *           text, font, box, alignment or truncation changes, so
+     *           Truncate overrides should depend only on their arguments.
+     *  @returns The string actually drawn, truncated or not. Valid until the
+     *           next DrawAlignedText call on this item.
      *  @see Alignment::GetAlignedXY
      *  @see Font::DrawTextAt
      */
-    virtual std::string DrawAlignedText(const Alignment& alignment,
-                                        const std::string& text, const CPPFX::Font& font,
-                                        float x, float y, float width, float height) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font,
+                                               float x, float y, float width, float height) const;
     /**
      *  @brief Draws given text within this item's box.
      *  @details For a second text and font, such as TextField's prompt.
@@ -128,14 +132,14 @@ public:
      *  @param font font to draw it with
      *  @returns The string actually drawn, truncated or not.
      */
-    virtual std::string DrawAlignedText(const Alignment& alignment,
-                                        const std::string& text, const CPPFX::Font& font) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font) const;
     /**
      *  @overload
      *  @brief Draws this item's text within an arbitrary box.
      */
-    virtual std::string DrawAlignedText(const Alignment& alignment,
-                                        float x, float y, float width, float height) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               float x, float y, float width, float height) const;
     /**
      *  @brief Draws this item's text within its own box.
      *  @details The usual one. Box is the item's anchors and dimensions, minus
@@ -143,7 +147,7 @@ public:
      *  @param alignment where to place the text within the box
      *  @returns The string actually drawn, truncated or not.
      */
-    virtual std::string DrawAlignedText(const Alignment& alignment) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment) const;
 
     /**
      *  @brief Makes the item cut text too long for its box.
@@ -269,6 +273,23 @@ protected:
 private:
     std::u32string text;   ///< displayed text, one element per codepoint - for editing by position
     std::string utf8Cache; ///< UTF-8 copy of text - what Font and raylib get; kept in sync by SyncUtf8()
+
+    /**
+     *  @brief What DrawAlignedText laid out last.
+     *  @details One per item: an item drawing several strings a frame lays out
+     *           each of them every frame, as if there was no cache.
+     */
+    struct TextLayout {
+        std::string text;                 ///< text as given
+        std::string shown;                ///< text as drawn, truncated or not
+        Font::LayoutKey font;             ///< font it was measured with
+        float x = 0.0f, y = 0.0f, width = 0.0f, height = 0.0f; ///< box
+        Alignment::Alignments alignment = Alignment::TOP_LEFT;
+        bool truncates = false;
+        Vector2 position{};               ///< top-left of the line box, where DrawTextEx draws
+        bool valid = false;
+    };
+    mutable TextLayout textLayout;
 };
 
 /**

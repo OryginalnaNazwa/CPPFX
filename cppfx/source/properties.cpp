@@ -641,6 +641,7 @@ void CPPFX::Font::LoadFont(const std::string& fileName) {
             }
             delete f;
         });
+    atlasID = NextAtlasID();
     loadedFrom = fileName;
     warnedCodepoints.clear();
 
@@ -665,6 +666,7 @@ void CPPFX::Font::LoadFont(const std::string& fileName) {
 
 void CPPFX::Font::UnloadFont() {
     font.reset();               // drops one share; unloads only if it was the last
+    atlasID = 0;
     loadedFrom.clear();
     warnedCodepoints.clear();
 }
@@ -688,6 +690,7 @@ void CPPFX::Font::SetFont(const ::Font& newFont) {
     // no-op deleter: somebody else owns this atlas, we only borrow it
     font = std::shared_ptr<::Font>(new ::Font(newFont),
                                    [](::Font* f) { delete f; });
+    atlasID = NextAtlasID();
     loadedFrom.clear();       // borrowed - never reload over the top of it
     warnedCodepoints.clear();
 }
@@ -1019,6 +1022,15 @@ void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignmen
 void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignment,
                               float x, float y, float width, float height) const {
     DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
+}
+
+CPPFX::Font::LayoutKey CPPFX::Font::GetLayoutKey() const {
+    return LayoutKey{atlasID, fontSize, GetSpacing(), lineSpacing, IsDrawable(Resolve())};
+}
+
+unsigned long long CPPFX::Font::NextAtlasID() {
+    static unsigned long long last = 0;
+    return ++last;
 }
 
 bool CPPFX::Font::IsDrawable(const ::Font& f) {

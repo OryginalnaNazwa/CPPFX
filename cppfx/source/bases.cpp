@@ -105,28 +105,44 @@ bool TextItem::IsExpandingToTextAutomatically() const {
     return expandsToTextAutomatically;
 }
 
-std::string TextItem::DrawAlignedText(const Alignment& alignment,
-                                      const std::string& text, const CPPFX::Font& font,
-                                      float x, float y, float width, float height) const {
-    const std::string shown = truncates ? Truncate(text, font, width) : text;
-    font.DrawAligned(shown, alignment, x, y, width, height);
-    return shown;
+const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
+                                             const std::string& text, const CPPFX::Font& font,
+                                             float x, float y, float width, float height) const {
+    TextLayout& l = textLayout;
+    const Font::LayoutKey key = font.GetLayoutKey();
+    const Alignment::Alignments a = alignment.GetAlignment();
+
+    if (!l.valid || l.font != key || l.alignment != a || l.truncates != truncates
+        || l.x != x || l.y != y || l.width != width || l.height != height || l.text != text) {
+        l.shown = truncates ? Truncate(text, font, width) : text;
+        const Vector2 ink = font.GetInkSize(l.shown);
+        const Vector2 inkTopLeft = alignment.GetAlignedXY(x, y, width, height, ink.x, ink.y);
+        l.position = Vector2{inkTopLeft.x, inkTopLeft.y - font.GetCapOffset()};
+        l.text = text;
+        l.font = key;
+        l.x = x; l.y = y; l.width = width; l.height = height;
+        l.alignment = a;
+        l.truncates = truncates;
+        l.valid = key.drawable; // measuring before InitWindow gives 0, don't keep that
+    }
+    font.DrawText(l.shown, l.position);
+    return l.shown;
 }
 
-std::string TextItem::DrawAlignedText(const Alignment& alignment,
-                                      const std::string& text, const Font& font) const {
+const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
+                                             const std::string& text, const Font& font) const {
     return DrawAlignedText(alignment, text, font,
                            xAnchor + textMargin, yAnchor + textMargin,
                            width  - (2.0f * textMargin),
                            height - (2.0f * textMargin));
 }
 
-std::string TextItem::DrawAlignedText(const Alignment& alignment,
-                                      float x, float y, float width, float height) const {
+const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
+                                             float x, float y, float width, float height) const {
     return DrawAlignedText(alignment, utf8Cache, font, x, y, width, height);
 }
 
-std::string TextItem::DrawAlignedText(const Alignment& alignment) const {
+const std::string& TextItem::DrawAlignedText(const Alignment& alignment) const {
     return DrawAlignedText(alignment, utf8Cache, font);
 }
 

@@ -1106,6 +1106,25 @@ public:
     static bool IsDrawable(const ::Font& f);
 
     /**
+     *  @brief Everything text measurement depends on.
+     *  @details Two fonts with equal keys measure any text the same, so a
+     *           widget can keep a layout until its font's key changes.
+     */
+    struct LayoutKey {
+        unsigned long long atlas = 0; ///< which atlas; 0 is raylib's default font
+        float size = 0.0f;            ///< font size
+        float spacing = 0.0f;         ///< resolved horizontal spacing
+        float lineSpacing = 0.0f;     ///< extra gap between lines
+        bool drawable = false;        ///< false before InitWindow, when measuring gives 0
+        bool operator==(const LayoutKey&) const = default;
+    };
+    /**
+     *  @brief Gets the current layout key.
+     *  @see LayoutKey
+     */
+    LayoutKey GetLayoutKey() const;
+
+    /**
      *  @brief Gets the path the current atlas was loaded from.
      *  @details Empty when the default font is in use or the atlas was
      *           borrowed via SetFont. Unlike GetFilePath this reflects what
@@ -1123,6 +1142,7 @@ private:
     std::vector<int> codepoints;          ///< charset baked into the atlas
     mutable std::set<int> warnedCodepoints; ///< deduplicates missing glyph warnings
     std::string loadedFrom;               ///< path the current atlas came from; empty if borrowed
+    unsigned long long atlasID = 0;       ///< unique per loaded or borrowed atlas, 0 for the default font
 
     /**
      *  @brief Gets the font to actually draw with.
@@ -1158,6 +1178,10 @@ private:
      *  @returns Index, or -1 when there is nothing to index into.
      */
     static int SafeGlyphIndex(const ::Font& f, int codepoint);
+    /**
+     *  @brief Gets a new atlas ID, never given out before.
+     */
+    static unsigned long long NextAtlasID();
 };
 
 /**
