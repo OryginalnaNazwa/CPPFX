@@ -1037,6 +1037,16 @@ public:
      *           fontSize + lineSpacing per newline.
      */
     float MeasureTextHeight(const std::string& text) const;
+    /**
+     *  @brief Cuts text to fit a width, ending it with an ellipsis.
+     *  @details Keeps whole codepoints, so multi-byte characters are never
+     *           split. Measures the same way as MeasureText, in one pass.
+     *  @param text text to cut
+     *  @param maxWidth width to fit into
+     *  @returns The text unchanged if it fits, otherwise the longest start of
+     *           it that fits with "..." after it. Just "..." if nothing does.
+     */
+    std::string Truncate(const std::string& text, float maxWidth) const;
 
     /**
      *  @brief Gets the ink height of a capital letter.
@@ -1279,6 +1289,7 @@ public:
     Vector2 MeasureText(const std::string& text) const;
     float MeasureTextWidth(const std::string& text) const;
     float MeasureTextHeight(const std::string& text) const;
+    std::string Truncate(const std::string& text, float maxWidth) const;
 
     float GetCapHeight() const;
     float GetCapOffset() const;

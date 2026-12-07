@@ -996,6 +996,52 @@ float CPPFX::Font::MeasureTextHeight(const std::string& text) const {
     return MeasureText(text).y;
 }
 
+std::string CPPFX::Font::Truncate(const std::string& text, float maxWidth) const {
+    const std::string mark = "...";
+    if (MeasureTextWidth(text) <= maxWidth) return text;
+    const ::Font f = Resolve();
+    if (!IsDrawable(f)) return mark;
+
+    // The sums raylib's MeasureTextEx does, kept running so each longer
+    // start of the text costs one glyph instead of measuring it again.
+    const float scale = GetScaleFactor();
+    const float gap = GetSpacing();
+    auto advance = [&f](int codepoint) {
+        const int i = ::GetGlyphIndex(f, codepoint);
+        return (f.glyphs[i].advanceX > 0) ? static_cast<float>(f.glyphs[i].advanceX)
+                                          : f.recs[i].width + static_cast<float>(f.glyphs[i].offsetX);
+    };
+    const float dot = advance('.');
+
+    float widestLine = 0.0f, line = 0.0f; // summed advances
+    int longestLine = 0, lineLength = 0;  // codepoints
+    size_t kept = 0;                      // bytes of text that fit with the mark
+
+    const char* ptr = text.c_str();
+    while (*ptr != '\0') {
+        int size = 0;
+        const int codepoint = ::GetCodepointNext(ptr, &size);
+        if (size <= 0) size = 1;
+
+        if (codepoint == '\n') {
+            widestLine = std::max(widestLine, line);
+            longestLine = std::max(longestLine, lineLength);
+            line = 0.0f;
+            lineLength = 0;
+        } else {
+            line += advance(codepoint);
+            ++lineLength;
+        }
+
+        const float width = std::max(widestLine, line + dot + dot + dot) * scale
+                          + static_cast<float>(std::max(longestLine, lineLength + 3) - 1) * gap;
+        if (width > maxWidth) break;
+        ptr += size;
+        kept = static_cast<size_t>(ptr - text.c_str());
+    }
+    return text.substr(0, kept) + mark;
+}
+
 float CPPFX::Font::GetCapHeight() const {
     const ::Font f = Resolve();
     const int i = SafeGlyphIndex(f, 'H');
@@ -1150,6 +1196,9 @@ void OverrideFont::DrawTextAt(const std::string& text, Vector2 inkTopLeft, Color
 Vector2 OverrideFont::MeasureText(const std::string& text) const     { return Checked(__func__).MeasureText(text); }
 float OverrideFont::MeasureTextWidth(const std::string& text) const  { return Checked(__func__).MeasureTextWidth(text); }
 float OverrideFont::MeasureTextHeight(const std::string& text) const { return Checked(__func__).MeasureTextHeight(text); }
+std::string OverrideFont::Truncate(const std::string& text, float maxWidth) const {
+    return Checked(__func__).Truncate(text, maxWidth);
+}
 
 float OverrideFont::GetCapHeight() const                { return Checked(__func__).GetCapHeight(); }
 float OverrideFont::GetCapOffset() const                { return Checked(__func__).GetCapOffset(); }

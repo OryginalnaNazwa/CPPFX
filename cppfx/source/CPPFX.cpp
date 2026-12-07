@@ -49,6 +49,7 @@ void GUI::Close() {
     graveyard.clear();
     hits.clear();
     elapsedTime = 0.0f;
+    hovered.clear();
 }
 
 void GUI::CollectHits(Vector2 screenMouse, Vector2 worldMouse) {

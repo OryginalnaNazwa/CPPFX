@@ -12,18 +12,7 @@ using namespace CPPFX;
 
 std::string TextItem::Truncate(const std::string& text, const Font& font,
                                float maxWidth) const {
-    if (font.MeasureTextWidth(text) <= maxWidth) return text;
-    std::string truncated;
-    const char* ptr = text.c_str();
-    while (*ptr != '\0') {
-        int size = 0;
-        ::GetCodepointNext(ptr, &size);
-        const std::string next(ptr, (size > 0) ? size : 1);
-        if (font.MeasureTextWidth(truncated + next + "...") > maxWidth) break;
-        truncated += next;
-        ptr += (size > 0) ? size : 1;
-    }
-    return truncated + "..."; // customizable truncation mark?
+    return font.Truncate(text, maxWidth); // customizable truncation mark?
 }
 
 std::string TextItem::Truncate(const std::string& text, const Font& font) const {
