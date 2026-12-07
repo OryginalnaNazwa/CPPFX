@@ -525,6 +525,7 @@ void RadioGroup::AddButton(const std::string& label) {
     buttonsInDrawingOrder.push_back(button.get());
     buttons.insert({label, std::move(button)});
     needsOrdering = true;
+    callbackCacheDirty = true;
 }
 
 void RadioGroup::RemoveButton(const std::string& label) {
@@ -542,6 +543,7 @@ void RadioGroup::RemoveButton(const std::string& label) {
                                                [&label](const RadioButton* button) { return button->GetID() == label; }), buttonsInDrawingOrder.end());
     buttons.erase(label);
     needsOrdering = true;
+    callbackCacheDirty = true;
 }
 
 void RadioGroup::ChangeButtonLabel(const std::string& oldLabel, const std::string& newLabel) {
