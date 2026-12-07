@@ -386,7 +386,7 @@ const Colour& OverrideColour::Checked(const char* func) const {
 
 // --- Property ---
 
-std::string Property::GetFxID() const {
+const std::string& Property::GetFxID() const {
     return fxID;
 }
 
@@ -578,7 +578,7 @@ void CPPFX::Font::SetFilePath(const std::string& path) {
     filePath = path;
 }
 
-std::string CPPFX::Font::GetFilePath() const {
+const std::string& CPPFX::Font::GetFilePath() const {
     return filePath;
 }
 
@@ -1025,7 +1025,7 @@ bool CPPFX::Font::IsDrawable(const ::Font& f) {
     return f.texture.id != 0 && ::IsFontValid(f);   // atlas on the GPU, glyphs in RAM
 }
 
-std::string CPPFX::Font::GetLoadedPath() const {
+const std::string& CPPFX::Font::GetLoadedPath() const {
     return loadedFrom;
 }
 
@@ -1049,7 +1049,7 @@ void OverrideFont::SetFilePath(const std::string& path) {
     Checked(__func__).SetFilePath(path);
 }
 
-std::string OverrideFont::GetFilePath() const           { return Checked(__func__).GetFilePath(); }
+const std::string& OverrideFont::GetFilePath() const   { return Checked(__func__).GetFilePath(); }
 void OverrideFont::ClearFilePath()                      { Checked(__func__).ClearFilePath(); }
 
 void OverrideFont::LoadFont() {
@@ -1155,7 +1155,7 @@ void OverrideFont::DrawAligned(const std::string& text, const Alignment& alignme
     Checked(__func__).DrawAligned(text, alignment, x, y, width, height, tint);
 }
 
-std::string OverrideFont::GetLoadedPath() const         { return Checked(__func__).GetLoadedPath(); }
+const std::string& OverrideFont::GetLoadedPath() const { return Checked(__func__).GetLoadedPath(); }
 CPPFX::Font OverrideFont::GetOverride() const { return Checked(__func__); }
 
 // --- Callback ---
@@ -1209,7 +1209,7 @@ void Callback::SetID(const std::string& ID) {
     this->ID = ID;
 }
 
-std::string Callback::GetID() const {
+const std::string& Callback::GetID() const {
     return ID;
 }
 

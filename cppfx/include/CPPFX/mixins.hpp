@@ -265,7 +265,7 @@ protected:
     void LetClicksThrough() override { Item::LetClicksThrough(); }
     bool DoesEatClicks() const override { return Item::DoesEatClicks(); }
     void SetID(const std::string& id) override { Item::SetID(id); }
-    std::string GetID() const override { return Item::GetID(); }
+    const std::string& GetID() const override { return Item::GetID(); }
     void SetPriority(int value) override { Item::SetPriority(value); }
     void MoveUpPriority() override { Item::MoveUpPriority(); }
     void MoveDownPriority() override { Item::MoveDownPriority(); }

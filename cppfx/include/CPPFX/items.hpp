@@ -97,7 +97,7 @@ public:
      */
     void SetPromptText(const std::string& text);
     void ClearPromptText();
-    std::string GetPromptText() const;
+    const std::string& GetPromptText() const;
     bool IsPromptTextEmpty() const;
 
     /** @brief Sets the key that submits the text and defocuses.*/
@@ -1002,7 +1002,7 @@ public:
      *  @brief Returns the currently picked label.
      *  @throws std::runtime_error if nothing is picked.
      */
-    std::string GetCurrentLabel() const {
+    const std::string& GetCurrentLabel() const {
         if (currentLabel == "") {
             CPPFX_THROW(std::runtime_error, "No current label");
         }
@@ -1028,7 +1028,7 @@ public:
      *   @throws std::runtime_error if there is no current pick.
      *   @see GetCurrentChoice
      */
-    std::string GetCurrent() const requires std::same_as<T, std::string> {
+    const std::string& GetCurrent() const requires std::same_as<T, std::string> {
         return GetCurrentLabel();
     }
 
@@ -1389,7 +1389,7 @@ private:
      */
     void SetText(const std::string& text) override { TextItem::SetText(text); }
     void ClearText() override { TextItem::ClearText(); }
-    std::string GetText() const override { return TextItem::GetText(); }
+    const std::string& GetText() const override { return TextItem::GetText(); }
 };
 
 /**
@@ -2267,7 +2267,7 @@ public:
 
     void SetPressedText(const std::string& value);
     void ClearPressedText();
-    std::string GetPressedText() const;
+    const std::string& GetPressedText() const;
 
     /**
      *  @see Item::GetClassID()
@@ -2745,7 +2745,7 @@ public:
      *  @throws std::invalid_argument if path is empty
      */
     void SetFilePath(const std::string& path);
-    std::string GetFilePath() const;
+    const std::string& GetFilePath() const;
     void ClearFilePath();
 
     /**

@@ -392,14 +392,14 @@ public:
      *  @brief Returns the item's ID.
      *  @returns ID
      */
-    virtual std::string GetID() const;
+    virtual const std::string& GetID() const;
 
     /**
      *  @brief Returns the internal library identifier of the item.
      *  @details Roughly the name of the class.
      *  @returns Internal ID
      */
-    std::string GetFxID() const;
+    const std::string& GetFxID() const;
     /**
      *  @brief Returns the internal library identifier of the item.
      *  @details The same as GetFxID, but static.

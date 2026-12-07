@@ -252,7 +252,7 @@ float Item::GetTotalWidth() const {
     return width + (2.0f * border.GetThickness());
 }
 
-std::string Item::GetFxID() const {
+const std::string& Item::GetFxID() const {
     return fxID;
 }
 
@@ -264,7 +264,7 @@ size_t Item::GetPriority() const {
     return priority;
 }
 
-std::string Item::GetID() const {
+const std::string& Item::GetID() const {
     return ID;
 }
 

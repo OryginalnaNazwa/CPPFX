@@ -429,7 +429,7 @@ public:
      *  @brief Returns name of the property.
      *  @returns Name of the property.
      */
-    std::string GetFxID() const;
+    const std::string& GetFxID() const;
 
 protected:
     std::string fxID; ///< internal use ID
@@ -736,7 +736,7 @@ public:
      *  @brief Gets the stored file path.
      *  @returns Path LoadFont() will load from. Empty if none is set.
      */
-    std::string GetFilePath() const;
+    const std::string& GetFilePath() const;
     /**
      *  @brief Clears the stored file path.
      *  @details Doesn't unload the current font.
@@ -1111,7 +1111,7 @@ public:
      *           borrowed via SetFont. Unlike GetFilePath this reflects what
      *           is loaded, not what would load next.
      */
-    std::string GetLoadedPath() const;
+    const std::string& GetLoadedPath() const;
 
 private:
     std::shared_ptr<::Font> font;         ///< atlas; null means use the default font
@@ -1198,7 +1198,7 @@ public:
     /// @throws std::logic_error if no font is set
     ///@{
     void SetFilePath(const std::string& path);
-    std::string GetFilePath() const;
+    const std::string& GetFilePath() const;
     void ClearFilePath();
 
     void LoadFont();
@@ -1266,7 +1266,7 @@ public:
                      float x, float y, float width, float height,
                      Color tint) const;
 
-    std::string GetLoadedPath() const;
+    const std::string& GetLoadedPath() const;
     ///@}
 
 private:
@@ -1332,7 +1332,7 @@ public:
     bool IsSet() const;
 
     void SetID(const std::string& ID);
-    std::string GetID() const;
+    const std::string& GetID() const;
 
 private:
     bool armed; ///< whether it should be called

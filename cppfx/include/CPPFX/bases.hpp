@@ -55,7 +55,7 @@ public:
      *  @brief Returns text.
      *  @returns text
      */
-    virtual std::string GetText() const;
+    virtual const std::string& GetText() const;
     /**
      *  @brief Checks whether the text is empty.
      *  @returns true if text is an empty string

@@ -70,7 +70,7 @@ void TextItem::ClearText() {
     utf8Cache.clear();
 }
 
-std::string TextItem::GetText() const {
+const std::string& TextItem::GetText() const {
     return utf8Cache;
 }
 
