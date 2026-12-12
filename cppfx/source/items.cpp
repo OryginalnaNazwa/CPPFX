@@ -2555,10 +2555,11 @@ void Line::SetAngle(float angle) {
 
 void Line::IncreaseAngle(float change) {
     angle += change;
+    if (angle < 0.0f || angle > 360.0f) {
+        angle = std::fmod(angle, 360.0f);
+    }
     if (angle < 0.0f) {
         angle = 360.0f + angle;
-    } else if (angle > 360.0f) {
-        angle -= 360.0f;
     }
 }
 
