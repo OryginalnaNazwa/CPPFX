@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.38.1
+v0.38.2
 
 ## Based on raylib
 https://www.raylib.com/
@@ -73,6 +73,7 @@ You can also create your own:
 - every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least
 - custom Containers require definition of `SetPositionsOfItems()`
 - new callbacks need to be hooked up by overriding `GetCallbacks(std::vector<Callback*>&)`
+- callbacks added at runtime need to dirty the callback cache
 
 Built-in widgets:
 - Label

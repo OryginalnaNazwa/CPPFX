@@ -275,6 +275,8 @@ void GUI::RemoveItem(const std::string& ID) {
     Item* removed = it->second.get();
     removed->DisarmCallbacks();
     std::erase(ItemsInDrawingOrder, removed);
+    std::erase(hits, removed);
+    std::erase(hovered, removed);
     graveyard.push_back(std::move(it->second));
     Items.erase(it);
 }
