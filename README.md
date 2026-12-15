@@ -34,7 +34,7 @@ This is a basic example that will display a label surrounded by a black border, 
 int main() {
   //raylib initialisation
   InitWindow(800, 800, "CPPFX basic example");
-  Camera2D camera = {0};
+  Camera2D camera = {};
   camera.zoom = 1.0f;
 
   CPPFX::GUI gui; // this is used for managing widgets
@@ -47,7 +47,7 @@ int main() {
   while (!WindowShouldClose()) {
     BeginDrawing();
     ClearBackground(RAYWHITE);
-    BeginMode2D(camera); // you should wrap it. You must if using screen based widgets or GUI
+    BeginMode2D(camera); // you should wrap it. You must if you're using screen based anything (widgets or GUI)
 
     gui.DoUI(camera); //this renders items in the gui and handles interaction;
 
