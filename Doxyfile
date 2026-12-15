@@ -11,7 +11,7 @@
 #---------------------------------------------------------------------------
 DOXYFILE_ENCODING      = UTF-8
 PROJECT_NAME           = CPPFX
-PROJECT_NUMBER         = 0.38.0
+PROJECT_NUMBER         = 
 PROJECT_BRIEF          =
 PROJECT_LOGO           =
 OUTPUT_DIRECTORY       = docs
