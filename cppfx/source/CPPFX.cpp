@@ -26,6 +26,7 @@ void GUI::DoUI(Camera2D camera) {
     const Vector2 worldMouse  = GetScreenToWorld2D(screenMouse, camera);
     const bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 
+    HandleNewItems();
     CollectHits(screenMouse, worldMouse);
     UpdateHover();
     if (clicked) HandleClick();
@@ -50,6 +51,15 @@ void GUI::Close() {
     hits.clear();
     elapsedTime = 0.0f;
     hovered.clear();
+}
+
+void GUI::HandleNewItems() {
+    for (auto& item : ItemsInDrawingOrder) {
+        if (item->IsFresh()) {
+            item->DisarmCallbacks();
+            item->MakeOld();
+        }
+    }
 }
 
 void GUI::CollectHits(Vector2 screenMouse, Vector2 worldMouse) {
@@ -99,10 +109,6 @@ void GUI::DrawUI(Camera2D camera) const {
 
 void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) {
     for (auto& item : ItemsInDrawingOrder) {
-        if (item->IsFresh()) {
-            item->DisarmCallbacks();
-            item->MakeOld();
-        }
         if (item->IsInactive()) continue;
         item->DoPassiveAction(elapsedTime);
         if (item->IsHovered()) {

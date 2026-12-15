@@ -528,6 +528,7 @@ private:
     bool needsSorting = false; ///< lazy sort
 
     void DrawUI(Camera2D camera) const; ///< draws the items
+    void HandleNewItems(); ///< disarms their callbacks
     void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
     void HandleClick(); ///< defocuses and arms onClick
