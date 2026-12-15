@@ -2098,6 +2098,7 @@ protected:
 
     void DrawProgress(float elapsedTime) const override;
     void DrawValue() const override; ///< centred on the circle
+    void DrawBorder() const override; ///< around the circle
     void DrawDots(float elapsedTime) const;
     void DrawArc(float elapsedTime) const;
     void DrawCircleFill() const;

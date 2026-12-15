@@ -395,14 +395,14 @@ const std::string& Property::GetFxID() const {
 void Border::DrawMyself(float x, float y, float width, float height) const {
     if (thickness > 0.0f) {
         if (drawMyself) {
-            drawMyself(x, y, width, height);
+            drawMyself(*this, x, y, width, height);
         } else {
             DrawRectangleLinesEx({x - thickness, y - thickness, width + (2.0f * thickness), height + (2.0f * thickness)}, thickness, colour.GetColour());
         }
     }
 }
 
-void Border::SetDrawingMethod(const std::function<void(float x, float y, float width, float height)>& drawMyself) {
+void Border::SetDrawingMethod(const std::function<void(const Border& border, float x, float y, float width, float height)>& drawMyself) {
     this->drawMyself = drawMyself;
 }
 
