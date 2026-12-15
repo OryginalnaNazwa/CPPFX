@@ -517,7 +517,6 @@ void RadioGroup::AddButton(const std::string& label) {
     }
 
     auto button = std::make_unique<RadioButton>();
-    button->SetID(label);
     button->SetText(label);
     button->hoveredColour.BlendTo(GREY, 0.25f);
     button->SetHoverCallbacksToSwap();
@@ -535,13 +534,11 @@ void RadioGroup::RemoveButton(const std::string& label) {
     if (!IsLabelTaken(label)) {
         CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot remove it.");
     }
-
-    if (buttons.size() > 1 && buttons.at(label)->IsPressed()) {
-        buttonsInDrawingOrder[0]->Press();
-    }
-    buttonsInDrawingOrder.erase(std::remove_if(buttonsInDrawingOrder.begin(), buttonsInDrawingOrder.end(),
-                                               [&label](const RadioButton* button) { return button->GetID() == label; }), buttonsInDrawingOrder.end());
+    RadioButton* removed = buttons.at(label).get();
+    const bool wasPressed = removed->IsPressed();
+    std::erase(buttonsInDrawingOrder, removed);
     buttons.erase(label);
+    if (wasPressed && !buttonsInDrawingOrder.empty()) buttonsInDrawingOrder.front()->Press();
     needsOrdering = true;
     callbackCacheDirty = true;
 }
@@ -558,7 +555,6 @@ void RadioGroup::ChangeButtonLabel(const std::string& oldLabel, const std::strin
 
     auto node = buttons.extract(oldLabel);
     node.key() = newLabel;
-    node.mapped()->SetID(newLabel);
     node.mapped()->SetText(newLabel);
     buttons.insert(std::move(node));
     needsOrdering = true;
@@ -641,8 +637,8 @@ void RadioGroup::DisableButtonsHover() {
 
 std::string RadioGroup::GetHoveredButton() const {
     if (buttons.empty()) CPPFX_THROW(std::runtime_error, "No button can be hovered as there's none.");
-    for (const auto& button : buttonsInDrawingOrder) {
-        if (button->IsHovered()) return button->GetID();
+    for (const auto& [key, button] : buttons) {
+        if (button->IsHovered()) return key;
     }
     return "";
 }

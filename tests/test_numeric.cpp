@@ -38,6 +38,7 @@ constexpr float MAX_F   = std::numeric_limits<float>::max();
 
 struct ValueProbe : fx::NumericValue {
     ValueProbe() : Item("ValueProbe") {}
+    using Item::SetID;
     void DrawMyself(float) const override {}
     void DoFocusAction(float) override {}
 };
@@ -53,8 +54,14 @@ struct CountingProbe : fx::NumericValue {
 
 struct BoundsProbe : fx::NumericBounds {
     BoundsProbe() : Item("BoundsProbe") {}
+    using Item::SetID;
     void DrawMyself(float) const override {}
     void DoFocusAction(float) override {}
+};
+
+struct FieldProbe : fx::NumericField {
+    FieldProbe() : Item("NumericField") {}
+    using Item::SetID;
 };
 
 /// Catches what CPPFX_WARN prints for as long as it lives.
@@ -887,7 +894,7 @@ TEST(numeric_field_set_text_clamps) {
 }
 
 TEST(numeric_field_set_text_with_junk_warns_and_keeps_the_value) {
-    fx::NumericField f;
+    FieldProbe f;
     f.SetID("field");
     f.SetValue(7.0f);
     CerrCapture cerr;

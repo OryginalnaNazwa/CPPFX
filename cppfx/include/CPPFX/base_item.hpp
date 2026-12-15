@@ -17,11 +17,14 @@
 
 namespace CPPFX {
 
+class GUI;
+
 /**
  *  @class Item
  *  @brief Abstract base of every widget.
  */
 class Item {
+    friend class GUI;
 public:
     Colour colour; ///< primary colour
     Colour hoveredColour; ///< you can also use it for other things, it's legal!
@@ -318,12 +321,6 @@ public:
      */
     virtual void SetDimensions(float value);
     /**
-     *  @brief Sets item's ID.
-     *  @param id new ID to be set.
-     *  @throws std::invalid_argument if the id is empty.
-     */
-    virtual void SetID(const std::string& id);
-    /**
      *  @brief Sets the item's priority.
      *  @details Lower number means higher priority: 0 is the top. Higher-priority
      *           items are drawn later, so they appear on top, and get clicks first.
@@ -438,9 +435,26 @@ protected:
      */
     const std::vector<Callback*>& Callbacks();
 
+    /**
+     *  @brief Sets item's ID.
+     *  @param id new ID to be set.
+     *  @throws std::invalid_argument if the id is empty.
+     */
+    void SetID(const std::string& id);
+    /**
+     *  @brief Checks whether the item was just created
+     *  @returns true if yes
+     */
+    bool IsFresh() const;
+    /**
+     *  @brief Makes the widget lose its fresh status
+     */
+    void MakeOld();
+
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.
     float timer = 0.0f; ///< in case a widget needs to measure out time. Fully internal.
+    bool fresh = true; ///< whether the item was just created
 };
 
 }

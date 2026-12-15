@@ -31,8 +31,8 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 38
-#define CPPFX_VERSION_PATCH 2
+#define CPPFX_VERSION_MINOR 39
+#define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
 
@@ -528,6 +528,7 @@ private:
     bool needsSorting = false; ///< lazy sort
 
     void DrawUI(Camera2D camera) const; ///< draws the items
+    void HandleNewItems(); ///< disarms their callbacks
     void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
     void HandleClick(); ///< defocuses and arms onClick

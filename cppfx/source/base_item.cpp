@@ -221,6 +221,10 @@ void Item::LetClicksThrough() {
     eatsClick = false;
 }
 
+void Item::MakeOld() {
+    fresh = false;
+}
+
 // --- Getters ---
 
 float Item::GetX() const {
@@ -265,4 +269,8 @@ const std::string& Item::GetID() const {
 
 bool Item::IsFocused() const {
     return focused;
+}
+
+bool Item::IsFresh() const {
+    return fresh;
 }

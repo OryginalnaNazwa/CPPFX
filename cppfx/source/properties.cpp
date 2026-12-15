@@ -1248,6 +1248,7 @@ void Callback::Execute() {
 }
 
 void Callback::Clear() {
+    Disarm();
     slot = nullptr;
 }
 

@@ -84,9 +84,13 @@ jobs:
       # cppfx_tests is headless. cppfx_tests_gl opens a window, so Linux
       # needs a virtual display - without xvfb-run those tests would skip
       # and the run would go green having tested half of Font.
+      # -noreset: otherwise Xvfb restarts whenever a test closes the last
+      # window, and the next one sometimes fails to open and skips.
       - name: Test (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a ctest --test-dir build --output-on-failure
+        run: >
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"
+          ctest --test-dir build --output-on-failure
 
       # Windows runners expose OpenGL 1.1 only, so InitWindow fails and the
       # GL tests skip. Expected - Linux is where they actually run.
@@ -106,10 +110,47 @@ jobs:
           name: CPPFX-${{ matrix.name }}
           path: release/
 
-  # Runs only for tags starting with v, and only once both builds above
-  # have passed - a failing test blocks the release.
+  # The same tests under AddressSanitizer, which stops on the first use of
+  # freed or out of bounds memory, and LeakSanitizer (a part of it on Linux),
+  # which fails the run if anything is still allocated at exit. Linux only -
+  # mingw has neither.
+  sanitisers:
+    runs-on: ubuntu-latest
+    name: sanitisers
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install raylib build deps
+        run: |
+            sudo apt-get update
+            sudo apt-get install -y xvfb libasound2-dev libx11-dev libxrandr-dev \
+            libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev \
+            libxinerama-dev libwayland-dev libxkbcommon-dev
+
+      # Debug, so reports point at real lines. C flags too, so that raylib
+      # is checked as well. Examples are skipped, nothing here runs them.
+      - name: Configure
+        run: >
+          cmake -B build -DCMAKE_BUILD_TYPE=Debug
+          -DCPPFX_BUILD_EXAMPLES=OFF
+          -DCMAKE_C_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
+          -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1
+        run: >
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"
+          ctest --test-dir build --output-on-failure
+
+  # Runs only for tags starting with v, and only once both builds and the
+  # sanitisers above have passed - a failing test blocks the release.
   release:
-    needs: build
+    needs: [build, sanitisers]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
