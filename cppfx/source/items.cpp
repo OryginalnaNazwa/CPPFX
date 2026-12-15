@@ -639,8 +639,8 @@ void RadioGroup::DisableButtonsHover() {
 
 std::string RadioGroup::GetHoveredButton() const {
     if (buttons.empty()) CPPFX_THROW(std::runtime_error, "No button can be hovered as there's none.");
-    for (const auto& button : buttonsInDrawingOrder) {
-        if (button->IsHovered()) return button->GetID();
+    for (const auto& [key, button] : buttons) {
+        if (button->IsHovered()) return key;
     }
     return "";
 }
