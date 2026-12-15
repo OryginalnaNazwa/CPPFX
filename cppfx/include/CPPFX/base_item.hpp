@@ -341,10 +341,6 @@ public:
      *  @see SetPriority
      */
     virtual void MoveDownPriority();
-    /**
-     *  @brief Makes the widget lose its fresh status
-     */
-    void MakeOld();
 
     /**
      *  @brief Returns x coordinate of the item.
@@ -450,6 +446,10 @@ protected:
      *  @returns true if yes
      */
     bool IsFresh() const;
+    /**
+     *  @brief Makes the widget lose its fresh status
+     */
+    void MakeOld();
 
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.

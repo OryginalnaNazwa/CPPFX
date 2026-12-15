@@ -147,10 +147,10 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"
           ctest --test-dir build --output-on-failure
 
-  # Runs only for tags starting with v, and only once both builds above
-  # have passed - a failing test blocks the release.
+  # Runs only for tags starting with v, and only once both builds and the
+  # sanitisers above have passed - a failing test blocks the release.
   release:
-    needs: build
+    needs: [build, sanitisers]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
