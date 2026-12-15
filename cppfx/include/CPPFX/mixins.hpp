@@ -131,8 +131,9 @@ protected:
      *  @see Border
      */
     Circular() : Item(), xyIsCentre(false) {
-        border.SetDrawingMethod([this](float, float, float, float){
-            DrawRing(TranslateXYToCentre(), GetRadius(), GetRadius() + border.GetThickness(), 0.0f, 360.0f, 0, border.colour.GetColour());
+        border.SetDrawingMethod([](const Border& b, float x, float y, float width, float){
+            const float radius = width / 2.0f;
+            DrawRing({x + radius, y + radius}, radius, radius + b.GetThickness(), 0.0f, 360.0f, 0, b.colour.GetColour());
         });
     }
     ~Circular() = default;

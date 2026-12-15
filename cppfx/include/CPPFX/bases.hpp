@@ -535,6 +535,8 @@ protected:
     virtual void DrawProgress(float elapsedTime) const = 0;
     /** @brief Draws the percentage. Centred on the item by default. */
     virtual void DrawValue() const;
+    /** @brief Draws the border around the item. */
+    virtual void DrawBorder() const;
 };
 
 /**

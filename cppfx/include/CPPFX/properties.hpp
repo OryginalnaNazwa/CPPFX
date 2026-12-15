@@ -464,10 +464,11 @@ public:
 
     /**
      *  @brief Sets drawing method to one specified.
-     *  @param drawMyself how the border should draw itself around an item. Takes in item's basic dimensions as parameters.
+     *  @param drawMyself how the border should draw itself around an item. Takes in the border itself
+     *         (for thickness and colour), and item's top-left corner and dimensions.
      *  @note Only called when thickness is greater than 0, so set the thickness too.
      */
-    void SetDrawingMethod(const std::function<void(float x, float y, float width, float height)>& drawMyself);
+    void SetDrawingMethod(const std::function<void(const Border& border, float x, float y, float width, float height)>& drawMyself);
     /**
      *  @brief Sets custom drawing method to null.
      *  @details Goes back to default drawing method.
@@ -487,7 +488,7 @@ public:
 
 private:
     float thickness; ///< thickness of the border, radiating outward
-    std::function<void(float x, float y, float width, float height)> drawMyself; ///< drawing method
+    std::function<void(const Border& border, float x, float y, float width, float height)> drawMyself; ///< drawing method
 };
 
 /**
@@ -1317,6 +1318,9 @@ private:
  */
 struct NestedProperty {
     explicit NestedProperty(Item* o) : owner(o) {}
+
+    NestedProperty(const NestedProperty&) = delete;
+    NestedProperty& operator=(const NestedProperty&) { return *this; } ///< copies the settings, but keeps its own owner
 
 protected:
     Item* owner; ///< item this property belongs to

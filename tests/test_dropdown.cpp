@@ -52,22 +52,22 @@ std::string Joined(const std::vector<std::string>& v) {
  *  So the list top is 120, the row pitch is 22, and the content height
  *  is 4 + 3*20 + 2*2 = 68.
  */
-DropDown<int> MakeFixture() {
-    DropDown<int> dd;
-    dd.DoNotExpandToTextAutomatically();
-    dd.SetXY(0.0f);
-    dd.SetWidth(200.0f);
-    dd.SetHeight(100.0f);
-    dd.header.border.SetThickness(10.0f);
-    dd.list.border.SetThickness(10.0f);
-    dd.header.SetDividerThickness(4.0f);
-    dd.list.SetDividerThickness(2.0f);
-    dd.list.SetItemInListHeight(20.0f);
-    dd.AddItem("first", 1);
-    dd.AddItem("second", 2);
-    dd.AddItem("third", 3);
-    return dd;
-}
+struct Fixture : DropDown<int> {
+    Fixture() : Item("DropDown") {
+        DoNotExpandToTextAutomatically();
+        SetXY(0.0f);
+        SetWidth(200.0f);
+        SetHeight(100.0f);
+        header.border.SetThickness(10.0f);
+        list.border.SetThickness(10.0f);
+        header.SetDividerThickness(4.0f);
+        list.SetDividerThickness(2.0f);
+        list.SetItemInListHeight(20.0f);
+        AddItem("first", 1);
+        AddItem("second", 2);
+        AddItem("third", 3);
+    }
+};
 
 /// Opens the dropdown and burns the justOpened flag, so the next
 /// DoFocusAction is treated as a fresh click rather than the one that
@@ -83,7 +83,7 @@ void OpenAndSettle(DropDown<int>& dd) {
 // --- geometry ------------------------------------------------------------
 
 TEST(dropdown_content_height_counts_dividers_between_rows_only) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     // header divider + three rows + two dividers. Not three dividers:
     // nothing is drawn after the last row.
     CHECK_NEAR(dd.GetListContentHeight(), 4.0f + (3.0f * 20.0f) + (2.0f * 2.0f), 0.001);
@@ -111,12 +111,12 @@ TEST(dropdown_empty_list_measures_the_stub) {
 }
 
 TEST(dropdown_total_list_height_adds_the_list_border_twice) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_NEAR(dd.GetTotalListHeight(), dd.GetListContentHeight() + 20.0f, 0.001);
 }
 
 TEST(dropdown_opening_grows_total_height_by_the_list) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     const float closed = dd.GetTotalHeight();
     dd.Focus();
     const float open = dd.GetTotalHeight();
@@ -126,33 +126,33 @@ TEST(dropdown_opening_grows_total_height_by_the_list) {
 }
 
 TEST(dropdown_list_top_clears_both_borders) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_NEAR(dd.GetListTop(), 120.0f, 0.001);
 }
 
 TEST(dropdown_row_pitch_is_row_plus_divider) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_NEAR(dd.GetRowPitch(), 22.0f, 0.001);
 }
 
 // --- hit testing ---------------------------------------------------------
 
 TEST(dropdown_index_at_finds_every_row) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_EQ(dd.GetIndexAt(134.0f), 0);   // middle of row 0
     CHECK_EQ(dd.GetIndexAt(156.0f), 1);
     CHECK_EQ(dd.GetIndexAt(178.0f), 2);   // middle of the last row
 }
 
 TEST(dropdown_index_at_handles_row_edges) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_EQ(dd.GetIndexAt(124.0f), 0);   // first pixel of row 0
     CHECK_EQ(dd.GetIndexAt(143.9f), 0);   // last pixel of row 0
     CHECK_EQ(dd.GetIndexAt(146.0f), 1);   // first pixel of row 1
 }
 
 TEST(dropdown_dividers_are_dead_zones) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_EQ(dd.GetIndexAt(122.0f), -1);  // the header divider
     CHECK_EQ(dd.GetIndexAt(145.0f), -1);  // between rows 0 and 1
     CHECK_EQ(dd.GetIndexAt(167.0f), -1);  // between rows 1 and 2
@@ -165,7 +165,7 @@ TEST(dropdown_dividers_are_dead_zones) {
 }
 
 TEST(dropdown_index_at_rejects_outside_the_list) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK_EQ(dd.GetIndexAt(50.0f), -1);    // on the header
     CHECK_EQ(dd.GetIndexAt(115.0f), -1);   // inside the borders
     CHECK_EQ(dd.GetIndexAt(188.0f), -1);   // one past the last row, half-open
@@ -190,7 +190,7 @@ TEST(dropdown_index_at_on_empty_list) {
 }
 
 TEST(dropdown_click_picks_the_row_under_the_cursor) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     OpenAndSettle(dd);
     dd.DoFocusAction(0.0f, {100.0f, 156.0f});   // row 1
     CHECK_EQ(dd.GetCurrentLabel(), std::string("second"));
@@ -199,7 +199,7 @@ TEST(dropdown_click_picks_the_row_under_the_cursor) {
 }
 
 TEST(dropdown_click_on_the_header_closes_it) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     OpenAndSettle(dd);
     dd.DoFocusAction(0.0f, {100.0f, 50.0f});
     CHECK(!dd.IsFocused());
@@ -208,14 +208,14 @@ TEST(dropdown_click_on_the_header_closes_it) {
 TEST(dropdown_opening_click_does_not_close_it) {
     // Focus() and the first DoFocusAction land in the same frame, so
     // without justOpened the header click would shut it immediately.
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.Focus();
     dd.DoFocusAction(0.0f, {100.0f, 50.0f});
     CHECK(dd.IsFocused());
 }
 
 TEST(dropdown_click_outside_closes_without_picking) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetCurrent("first");
     OpenAndSettle(dd);
     dd.DoFocusAction(0.0f, {900.0f, 156.0f});   // past the right edge
@@ -224,7 +224,7 @@ TEST(dropdown_click_outside_closes_without_picking) {
 }
 
 TEST(dropdown_click_on_a_divider_picks_nothing) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetCurrent("first");
     OpenAndSettle(dd);
     dd.DoFocusAction(0.0f, {100.0f, 145.0f});
@@ -232,7 +232,7 @@ TEST(dropdown_click_on_a_divider_picks_nothing) {
 }
 
 TEST(dropdown_was_i_clicked_covers_the_open_list) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     CHECK(!dd.WasIClicked({100.0f, 150.0f}));   // closed: list is not there
     dd.Focus();
     CHECK(dd.WasIClicked({100.0f, 150.0f}));
@@ -414,7 +414,7 @@ TEST(dropdown_setting_a_missing_current_throws) {
 }
 
 TEST(dropdown_removing_the_current_item_clears_the_pick) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetCurrent("second");
     dd.RemoveItem("second");
     CHECK_THROWS_AS(dd.GetCurrentLabel(), std::runtime_error);
@@ -422,14 +422,14 @@ TEST(dropdown_removing_the_current_item_clears_the_pick) {
 }
 
 TEST(dropdown_removing_another_item_leaves_the_pick_alone) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetCurrent("second");
     dd.RemoveItem("first");
     CHECK_EQ(dd.GetCurrentLabel(), std::string("second"));
 }
 
 TEST(dropdown_renaming_the_current_item_follows_it) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetCurrent("second");
     dd.ChangeLabel("second", "renamed");
     CHECK_EQ(dd.GetCurrentLabel(), std::string("renamed"));
@@ -438,7 +438,7 @@ TEST(dropdown_renaming_the_current_item_follows_it) {
 }
 
 TEST(dropdown_picks_the_first_item_when_nothing_is_current) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.DoPassiveAction(0.0f);
     CHECK_EQ(dd.GetCurrentLabel(), std::string("first"));
 }
@@ -455,7 +455,7 @@ TEST(dropdown_first_item_follows_the_order) {
 }
 
 TEST(dropdown_changing_a_value_keeps_the_label) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.ChangeValue("second", 22);
     CHECK_EQ(dd.GetValue("second"), 22);
     CHECK_EQ(dd.GetNumberOfItems(), (size_t)3);
@@ -464,14 +464,14 @@ TEST(dropdown_changing_a_value_keeps_the_label) {
 // --- per-label colours ---------------------------------------------------
 
 TEST(dropdown_label_colours_go_in_and_come_out) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetColourToLabel("second", CPPFX::Colour(RED));
     CHECK(dd.GetColoursToLabels().contains("second"));
     CHECK(dd.GetColoursToLabels().at("second") == CPPFX::Colour(RED));
 }
 
 TEST(dropdown_setting_a_label_colour_twice_replaces_it) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetColourToLabel("second", CPPFX::Colour(RED));
     dd.SetColourToLabel("second", CPPFX::Colour(BLUE));
     CHECK(dd.GetColoursToLabels().at("second") == CPPFX::Colour(BLUE));
@@ -479,7 +479,7 @@ TEST(dropdown_setting_a_label_colour_twice_replaces_it) {
 }
 
 TEST(dropdown_removing_an_item_takes_its_colour_with_it) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetColourToLabel("second", CPPFX::Colour(RED));
     dd.RemoveItem("second");
     CHECK(!dd.GetColoursToLabels().contains("second"));
@@ -489,7 +489,7 @@ TEST(dropdown_removing_an_item_takes_its_colour_with_it) {
 }
 
 TEST(dropdown_renaming_an_item_carries_its_colour_across) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetColourToLabel("second", CPPFX::Colour(RED));
     dd.ChangeLabel("second", "renamed");
     CHECK(!dd.GetColoursToLabels().contains("second"));
@@ -497,7 +497,7 @@ TEST(dropdown_renaming_an_item_carries_its_colour_across) {
 }
 
 TEST(dropdown_clearing_colours_leaves_the_items) {
-    DropDown<int> dd = MakeFixture();
+    Fixture dd;
     dd.SetColourToLabel("first", CPPFX::Colour(RED));
     dd.SetColourToLabel("second", CPPFX::Colour(BLUE));
     dd.ClearColoursFromLabels();

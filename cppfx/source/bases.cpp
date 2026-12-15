@@ -446,7 +446,7 @@ std::string Box::GetClassID() {
 
 void ProgressItem::DrawMyself(float elapsedTime) const {
     DrawProgress(elapsedTime);
-    border.DrawMyself(xAnchor, yAnchor, width, height);
+    DrawBorder();
     if (!indefinite && showPercentage) DrawValue();
 }
 
@@ -523,6 +523,10 @@ bool ProgressItem::IsDisplayingValue() const {
 
 void ProgressItem::DrawValue() const {
     font.DrawAligned(FormatPercentage((float)GetFilledCount(1000) / 1000.0f), Alignment::CENTRE, xAnchor, yAnchor, width, height);
+}
+
+void ProgressItem::DrawBorder() const {
+    border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 
 int ProgressItem::GetFilledCount(int total) const {

@@ -1940,6 +1940,10 @@ void ProgressIndicator::DrawValue() const {
     font.DrawAligned(FormatPercentage((float)GetFilledCount(1000) / 1000.0f), Alignment::CENTRE, corner.x, corner.y, width, width);
 }
 
+void ProgressIndicator::DrawBorder() const {
+    border.DrawMyself(TranslateXToCorner(), TranslateYToCorner(), width, width);
+}
+
 // --- ProgressIndicator::Dots ---
 
 void ProgressIndicator::Dots::SetCount(int count) {
@@ -2383,7 +2387,7 @@ void PieChart::DrawMyself(float /*elapsedTime*/) const {
     double sum = std::accumulate(values.begin(), values.end(), 0.0);
     std::vector<Color> colours = {BLUE, RED, GREEN, PINK, BROWN, DARKGREEN, PURPLE}; //TODO Add user colours
 
-    border.DrawMyself(TranslateXToCentre(), TranslateYToCentre(), GetRadius(), GetRadius());
+    border.DrawMyself(TranslateXToCorner(), TranslateYToCorner(), width, width);
 
     float currentAngle = 0.0f;
     size_t index = 0;
@@ -2673,7 +2677,7 @@ std::string CPPFX::Rectangle::GetClassID() {
 // --- Circle ---
 
 void CPPFX::Circle::DrawMyself(float /*elapsedTime*/) const {
-    border.DrawMyself(TranslateXToCentre(), TranslateYToCentre(), GetRadius(), GetRadius());
+    border.DrawMyself(TranslateXToCorner(), TranslateYToCorner(), width, width);
     DrawCircle(TranslateXToCentre(), TranslateYToCentre(), GetRadius(), colour.GetColour());
 }
 
