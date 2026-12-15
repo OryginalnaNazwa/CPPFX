@@ -156,6 +156,7 @@ void Item::SetPriority(int value) {
 }
 
 void Item::SetID(const std::string& id) {
+    if (!IsFresh()) return;
     if (id.empty()) {
         CPPFX_THROW(std::invalid_argument, "New ID would be empty.");
     }
@@ -221,6 +222,10 @@ void Item::LetClicksThrough() {
     eatsClick = false;
 }
 
+void Item::MakeOld() {
+    fresh = false;
+}
+
 // --- Getters ---
 
 float Item::GetX() const {
@@ -265,4 +270,8 @@ const std::string& Item::GetID() const {
 
 bool Item::IsFocused() const {
     return focused;
+}
+
+bool Item::IsFresh() const {
+    return fresh;
 }

@@ -99,6 +99,10 @@ void GUI::DrawUI(Camera2D camera) const {
 
 void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) {
     for (auto& item : ItemsInDrawingOrder) {
+        if (item->IsFresh()) {
+            item->DisarmCallbacks();
+            item->MakeOld();
+        }
         if (item->IsInactive()) continue;
         item->DoPassiveAction(elapsedTime);
         if (item->IsHovered()) {
