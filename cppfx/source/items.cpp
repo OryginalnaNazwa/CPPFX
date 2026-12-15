@@ -517,7 +517,6 @@ void RadioGroup::AddButton(const std::string& label) {
     }
 
     auto button = std::make_unique<RadioButton>();
-    button->SetID(label);
     button->SetText(label);
     button->hoveredColour.BlendTo(GREY, 0.25f);
     button->SetHoverCallbacksToSwap();
@@ -558,7 +557,6 @@ void RadioGroup::ChangeButtonLabel(const std::string& oldLabel, const std::strin
 
     auto node = buttons.extract(oldLabel);
     node.key() = newLabel;
-    node.mapped()->SetID(newLabel);
     node.mapped()->SetText(newLabel);
     buttons.insert(std::move(node));
     needsOrdering = true;

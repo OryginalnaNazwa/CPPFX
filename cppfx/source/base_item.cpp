@@ -156,7 +156,6 @@ void Item::SetPriority(int value) {
 }
 
 void Item::SetID(const std::string& id) {
-    if (!IsFresh()) return;
     if (id.empty()) {
         CPPFX_THROW(std::invalid_argument, "New ID would be empty.");
     }
