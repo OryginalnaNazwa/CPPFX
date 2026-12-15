@@ -28,12 +28,14 @@ namespace {
 
 struct IndicatorProbe : fx::ProgressIndicator {
     IndicatorProbe() : Item("ProgressIndicator", 100.0f, 100.0f) {}
+    using Item::SetID;
     using fx::ProgressIndicator::GetSpinAngle;
     using fx::ProgressItem::GetFilledCount;
 };
 
 struct BarProbe : fx::ProgressBar {
     BarProbe() : Item("ProgressBar") {}
+    using Item::SetID;
     using fx::ProgressBar::GetMaxBarMargin;
     using fx::ProgressBar::GetEffectiveBarMargin;
     using fx::ProgressBar::GetMaxGap;
@@ -490,7 +492,7 @@ TEST(indicator_shared_looking_settings_are_separate) {
 }
 
 TEST(indicator_nested_errors_name_the_widget) {
-    fx::ProgressIndicator indicator;
+    IndicatorProbe indicator;
     indicator.SetID("spinner");
     const std::string message = InvalidArgumentMessage([&] { indicator.dots.SetCount(0); });
     CHECK(message.find("ProgressIndicator") != std::string::npos);
@@ -555,7 +557,7 @@ TEST(bar_sweep_setters_reject_bad_values) {
 }
 
 TEST(bar_sweep_errors_name_the_widget) {
-    fx::ProgressBar bar;
+    BarProbe bar;
     bar.SetID("loader");
     const std::string message = InvalidArgumentMessage([&] { bar.sweep.SetMotion("WOBBLE"); });
     CHECK(message.find("ProgressBar") != std::string::npos);
