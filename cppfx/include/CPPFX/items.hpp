@@ -2725,9 +2725,6 @@ public:
                 rotation(0.0f), scale(1.0f), xShift(0.0f), yShift(0.0f),
                 textureHasBeenLoaded(false), ownsTexture(false), autoFits(true) {colour.SetColour(WHITE);}
 
-    Sprite(const Sprite&) = delete;
-    Sprite& operator=(const Sprite&) = delete;
-
     ~Sprite() {
         if (textureHasBeenLoaded && ownsTexture) {::UnloadTexture(texture);}
     }
