@@ -394,11 +394,6 @@ public:
      *  @returns ID
      */
     virtual const std::string& GetID() const;
-    /**
-     *  @brief Checks whether the item was created this frame
-     *  @returns true if yes
-     */
-    bool IsFresh() const;
 
     /**
      *  @brief Returns the internal library identifier of the item.
@@ -450,11 +445,16 @@ protected:
      *  @throws std::invalid_argument if the id is empty.
      */
     void SetID(const std::string& id);
+    /**
+     *  @brief Checks whether the item was just created
+     *  @returns true if yes
+     */
+    bool IsFresh() const;
 
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.
     float timer = 0.0f; ///< in case a widget needs to measure out time. Fully internal.
-    bool fresh = true;
+    bool fresh = true; ///< whether the item was just created
 };
 
 }

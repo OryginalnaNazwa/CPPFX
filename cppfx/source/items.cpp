@@ -534,12 +534,11 @@ void RadioGroup::RemoveButton(const std::string& label) {
     if (!IsLabelTaken(label)) {
         CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot remove it.");
     }
-    buttonsInDrawingOrder.erase(std::remove_if(buttonsInDrawingOrder.begin(), buttonsInDrawingOrder.end(),
-                                               [&label](const RadioButton* button) { return button->GetID() == label; }), buttonsInDrawingOrder.end());
+    RadioButton* removed = buttons.at(label).get();
+    const bool wasPressed = removed->IsPressed();
+    std::erase(buttonsInDrawingOrder, removed);
     buttons.erase(label);
-    if (buttons.size() > 1 && buttons.at(label)->IsPressed()) {
-        buttonsInDrawingOrder[0]->Press();
-    }
+    if (wasPressed && !buttonsInDrawingOrder.empty()) buttonsInDrawingOrder.front()->Press();
     needsOrdering = true;
     callbackCacheDirty = true;
 }
