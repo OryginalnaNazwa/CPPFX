@@ -386,19 +386,19 @@ bool Container::IsIDTaken(const std::string& ID) const {
     return Items.contains(ID);
 }
 
-void Container::DoPassiveAction(float /*elapsedTime*/) {
+void Container::DoPassiveAction(float /*dt*/) {
     if (needsOrdering) {
         SetPositionsOfItems();
         needsOrdering = false; // needs to be here, SetPositionsOfItems is fully virtual.
     }
 }
 
-void Container::DrawMyself(float /*elapsedTime*/) const {
+void Container::DrawMyself() const {
     DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 
-void Container::DoFocusAction(float /*elapsedTime*/) {
+void Container::DoFocusAction(float /*dt*/) {
     Defocus();
     return;
 }
@@ -444,13 +444,13 @@ std::string Box::GetClassID() {
 
 // --- ProgressItem ---
 
-void ProgressItem::DrawMyself(float elapsedTime) const {
-    DrawProgress(elapsedTime);
+void ProgressItem::DrawMyself() const {
+    DrawProgress();
     DrawBorder();
     if (!indefinite && showPercentage) DrawValue();
 }
 
-void ProgressItem::DoFocusAction(float /*elapsedTime*/) {
+void ProgressItem::DoFocusAction(float /*dt*/) {
     return;
 }
 
@@ -607,7 +607,7 @@ std::string Chart::GetClassID() {
 
 // --- Shape ---
 
-void Shape::DoFocusAction(float /*elapsedTime*/) {
+void Shape::DoFocusAction(float /*dt*/) {
     return;
 }
 

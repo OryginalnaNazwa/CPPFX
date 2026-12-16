@@ -380,9 +380,9 @@ public:
      */
     virtual void Order();
 
-    virtual void DoPassiveAction(float elapsedTime) override; ///< rearranges children if flagged
-    virtual void DrawMyself(float elapsedTime) const override; ///< draws background and border
-    virtual void DoFocusAction(float elapsedTime) override; ///< defocuses itself
+    virtual void DoPassiveAction(float dt) override; ///< rearranges children if flagged
+    virtual void DrawMyself() const override; ///< draws background and border
+    virtual void DoFocusAction(float dt) override; ///< defocuses itself
 
     /**
      *  @brief Checks whether the item of this ID is already a child of the container.
@@ -473,8 +473,8 @@ public:
     /**
      *  @brief Draws the progress, then the percentage if definite and displaying the value.
      */
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
 
     /**
      *  @brief Sets progress value.
@@ -532,7 +532,7 @@ protected:
     bool indefinite;
 
     /** @brief Draws the widget itself, without the percentage. */
-    virtual void DrawProgress(float elapsedTime) const = 0;
+    virtual void DrawProgress() const = 0;
     /** @brief Draws the percentage. Centred on the item by default. */
     virtual void DrawValue() const;
     /** @brief Draws the border around the item. */
@@ -640,7 +640,7 @@ public:
      *  @returns Area of the shape.
      */
     virtual float CalculateMyArea() const = 0;
-    void DoFocusAction(float elapsedTime) override; ///< does nothing
+    void DoFocusAction(float dt) override; ///< does nothing
 
     /**
      *  @see Item::GetClassID()
