@@ -56,7 +56,6 @@ public:
 
     /**
      *  @brief Draws the item.
-     *  @param dt total elapsed time of all frames
      */
     virtual void DrawMyself() const = 0;
     /**
@@ -68,25 +67,25 @@ public:
     virtual bool WasIClicked(Vector2 mousePosition) const;
     /**
      *  @brief Action done every frame.
-     *  @param dt total elapsed time of all frames
+     *  @param dt time since the last frame, in seconds
      */
     virtual void DoPassiveAction(float dt);
     /**
      *  @brief Action done on frames when the widget is hovered.
-     *  @param dt total elapsed time of all frames
+     *  @param dt time since the last frame, in seconds
      *  @param mousePosition cursor's position
      *  @details Does nothing by default.
      */
     virtual void DoHoverAction(float dt, const Vector2 mousePosition);
     /**
      *  @brief Action done while the item is focused.
-     *  @param dt total elapsed time of all frames
+     *  @param dt time since the last frame, in seconds
      */
     virtual void DoFocusAction(float dt) = 0;
     /**
      *  @brief Action done while the item is focused and it depends on mouse click.
      *  @details Defaults to the previous DoFocusAction().
-     *  @param dt total elapsed time of all frames
+     *  @param dt time since the last frame, in seconds
      *  @param mousePosition mouse's x and y during the recent click, in the item's
      *         own coordinate system (screen or world).
      */
@@ -457,7 +456,7 @@ protected:
 
     bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
     const std::string fxID; ///< ID for the library.
-    float timer = 0.0f; ///< in case a widget needs to measure out time. Fully internal.
+    float timer = 0.0f; ///< in case a widget needs to measure out time, e.g. for animations. In seconds, advanced by the widget itself. Fully internal.
     bool fresh = true; ///< whether the item was just created
 };
 

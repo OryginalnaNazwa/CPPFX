@@ -70,7 +70,8 @@ You can also create your own:
 - make sure they derive from `Item`
 - they must call `Item("YourWidgetName")` in the constructor
 - define static `GetClassID()` for proper error reports if something goes wrong
-- every widget must implement `DrawMyself(float)` and `DoFocusAction(float)` at the very least
+- every widget must implement `DrawMyself()` and `DoFocusAction(float)` at the very least
+- animations should add the time passed to `timer` in `DoPassiveAction(float)` or `DoFocusAction(float)` - `DrawMyself()` only reads it
 - custom Containers require definition of `SetPositionsOfItems()`
 - new callbacks need to be hooked up by overriding `GetCallbacks(std::vector<Callback*>&)`
 - callbacks added at runtime need to dirty the callback cache

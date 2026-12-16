@@ -77,7 +77,7 @@ public:
     /**
      *  @brief Draws the text field.
      *  @details Draws the box. If it's empty, draws prompt text in prompt font.
-     *           Draws the text otherwise. If focused, draws the caret at the end.
+     *           Draws the text otherwise. If focused, draws the blinking caret.
      */
     void DrawMyself() const override;
     /**
@@ -106,8 +106,18 @@ public:
     /** @brief Restores the submit key to KEY_ENTER. */
     void RestoreSubmitKey();
 
+    /**
+     *  @brief Sets how long the caret stays visible in each blink.
+     *  @param time in seconds, default 0.5
+     *  @throws std::invalid_argument if time is not positive, NaN or infinite
+     */
     void SetCaretShownTime(float time);
     float GetCaretShownTime() const;
+    /**
+     *  @brief Sets how long the caret stays hidden in each blink.
+     *  @param time in seconds, default 0.5. 0 turns blinking off.
+     *  @throws std::invalid_argument if time is negative, NaN or infinite
+     */
     void SetCaretHiddenTime(float time);
     float GetCaretHiddenTime() const;
 
@@ -321,6 +331,11 @@ public:
 
     void Defocus() override;
 
+    /**
+     *  @brief Sets how long pressedColour is shown after a click.
+     *  @param time in seconds, default 0.1
+     *  @throws std::invalid_argument if time is negative, NaN or infinite
+     */
     void SetPressedTime(float time);
     float GetPressedTime() const;
 
