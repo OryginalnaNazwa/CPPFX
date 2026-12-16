@@ -62,8 +62,8 @@ endif()
 
 # --- the library ----------------------------------------------------------
 
-file(GLOB CPPFX_SOURCES CONFIGURE_DEPENDS "cppfx/source/*.cpp")
-file(GLOB CPPFX_HEADERS CONFIGURE_DEPENDS "cppfx/include/CPPFX/*.hpp")
+file(GLOB_RECURSE CPPFX_SOURCES CONFIGURE_DEPENDS "cppfx/source/*.cpp")
+file(GLOB_RECURSE CPPFX_HEADERS CONFIGURE_DEPENDS "cppfx/include/CPPFX/*.hpp")
 
 add_library(CPPFX STATIC ${CPPFX_SOURCES})
 
