@@ -281,7 +281,7 @@ void EmbeddedNumericField::DoFocusAction(float dt) {
 //--- Button ---
 
 void Button::DrawMyself() const {
-    if (timer < pressedTime) {
+    if (IsFocused()) {
         DrawRectangle(xAnchor, yAnchor, width, height, pressedColour.GetColour()); //button during click
     } else DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
 
