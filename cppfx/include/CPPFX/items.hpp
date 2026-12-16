@@ -124,8 +124,8 @@ public:
 
 protected:
     std::string promptText; ///< string displayed when the text is empty
-    float shownTime = 0.5f;
-    float hiddenTime = 0.5f;
+    float caretShownTime = 0.5f; ///< in seconds
+    float caretHiddenTime = 0.5f; ///< in seconds
     size_t caretPosition = 0;
     size_t firstVisible = 0; ///< first character shown while focused - scrolls to keep the caret visible
     int key_submit = KEY_ENTER; ///< the key that submits and defocuses the field. Default: KEY_ENTER
@@ -330,7 +330,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    float pressedTime = 0.1f;
+    float pressedTime = 0.1f; ///< in seconds
 };
 
 /**

@@ -52,7 +52,7 @@ void TextField::DrawMyself() const {
         const std::string right = (lastVisible < Length()) ? "..." : "";
         DrawAlignedText(Alignment::CENTRE_LEFT,
                         left + ShownFromTo(firstVisible, lastVisible) + right, font);
-        if (timer < shownTime) {
+        if (timer < caretShownTime) {
             DrawCaret(left + ShownFromTo(firstVisible, caretPosition));
         }
     }
@@ -78,7 +78,7 @@ void TextField::DoFocusAction(float dt) {
         }
     }
     timer += dt;
-    if (timer >= shownTime + hiddenTime) timer -= shownTime + hiddenTime;
+    if (timer >= caretShownTime + caretHiddenTime) timer -= caretShownTime + caretHiddenTime;
     UpdateScroll();
 }
 
@@ -164,10 +164,27 @@ std::string TextField::GetClassID() {
     return "TextField";
 }
 
-void TextField::SetCaretShownTime(float time) { shownTime = time; }
-float TextField::GetCaretShownTime() const { return shownTime; }
-void TextField::SetCaretHiddenTime(float time) { hiddenTime = time; }
-float TextField::GetCaretHiddenTime() const { return hiddenTime; }
+void TextField::SetCaretShownTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time <= 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "caret shown time must be a positive finite number.");
+    }
+    caretShownTime = time;
+}
+
+float TextField::GetCaretShownTime() const {
+    return caretShownTime;
+}
+
+void TextField::SetCaretHiddenTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "caret hidden time must be a non-negative finite number.");
+    }
+    caretHiddenTime = time;
+}
+
+float TextField::GetCaretHiddenTime() const {
+    return caretHiddenTime;
+}
 
 void EmbeddedTextField::DoFocusAction(float dt) {
     if (IsFocused()) TextField::DoFocusAction(dt);
@@ -301,8 +318,16 @@ void Button::Defocus() {
     timer = 0.0f;
 }
 
-void Button::SetPressedTime(float time) { pressedTime = time; }
-float Button::GetPressedTime() const { return pressedTime; }
+void Button::SetPressedTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "pressed time must be a non-negative finite number.");
+    }
+    pressedTime = time;
+}
+
+float Button::GetPressedTime() const {
+    return pressedTime;
+}
 
 std::string Button::GetClassID() {
     return "Button";
