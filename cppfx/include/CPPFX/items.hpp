@@ -2099,6 +2099,8 @@ public:
     void SetStartAngle(float degrees);
     float GetStartAngle() const;
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @see Item::GetClassID()
      */
@@ -2113,11 +2115,12 @@ protected:
     void DrawProgress() const override;
     void DrawValue() const override; ///< centred on the circle
     void DrawBorder() const override; ///< around the circle
-    void DrawDots(float dt) const;
-    void DrawArc(float dt) const;
+    void DrawDots() const;
+    void DrawArc() const;
     void DrawCircleFill() const;
     void DrawRingFill() const;
-    float GetSpinAngle(float dt, float revolutionDuration) const; ///< current rotation of a spinner, in degrees
+    Shapes GetDrawnShape() const; ///< shape, or indefiniteShape if shape can't be drawn while indefinite
+    float GetSpinAngle(float revolutionDuration) const; ///< current rotation of a spinner, in degrees
     void DrawFill(float innerRadius) const; ///< draws CIRCLE and RING; an inner radius of 0 draws a pie
 
     static bool IsIndefiniteCapable(Shapes shape);
@@ -2229,6 +2232,8 @@ public:
     void SetSegmented(bool flag);
     bool IsSegmented() const;
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @see Item::GetClassID()
      */
@@ -2241,13 +2246,13 @@ protected:
     void DrawSolid() const;
     void DrawSegments() const;
     void DrawSegment(int index) const; ///< draws one filled segment
-    void DrawSweep(float dt) const;
-    void DrawSegmentedSweep(float dt) const;
+    void DrawSweep() const;
+    void DrawSegmentedSweep() const;
 
     ::Rectangle GetInnerRectangle() const; ///< the bar inside barMargin
     float GetSegmentWidth() const;
     int GetSweepSegments() const; ///< sweep length in whole segments, at least one
-    float GetSweepPhase(float dt) const; ///< 0 - 1 through the current pass, motion applied
+    float GetSweepPhase() const; ///< 0 - 1 through the current pass, motion applied
 
     float GetMaxBarMargin() const; ///< the largest margin that fits
     float GetEffectiveBarMargin() const; ///< the margin as drawn

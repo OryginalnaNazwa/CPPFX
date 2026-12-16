@@ -1790,18 +1790,28 @@ std::string EditableSpinner::GetClassID() {
 
 // --- ProgressIndicator ---
 
-float ProgressIndicator::GetSpinAngle(float dt, float revolutionDuration) const {
-    const float angle = (fmod(dt, revolutionDuration) / revolutionDuration) * 360.0f;
+void ProgressIndicator::DoPassiveAction(float dt) {
+    const float revolution = (GetDrawnShape() == ARC) ? arc.GetRevolutionDuration() : dots.GetRevolutionDuration();
+    timer += dt;
+    if (timer >= revolution) timer -= revolution;
+}
+
+ProgressIndicator::Shapes ProgressIndicator::GetDrawnShape() const {
+    return (IsIndefinite() && !IsIndefiniteCapable(shape)) ? indefiniteShape : shape;
+}
+
+float ProgressIndicator::GetSpinAngle(float revolutionDuration) const {
+    const float angle = (timer / revolutionDuration) * 360.0f;
     return clockwise ? angle : -angle;
 }
 
-void ProgressIndicator::DrawDots(float dt) const {
+void ProgressIndicator::DrawDots() const {
     const Vector2 centre = TranslateXYToCentre();
     const int count = dots.GetCount();
     const float dotSize = dots.GetSize() * GetRadius();
     const float orbit = GetRadius() - dotSize;
     const float step = (clockwise ? 360.0f : -360.0f) / (float)count;
-    const float headAngle = startAngle + GetSpinAngle(dt, dots.GetRevolutionDuration());
+    const float headAngle = startAngle + GetSpinAngle(dots.GetRevolutionDuration());
     const int trail = std::min(dots.GetTrailLength(), count - 1);
     const float minimumAlpha = dots.GetMinimumAlpha();
     const Color base = colour.GetColour();
@@ -1817,11 +1827,11 @@ void ProgressIndicator::DrawDots(float dt) const {
     }
 }
 
-void ProgressIndicator::DrawArc(float dt) const {
+void ProgressIndicator::DrawArc() const {
     const Vector2 centre = TranslateXYToCentre();
     const float outer = GetRadius();
     const float inner = outer * (1.0f - arc.GetThickness());
-    const float head = startAngle + GetSpinAngle(dt, arc.GetRevolutionDuration());
+    const float head = startAngle + GetSpinAngle(arc.GetRevolutionDuration());
     const float tail = clockwise ? head - arc.GetLength() : head + arc.GetLength();
 
     if (trackColour.GetColour().a > 0) DrawRing(centre, inner, outer, 0.0f, 360.0f, 0, trackColour.GetColour());
@@ -1961,12 +1971,11 @@ std::string ProgressIndicator::ShapeToString(Shapes shape) const {
 }
 
 void ProgressIndicator::DrawProgress() const {
-    const Shapes drawn = (IsIndefinite() && !IsIndefiniteCapable(shape)) ? indefiniteShape : shape;
-    switch (drawn) {
-        case DOTS:   DrawDots(dt); break;
-        case ARC:    DrawArc(dt);  break;
-        case CIRCLE: DrawCircleFill();      break;
-        case RING:   DrawRingFill();        break;
+    switch (GetDrawnShape()) {
+        case DOTS:   DrawDots();       break;
+        case ARC:    DrawArc();        break;
+        case CIRCLE: DrawCircleFill(); break;
+        case RING:   DrawRingFill();   break;
     }
 }
 
@@ -2305,20 +2314,24 @@ int ProgressBar::GetSweepSegments() const {
     return std::clamp((int)std::lround(sweep.GetLength() * (float)numberOfSegments), 1, numberOfSegments);
 }
 
-float ProgressBar::GetSweepPhase(float dt) const {
-    const float duration = sweep.GetPassDuration();
-    if (sweep.GetMotion() == Sweep::BOUNCE) {
-        const float t = fmod(dt, 2.0f * duration) / duration; // 0 - 2: there and back
-        return (t <= 1.0f) ? t : 2.0f - t;
-    }
-    return fmod(dt, duration) / duration;
+void ProgressBar::DoPassiveAction(float dt) {
+    const float passes = (sweep.GetMotion() == Sweep::BOUNCE) ? 2.0f : 1.0f; // there and back
+    const float cycle = passes * sweep.GetPassDuration();
+    timer += dt;
+    if (timer >= cycle) timer -= cycle;
 }
 
-void ProgressBar::DrawProgress(float dt) const {
+float ProgressBar::GetSweepPhase() const {
+    const float phase = timer / sweep.GetPassDuration();
+    if (sweep.GetMotion() == Sweep::BOUNCE && phase > 1.0f) return 2.0f - phase; // on the way back
+    return phase;
+}
+
+void ProgressBar::DrawProgress() const {
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     if (IsIndefinite() || shape == SWEEP) {
-        if (segmented) DrawSegmentedSweep(dt);
-        else DrawSweep(dt);
+        if (segmented) DrawSegmentedSweep();
+        else DrawSweep();
     } else {
         if (segmented) DrawSegments();
         else DrawSolid();
@@ -2341,10 +2354,10 @@ void ProgressBar::DrawSegments() const {
     for (int i = 0; i < filled; ++i) DrawSegment(i);
 }
 
-void ProgressBar::DrawSweep(float dt) const {
+void ProgressBar::DrawSweep() const {
     const ::Rectangle inner = GetInnerRectangle();
     const float chunk = sweep.GetLength();
-    const float phase = GetSweepPhase(dt);
+    const float phase = GetSweepPhase();
     const float start = (sweep.GetMotion() == Sweep::WRAP)
                       ? (phase * (1.0f + chunk)) - chunk // slides in from the left edge and out past the right
                       : phase * (1.0f - chunk);          // stays inside the bar
@@ -2353,9 +2366,9 @@ void ProgressBar::DrawSweep(float dt) const {
     DrawRectangleRec(::Rectangle{inner.x + (left * inner.width), inner.y, (right - left) * inner.width, inner.height}, barColour.GetColour());
 }
 
-void ProgressBar::DrawSegmentedSweep(float dt) const {
+void ProgressBar::DrawSegmentedSweep() const {
     const int lit = GetSweepSegments();
-    const float phase = GetSweepPhase(dt);
+    const float phase = GetSweepPhase();
     int first;
     if (sweep.GetMotion() == Sweep::WRAP) {
         const int positions = numberOfSegments + lit - 1; // enters and leaves one segment at a time
