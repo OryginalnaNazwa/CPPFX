@@ -3,7 +3,7 @@
 #include "../../include/CPPFX/properties/alignment.hpp"
 #include <algorithm>      // for min, max, transform
 #include <cctype>         // for toupper
-#include <cmath>          // for cos, sin
+#include <cmath>          // for fmod, cos, sin
 #include <stdexcept>      // for invalid_argument
 #include <unordered_map>  // for unordered_map
 
@@ -13,8 +13,7 @@ using namespace CPPFX;
 
 void ProgressIndicator::DoPassiveAction(float dt) {
     const float revolution = (GetDrawnShape() == ARC) ? arc.GetRevolutionDuration() : dots.GetRevolutionDuration();
-    timer += dt;
-    if (timer >= revolution) timer -= revolution;
+    timer = std::fmod(timer + dt, revolution);
 }
 
 ProgressIndicator::Shapes ProgressIndicator::GetDrawnShape() const {

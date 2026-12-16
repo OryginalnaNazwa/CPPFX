@@ -2,7 +2,7 @@
 #include "../../include/CPPFX/macros.hpp"
 #include <algorithm>      // for transform, min, max, clamp
 #include <cctype>         // for toupper
-#include <cmath>          // for lround
+#include <cmath>          // for lround, fmod
 #include <limits>         // for numeric_limits
 #include <stdexcept>      // for invalid_argument
 #include <unordered_map>  // for unordered_map
@@ -233,8 +233,7 @@ int ProgressBar::GetSweepSegments() const {
 void ProgressBar::DoPassiveAction(float dt) {
     const float passes = (sweep.GetMotion() == Sweep::BOUNCE) ? 2.0f : 1.0f; // there and back
     const float cycle = passes * sweep.GetPassDuration();
-    timer += dt;
-    if (timer >= cycle) timer -= cycle;
+    timer = std::fmod(timer + dt, cycle);
 }
 
 float ProgressBar::GetSweepPhase() const {

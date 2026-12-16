@@ -2,6 +2,7 @@
 #include "../../include/CPPFX/macros.hpp"
 #include "../../include/CPPFX/properties/alignment.hpp"
 #include "../../include/CPPFX/mixins/numeric_value.hpp"
+#include <cmath>      // for fmod
 #include <stdexcept>  // for invalid_argument
 
 using namespace CPPFX;
@@ -55,8 +56,7 @@ void TextField::DoFocusAction(float dt) {
             ch = GetCharPressed();
         }
     }
-    timer += dt;
-    if (timer >= caretShownTime + caretHiddenTime) timer -= caretShownTime + caretHiddenTime;
+    timer = std::fmod(timer + dt, caretShownTime + caretHiddenTime);
     UpdateScroll();
 }
 
