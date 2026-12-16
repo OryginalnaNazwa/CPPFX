@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.40.0
+v0.41.0
 
 ## Based on raylib
 https://www.raylib.com/
