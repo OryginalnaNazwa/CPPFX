@@ -19,8 +19,8 @@
  *  @file
  *  @brief Entry point of CPPFX: the GUI controller.
  *  @details The only header users need to include. Defines CPPFX::GUI, which
- *           owns every widget it creates. Call DoUI once per frame between BeginMode2D
- *           and EndMode2D, and Close before CloseWindow.
+ *           owns every widget it creates. Call UpdateUI in your update part once. Call DrawUI once in your drawing part between BeginMode2D
+ *           and EndMode2D, and Close before CloseWindow. Or call DoUI() once in the drawing part.
  *           Also defines the CPPFX_VERSION macros for compile-time checks.
  */
 
@@ -31,8 +31,8 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 41
-#define CPPFX_VERSION_PATCH 1
+#define CPPFX_VERSION_MINOR 42
+#define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
 
@@ -66,13 +66,35 @@ public:
     ~GUI() { Close(); }
 
     /**
-     *  @brief Primary UI drawing and interaction loop.
-     *  @details Controls everything else. Handles callbacks.
+     *  @brief Updates and draws the GUI.
+     *  @details Calls UpdateUI and then DrawUI. Use those two instead if you want to keep updating and drawing separate.
      *  @param camera raylib's camera instance, the one being passed to BeginMode2D()
-     *  @note Use this in your main loop.
+     *  @note Use this in your main loop, once per frame.
      *  @warning Must be between Begin/EndMode2D if screenBased items or GUI is used.
+     *  @see UpdateUI
+     *  @see DrawUI
      */
     void DoUI(Camera2D camera);
+
+    /**
+     *  @brief Handles interaction, updates the items and executes callbacks.
+     *  @details Draws nothing, so it can be called before BeginDrawing().
+     *  @param camera raylib's camera instance, the same one DrawUI gets. Used to find what the mouse is over.
+     *  @note Call it once per frame, before DrawUI.
+     *  @warning Don't use it together with DoUI, the items would get updated twice.
+     *  @see DrawUI
+     */
+    void UpdateUI(Camera2D camera);
+
+    /**
+     *  @brief Draws the visible items, the ones with the highest priority on top.
+     *  @details Doesn't change the items.
+     *  @param camera raylib's camera instance, the one being passed to BeginMode2D()
+     *  @note Call it once per frame, after UpdateUI.
+     *  @warning Must be between Begin/EndMode2D if screenBased items or GUI is used.
+     *  @see UpdateUI
+     */
+    void DrawUI(Camera2D camera) const;
 
     /**
      *  @brief Closes the GUI
@@ -526,7 +548,6 @@ private:
 
     bool needsSorting = false; ///< lazy sort
 
-    void DrawUI(Camera2D camera) const; ///< draws the items
     void HandleNewItems(); ///< disarms their callbacks
     void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
