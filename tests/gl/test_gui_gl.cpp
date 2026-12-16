@@ -135,7 +135,7 @@ struct Counter {
 class Pixel : public fx::Item {
 public:
     Pixel() : Item("Pixel", 20.0f, 20.0f) {}
-    void DrawMyself(float) const override {
+    void DrawMyself() const override {
         DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     }
     void DoFocusAction(float) override {}
@@ -722,23 +722,14 @@ TEST(gui_gl_two_guis_share_a_window) {
     CHECK_EQ(one.dehover, 1);
 }
 
-TEST(gui_gl_elapsed_time_grows_and_close_resets_it) {
+TEST(gui_gl_passes_the_time_of_one_frame) {
     OPEN_SESSION(s);
     auto* a = s.AddMock("a", 0, 0);
-    float last = 0.0f;
-    bool grows = true;
     for (int i = 0; i < 5; ++i) {
-        WaitTime(0.01);
+        const float frameTime = GetFrameTime(); // changes at the end of a frame
         s.Hover(0, 0);
-        s.Hover(0, 0);
-        grows = grows && a->lastElapsed > last;
-        last = a->lastElapsed;
+        CHECK_EQ(a->lastDelta, frameTime);      // not added up
     }
-    CHECK(grows);
-    s.gui.Close();
-    a = s.AddMock("a", 0, 0);
-    s.Hover(0, 0);
-    CHECK(a->lastElapsed < last);
 }
 
 // --- every built-in -----------------------------------------------------------------

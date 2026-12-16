@@ -39,7 +39,7 @@ constexpr float MAX_F   = std::numeric_limits<float>::max();
 struct ValueProbe : fx::NumericValue {
     ValueProbe() : Item("ValueProbe") {}
     using Item::SetID;
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
 };
 
@@ -48,14 +48,14 @@ struct CountingProbe : fx::NumericValue {
     int calls = 0;
     CountingProbe() : Item("CountingProbe") {}
     void SetValue(float v) override { ++calls; fx::NumericValue::SetValue(v); }
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
 };
 
 struct BoundsProbe : fx::NumericBounds {
     BoundsProbe() : Item("BoundsProbe") {}
     using Item::SetID;
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
 };
 

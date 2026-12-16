@@ -481,7 +481,7 @@ TEST(gui_frame_runs_passive_action_then_draws_once) {
     CHECK_EQ(a->drawn, 3);
     CHECK_EQ(a->hoverActions, 0);
     CHECK_EQ(a->focusActions, 0);
-    CHECK(a->lastElapsed >= 0.0f);
+    CHECK(a->lastDelta >= 0.0f);
 }
 
 TEST(gui_inactive_items_are_drawn_but_do_nothing) {

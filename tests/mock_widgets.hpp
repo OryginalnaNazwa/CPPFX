@@ -43,18 +43,18 @@ public:
     int focusActions = 0;      ///< without the mouse
     int clickFocusActions = 0; ///< with the mouse
     int hoverActions = 0;
-    float lastElapsed = -1.0f;
+    float lastDelta = -1.0f;
     Vector2 lastHoverAt{-1.0f, -1.0f};
     Vector2 lastClickAt{-1.0f, -1.0f};
     std::function<void()> duringPassive; ///< runs inside DoPassiveAction
 
-    void DrawMyself(float) const override {
+    void DrawMyself() const override {
         ++drawn;
         drawLog.push_back(ID);
     }
-    void DoPassiveAction(float elapsedTime) override {
+    void DoPassiveAction(float dt) override {
         ++passive;
-        lastElapsed = elapsedTime;
+        lastDelta = dt;
         if (duringPassive) {
             auto action = duringPassive; // it may reset the member
             action();
@@ -83,7 +83,7 @@ protected:
 class MinimalWidget : public fx::Item {
 public:
     MinimalWidget() : Item("MinimalWidget") {}
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
     static std::string GetClassID() { return "MinimalWidget"; }
 };
@@ -103,7 +103,7 @@ public:
             offset += 10.0f;
         }
     }
-    void DrawMyself(float) const override { drawLog.push_back(ID); }
+    void DrawMyself() const override { drawLog.push_back(ID); }
     size_t ChildCount() const { return ItemsInDrawingOrder.size(); }
 
     static std::string GetClassID() { return "MockContainer"; }
@@ -125,7 +125,7 @@ public:
         extras.pop_back();
         callbackCacheDirty = true;
     }
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
     static std::string GetClassID() { return "DynamicWidget"; }
 
@@ -140,7 +140,7 @@ protected:
 class FancyButton : public fx::Button {
 public:
     FancyButton() : Item("FancyButton"), Button() {}
-    void DrawMyself(float) const override { drawLog.push_back(ID); }
+    void DrawMyself() const override { drawLog.push_back(ID); }
     static std::string GetClassID() { return "FancyButton"; }
 };
 
@@ -155,7 +155,7 @@ class TemplatedWidget : public fx::Item {
 public:
     TemplatedWidget() : Item("TemplatedWidget") {}
     T value{};
-    void DrawMyself(float) const override {}
+    void DrawMyself() const override {}
     void DoFocusAction(float) override {}
     static std::string GetClassID() { return "TemplatedWidget"; }
 };
