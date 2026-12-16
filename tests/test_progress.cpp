@@ -389,28 +389,45 @@ TEST(indicator_start_angle_is_stored_as_given) {
 
 TEST(indicator_spin_angle_follows_the_duration) {
     IndicatorProbe indicator;
-    CHECK_NEAR(indicator.GetSpinAngle(0.0f, 1.0f), 0.0f, 1e-3);
-    CHECK_NEAR(indicator.GetSpinAngle(0.25f, 1.0f), 90.0f, 1e-3);
-    CHECK_NEAR(indicator.GetSpinAngle(1.0f, 2.0f), 180.0f, 1e-3);
+    CHECK_NEAR(indicator.GetSpinAngle(1.0f), 0.0f, 1e-3);
+    indicator.DoPassiveAction(0.25f);
+    CHECK_NEAR(indicator.GetSpinAngle(1.0f), 90.0f, 1e-3);
+    CHECK_NEAR(indicator.GetSpinAngle(2.0f), 45.0f, 1e-3);
 }
 
-TEST(indicator_spin_angle_wraps_each_revolution) {
+TEST(indicator_spin_angle_wraps_and_keeps_the_leftover) {
     IndicatorProbe indicator;
-    CHECK_NEAR(indicator.GetSpinAngle(1.25f, 1.0f), 90.0f, 1e-3);
-    CHECK_NEAR(indicator.GetSpinAngle(7.25f, 1.0f), 90.0f, 1e-3);
+    indicator.DoPassiveAction(0.75f);
+    indicator.DoPassiveAction(0.5f);
+    CHECK_NEAR(indicator.GetSpinAngle(1.0f), 90.0f, 1e-3);
 }
 
-TEST(indicator_spin_angle_stays_accurate_after_a_long_session) {
-    // Wrapping before scaling keeps this precise. Multiplying first, as
-    // the old code did, loses it as elapsed time grows.
+TEST(indicator_spin_uses_the_drawn_shapes_duration) {
     IndicatorProbe indicator;
-    CHECK_NEAR(indicator.GetSpinAngle(36000.25f, 1.0f), 90.0f, 0.5);
+    indicator.arc.SetRevolutionDuration(4.0f);
+    indicator.SetShape(fx::ProgressIndicator::RING);
+    indicator.SetIndefiniteShape(fx::ProgressIndicator::ARC);
+    indicator.MakeIndefinite();
+    indicator.DoPassiveAction(3.0f);
+    CHECK_NEAR(indicator.GetSpinAngle(4.0f), 270.0f, 1e-3);
+}
+
+TEST(indicator_spin_angle_stays_in_range_over_a_long_session) {
+    IndicatorProbe indicator;
+    bool inRange = true;
+    for (int i = 0; i < 1000000; ++i) { // over 4 hours at 60 FPS
+        indicator.DoPassiveAction(1.0f / 60.0f);
+        const float angle = indicator.GetSpinAngle(1.0f);
+        inRange = inRange && angle >= 0.0f && angle < 360.0f;
+    }
+    CHECK(inRange);
 }
 
 TEST(indicator_spin_angle_reverses_counterclockwise) {
     IndicatorProbe indicator;
     indicator.MakeCounterclockwise();
-    CHECK_NEAR(indicator.GetSpinAngle(0.25f, 1.0f), -90.0f, 1e-3);
+    indicator.DoPassiveAction(0.25f);
+    CHECK_NEAR(indicator.GetSpinAngle(1.0f), -90.0f, 1e-3);
 }
 
 // --- ProgressIndicator: nested settings ----------------------------------
@@ -566,28 +583,28 @@ TEST(bar_sweep_errors_name_the_widget) {
 
 TEST(bar_sweep_phase_wrap) {
     BarProbe bar;                                   // pass takes 1.5 s
-    CHECK_NEAR(bar.GetSweepPhase(0.0f), 0.0f, 1e-4);
-    CHECK_NEAR(bar.GetSweepPhase(0.75f), 0.5f, 1e-4);
-    CHECK_NEAR(bar.GetSweepPhase(1.5f), 0.0f, 1e-4);   // wraps back to the start
-    CHECK_NEAR(bar.GetSweepPhase(2.25f), 0.5f, 1e-4);
+    for (const float expected : {0.0f, 0.5f, 0.0f, 0.5f}) {
+        CHECK_NEAR(bar.GetSweepPhase(), expected, 1e-4);
+        bar.DoPassiveAction(0.75f);
+    }
 }
 
 TEST(bar_sweep_phase_bounce) {
     BarProbe bar;
     bar.sweep.SetMotion(fx::ProgressBar::Sweep::BOUNCE);
-    CHECK_NEAR(bar.GetSweepPhase(0.0f), 0.0f, 1e-4);
-    CHECK_NEAR(bar.GetSweepPhase(0.75f), 0.5f, 1e-4);
-    CHECK_NEAR(bar.GetSweepPhase(1.5f), 1.0f, 1e-4);   // turns at the far end
-    CHECK_NEAR(bar.GetSweepPhase(2.25f), 0.5f, 1e-4);  // on the way back
-    CHECK_NEAR(bar.GetSweepPhase(3.0f), 0.0f, 1e-4);
+    for (const float expected : {0.0f, 0.5f, 1.0f, 0.5f, 0.0f}) {
+        CHECK_NEAR(bar.GetSweepPhase(), expected, 1e-4);
+        bar.DoPassiveAction(0.75f);
+    }
 }
 
 TEST(bar_sweep_phase_stays_in_range) {
-    BarProbe bar;
     for (auto motion : {fx::ProgressBar::Sweep::WRAP, fx::ProgressBar::Sweep::BOUNCE}) {
+        BarProbe bar;
         bar.sweep.SetMotion(motion);
-        for (int i = 0; i < 200; ++i) {
-            const float phase = bar.GetSweepPhase((float)i * 0.037f);
+        for (int i = 0; i < 2000; ++i) {
+            bar.DoPassiveAction(0.037f);
+            const float phase = bar.GetSweepPhase();
             CHECK(phase >= 0.0f && phase <= 1.0f);
         }
     }

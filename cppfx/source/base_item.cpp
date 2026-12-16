@@ -18,15 +18,15 @@ bool Item::WasIClicked(Vector2 mousePosition) const {
     return false;
 }
 
-void Item::DoFocusAction(float elapsedTime, Vector2 /*mousePosition*/) {
-    return DoFocusAction(elapsedTime);
+void Item::DoFocusAction(float dt, Vector2 /*mousePosition*/) {
+    return DoFocusAction(dt);
 }
 
-void Item::DoPassiveAction(float /*elapsedTime*/) {
+void Item::DoPassiveAction(float /*dt*/) {
     return;
 }
 
-void Item::DoHoverAction(float /*elapsedTime*/, const Vector2 /*mousePosition*/) {
+void Item::DoHoverAction(float /*dt*/, const Vector2 /*mousePosition*/) {
     return;
 }
 

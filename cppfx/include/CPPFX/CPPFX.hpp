@@ -31,7 +31,7 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 40
+#define CPPFX_VERSION_MINOR 41
 #define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
@@ -524,7 +524,6 @@ private:
 
     std::unordered_map<std::string, size_t> ItemsCounter; ///< each newly created item increments its counter. Used for auto IDs.
 
-    float elapsedTime = 0.0f; ///< total elapsed time of all frames
     bool needsSorting = false; ///< lazy sort
 
     void DrawUI(Camera2D camera) const; ///< draws the items
@@ -532,7 +531,7 @@ private:
     void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
     void HandleClick(); ///< defocuses and arms onClick
-    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked); ///< does focused and passive actions
+    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does focused and passive actions
     void GrabArmedWidgets(); ///< collects a list of IDs with armed widgets
     void DoCallbacks(); ///< executes the callbacks.
 

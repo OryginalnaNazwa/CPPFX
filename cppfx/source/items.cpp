@@ -10,7 +10,7 @@ using namespace CPPFX;
 
 //--- Label ---
 
-void Label::DrawMyself(float /*elapsedTime*/) const {
+void Label::DrawMyself() const {
     border.DrawMyself(xAnchor, yAnchor, width, height);
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     if (!IsTextEmpty()) {
@@ -18,7 +18,7 @@ void Label::DrawMyself(float /*elapsedTime*/) const {
     }
 }
 
-void Label::DoFocusAction(float /*elapsedTime*/) {
+void Label::DoFocusAction(float /*dt*/) {
     Defocus();
 }
 
@@ -34,7 +34,7 @@ void TextField::DrawCaret(const std::string& beforeCaret) const {
                 yAnchor + font.GetVerticalCentreOffset(height));
 }
 
-void TextField::DrawMyself(float elapsedTime) const {
+void TextField::DrawMyself() const {
     border.DrawMyself(xAnchor, yAnchor, width, height);
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
 
@@ -52,13 +52,13 @@ void TextField::DrawMyself(float elapsedTime) const {
         const std::string right = (lastVisible < Length()) ? "..." : "";
         DrawAlignedText(Alignment::CENTRE_LEFT,
                         left + ShownFromTo(firstVisible, lastVisible) + right, font);
-        if (fmod(elapsedTime, 1.0f) < 0.5f) {
+        if (timer < caretShownTime) {
             DrawCaret(left + ShownFromTo(firstVisible, caretPosition));
         }
     }
 }
 
-void TextField::DoFocusAction(float /*elapsedTime*/) {
+void TextField::DoFocusAction(float dt) {
     if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
         if (caretPosition > 0) RemoveAt(--caretPosition);
     } else if (IsKeyPressed(key_submit)) {
@@ -77,7 +77,14 @@ void TextField::DoFocusAction(float /*elapsedTime*/) {
             ch = GetCharPressed();
         }
     }
+    timer += dt;
+    if (timer >= caretShownTime + caretHiddenTime) timer -= caretShownTime + caretHiddenTime;
     UpdateScroll();
+}
+
+void TextField::Defocus() {
+    Item::Defocus();
+    timer = 0.0f;
 }
 
 void TextField::SetPromptText(const std::string& text) {
@@ -157,8 +164,30 @@ std::string TextField::GetClassID() {
     return "TextField";
 }
 
-void EmbeddedTextField::DoFocusAction(float elapsedTime) {
-    if (IsFocused()) TextField::DoFocusAction(elapsedTime);
+void TextField::SetCaretShownTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time <= 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "caret shown time must be a positive finite number.");
+    }
+    caretShownTime = time;
+}
+
+float TextField::GetCaretShownTime() const {
+    return caretShownTime;
+}
+
+void TextField::SetCaretHiddenTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "caret hidden time must be a non-negative finite number.");
+    }
+    caretHiddenTime = time;
+}
+
+float TextField::GetCaretHiddenTime() const {
+    return caretHiddenTime;
+}
+
+void EmbeddedTextField::DoFocusAction(float dt) {
+    if (IsFocused()) TextField::DoFocusAction(dt);
 }
 
 // --- PasswordField ---
@@ -219,10 +248,10 @@ std::string PasswordField::GetClassID() {
 
 // --- NumericField ---
 
-void NumericField::DoFocusAction(float elapsedTime) {
+void NumericField::DoFocusAction(float dt) {
     const bool wasArmed = onChange.IsArmed();
     const float oldValue = GetValue();
-    TextField::DoFocusAction(elapsedTime);
+    TextField::DoFocusAction(dt);
     if (!wasArmed && GetValue() == oldValue) onChange.Disarm();
 }
 
@@ -262,14 +291,14 @@ std::string NumericField::GetClassID() {
     return "NumericField";
 }
 
-void EmbeddedNumericField::DoFocusAction(float elapsedTime) {
-    if (IsFocused()) NumericField::DoFocusAction(elapsedTime);
+void EmbeddedNumericField::DoFocusAction(float dt) {
+    if (IsFocused()) NumericField::DoFocusAction(dt);
 }
 
 //--- Button ---
 
-void Button::DrawMyself(float /*elapsedTime*/) const {
-    if (timer > 0.0f) {
+void Button::DrawMyself() const {
+    if (IsFocused()) {
         DrawRectangle(xAnchor, yAnchor, width, height, pressedColour.GetColour()); //button during click
     } else DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
 
@@ -279,14 +308,9 @@ void Button::DrawMyself(float /*elapsedTime*/) const {
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 
-void Button::DoFocusAction(float elapsedTime) {
-    if (timer > 0.0f) {
-        if (elapsedTime > timer) {
-            Defocus();
-        }
-    } else {
-        timer = elapsedTime + 0.1f;
-    }
+void Button::DoFocusAction(float dt) {
+   timer += dt;
+   if (timer > pressedTime) Defocus();
 }
 
 void Button::Defocus() {
@@ -294,17 +318,28 @@ void Button::Defocus() {
     timer = 0.0f;
 }
 
+void Button::SetPressedTime(float time) {
+    if (!NumericValue::IsValidValue(time) || time < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "pressed time must be a non-negative finite number.");
+    }
+    pressedTime = time;
+}
+
+float Button::GetPressedTime() const {
+    return pressedTime;
+}
+
 std::string Button::GetClassID() {
     return "Button";
 }
 
-void EmbeddedButton::DoFocusAction(float elapsedTime) {
-    if (IsFocused()) Button::DoFocusAction(elapsedTime);
+void EmbeddedButton::DoFocusAction(float dt) {
+    if (IsFocused()) Button::DoFocusAction(dt);
 }
 
 // --- CheckBox ---
 
-void CheckBox::DrawMyself(float /*elapsedTime*/) const {
+void CheckBox::DrawMyself() const {
     if (shape != CheckBox::RADIO) {
         if (!pressed) {
             DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
@@ -375,7 +410,7 @@ CheckBox::Layout CheckBox::CalculateLayout() const {
     return l;
 }
 
-void CheckBox::DoFocusAction(float /*elapsedTime*/) {
+void CheckBox::DoFocusAction(float /*dt*/) {
    if (IsFocused()) {
         SwitchPress();
         Defocus();
@@ -458,19 +493,19 @@ std::string CheckBox::GetShapeString() const {
 
 // --- RadioGroup ---
 
-void RadioGroup::DrawMyself(float elapsedTime) const {
+void RadioGroup::DrawMyself() const {
     DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
     for (const auto& button : buttonsInDrawingOrder) {
-        button->DrawMyself(elapsedTime);
+        button->DrawMyself();
     }
 }
 
-void RadioGroup::DoFocusAction(float /*elapsedTime*/) {
+void RadioGroup::DoFocusAction(float /*dt*/) {
     return;
 }
 
-void RadioGroup::DoFocusAction(float /*elapsedTime*/, Vector2 mousePosition) {
+void RadioGroup::DoFocusAction(float /*dt*/, Vector2 mousePosition) {
     for (auto& [key, button] : buttons) {
         if (button->WasIClicked(mousePosition)) {
             if (!button->IsPressed()) onChange.Arm();
@@ -481,7 +516,7 @@ void RadioGroup::DoFocusAction(float /*elapsedTime*/, Vector2 mousePosition) {
     }
 }
 
-void RadioGroup::DoPassiveAction(float /*elapsedTime*/) {
+void RadioGroup::DoPassiveAction(float /*dt*/) {
     if (needsOrdering) {
         SetButtonsPositions();
     }
@@ -495,7 +530,7 @@ void RadioGroup::GetCallbacks(std::vector<Callback*>& out) {
     Item::GetCallbacks(out);
 }
 
-void RadioGroup::DoHoverAction(float /*elapsedTime*/, const Vector2 mousePosition) {
+void RadioGroup::DoHoverAction(float /*dt*/, const Vector2 mousePosition) {
     for (auto& button : buttonsInDrawingOrder) {
         if (button->WasIClicked(mousePosition)) button->Hover();
         else button->Dehover();
@@ -875,12 +910,12 @@ size_t RadioGroup::GetRowsNumber() const {
 
 // --- ComboBox ---
 
-void ComboBox::DrawMyself(float elapsedTime) const {
+void ComboBox::DrawMyself() const {
     if (focused) {
-        addArea.DrawMyself(elapsedTime);
-        DrawList(elapsedTime);
+        addArea.DrawMyself();
+        DrawList();
     } else {
-        DrawHeader(elapsedTime);
+        DrawHeader();
     }
     DrawFrame();
 }
@@ -902,14 +937,14 @@ void ComboBox::CommitAddArea() {
     Defocus();
 }
 
-void ComboBox::DoFocusAction(float elapsedTime) {
+void ComboBox::DoFocusAction(float dt) {
     justOpened = false;
     if (!addArea.IsFocused()) return;
     if (IsKeyPressed(KEY_ENTER)) CommitAddArea();
-    else addArea.DoFocusAction(elapsedTime);
+    else addArea.DoFocusAction(dt);
 }
 
-void ComboBox::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
+void ComboBox::DoFocusAction(float dt, Vector2 mousePosition) {
     if (justOpened) {
         justOpened = false;
         return;
@@ -920,7 +955,7 @@ void ComboBox::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     }
     if (mousePosition.y < GetListTop()) {   // the header slot - addArea lives there while open
         if (addArea.WasIClicked(mousePosition)) addArea.Focus();
-        DoFocusAction(elapsedTime);
+        DoFocusAction(dt);
         return;
     }
     const int index = GetIndexAt(mousePosition.y);
@@ -1065,7 +1100,7 @@ void SearchableDropDown::FilterList() {
     }
 }
 
-void SearchableDropDown::DrawList(float /*elapsedTime*/) const {
+void SearchableDropDown::DrawList() const {
     float yCurrent = GetListTop();
     Color drawColour = colour.GetColour();
     if (list.colour.IsOverridden()) drawColour = list.colour.GetColour();
@@ -1111,24 +1146,24 @@ void SearchableDropDown::DrawFrame() const {
                       height + (2.0f * header.border.GetThickness()) + listSpan);
 }
 
-void SearchableDropDown::DrawMyself(float elapsedTime) const {
+void SearchableDropDown::DrawMyself() const {
     if (focused) {
-        searchArea.DrawMyself(elapsedTime);
-        DrawList(elapsedTime);
+        searchArea.DrawMyself();
+        DrawList();
     } else {
-        DrawHeader(elapsedTime);
+        DrawHeader();
     }
     DrawFrame();
 }
 
-void SearchableDropDown::DoFocusAction(float elapsedTime) {
+void SearchableDropDown::DoFocusAction(float dt) {
     FilterList();
     justOpened = false;
     if (!searchArea.IsFocused()) return;
-    else searchArea.DoFocusAction(elapsedTime);
+    else searchArea.DoFocusAction(dt);
 }
 
-void SearchableDropDown::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
+void SearchableDropDown::DoFocusAction(float dt, Vector2 mousePosition) {
     if (justOpened) {
         justOpened = false;
         return;
@@ -1139,7 +1174,7 @@ void SearchableDropDown::DoFocusAction(float elapsedTime, Vector2 mousePosition)
     }
     if (mousePosition.y < GetListTop()) {
         if (searchArea.WasIClicked(mousePosition)) searchArea.Focus();
-        DoFocusAction(elapsedTime);
+        DoFocusAction(dt);
         return;
     }
     const int index = GetIndexAt(mousePosition.y);
@@ -1427,19 +1462,19 @@ std::string HBox::GetClassID() {
 
 //--- Spinner ---
 
-void Spinner::DrawMyself(float elapsedTime) const {
+void Spinner::DrawMyself() const {
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width - incrementButton.GetWidth(), height}, colour.GetColour());
     font.DrawAligned(numberFormat.Format(value), Alignment::CENTRE_LEFT,
                      xAnchor + valueMargin, yAnchor, width - valueMargin - incrementButton.GetWidth(), height);
 
-    incrementButton.DrawMyself(elapsedTime);
-    decrementButton.DrawMyself(elapsedTime);
+    incrementButton.DrawMyself();
+    decrementButton.DrawMyself();
 
     showBorder.DrawMyself(xAnchor, yAnchor, width - incrementButton.GetWidth(), height);
     border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
-void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
+void Spinner::DoFocusAction(float dt, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
         incrementButton.Focus();
         incrementButton.onClick.Arm();
@@ -1447,13 +1482,13 @@ void Spinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
         decrementButton.Focus();
         decrementButton.onClick.Arm();
     }
-    decrementButton.DoFocusAction(elapsedTime);
-    incrementButton.DoFocusAction(elapsedTime);
+    decrementButton.DoFocusAction(dt);
+    incrementButton.DoFocusAction(dt);
 }
 
-void Spinner::DoFocusAction(float elapsedTime) {
-    incrementButton.DoFocusAction(elapsedTime);
-    decrementButton.DoFocusAction(elapsedTime);
+void Spinner::DoFocusAction(float dt) {
+    incrementButton.DoFocusAction(dt);
+    decrementButton.DoFocusAction(dt);
 }
 
 bool Spinner::WasIClicked(Vector2 mousePosition) const {
@@ -1587,7 +1622,7 @@ void Spinner::Initialise() {
     SetWidth(GetWidth() + DEFAULT_BUTTON_SIZE);
 }
 
-void Spinner::DoHoverAction(float /*elapsedTime*/, const Vector2 mousePosition) {
+void Spinner::DoHoverAction(float /*dt*/, const Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) incrementButton.Hover(); else incrementButton.Dehover();
     if (decrementButton.WasIClicked(mousePosition)) decrementButton.Hover(); else decrementButton.Dehover();
 }
@@ -1670,21 +1705,21 @@ void EditableSpinner::SetValue(float value) {
     editArea.SetValue(this->value);
 }
 
-void EditableSpinner::DrawMyself(float elapsedTime) const {
-    editArea.DrawMyself(elapsedTime);
-    incrementButton.DrawMyself(elapsedTime);
-    decrementButton.DrawMyself(elapsedTime);
+void EditableSpinner::DrawMyself() const {
+    editArea.DrawMyself();
+    incrementButton.DrawMyself();
+    decrementButton.DrawMyself();
 
     border.DrawMyself(xAnchor - showBorder.GetThickness(), yAnchor - showBorder.GetThickness(), width + (2.0f * showBorder.GetThickness()), height + (2.0f * showBorder.GetThickness()));
 }
 
-void EditableSpinner::DoPassiveAction(float elapsedTime) {
-    Spinner::DoPassiveAction(elapsedTime);
+void EditableSpinner::DoPassiveAction(float dt) {
+    Spinner::DoPassiveAction(dt);
     if (editArea.numberFormat != numberFormat && !editArea.IsFocused()) SetValue(value);
     SyncEditArea();
 }
 
-void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
+void EditableSpinner::DoFocusAction(float dt, Vector2 mousePosition) {
     if (incrementButton.WasIClicked(mousePosition)) {
         CommitEditArea();
         incrementButton.Focus();
@@ -1698,14 +1733,14 @@ void EditableSpinner::DoFocusAction(float elapsedTime, Vector2 mousePosition) {
     } else {
         CommitEditArea();
     }
-    DoFocusAction(elapsedTime);
+    DoFocusAction(dt);
 }
 
-void EditableSpinner::DoFocusAction(float elapsedTime) {
-    incrementButton.DoFocusAction(elapsedTime);
-    decrementButton.DoFocusAction(elapsedTime);
+void EditableSpinner::DoFocusAction(float dt) {
+    incrementButton.DoFocusAction(dt);
+    decrementButton.DoFocusAction(dt);
     const bool wasEditing = editArea.IsFocused();
-    editArea.DoFocusAction(elapsedTime);
+    editArea.DoFocusAction(dt);
     if (wasEditing && !editArea.IsFocused()) SetValue(editArea.GetValue()); // submitted
 }
 
@@ -1755,18 +1790,28 @@ std::string EditableSpinner::GetClassID() {
 
 // --- ProgressIndicator ---
 
-float ProgressIndicator::GetSpinAngle(float elapsedTime, float revolutionDuration) const {
-    const float angle = (fmod(elapsedTime, revolutionDuration) / revolutionDuration) * 360.0f;
+void ProgressIndicator::DoPassiveAction(float dt) {
+    const float revolution = (GetDrawnShape() == ARC) ? arc.GetRevolutionDuration() : dots.GetRevolutionDuration();
+    timer += dt;
+    if (timer >= revolution) timer -= revolution;
+}
+
+ProgressIndicator::Shapes ProgressIndicator::GetDrawnShape() const {
+    return (IsIndefinite() && !IsIndefiniteCapable(shape)) ? indefiniteShape : shape;
+}
+
+float ProgressIndicator::GetSpinAngle(float revolutionDuration) const {
+    const float angle = (timer / revolutionDuration) * 360.0f;
     return clockwise ? angle : -angle;
 }
 
-void ProgressIndicator::DrawDots(float elapsedTime) const {
+void ProgressIndicator::DrawDots() const {
     const Vector2 centre = TranslateXYToCentre();
     const int count = dots.GetCount();
     const float dotSize = dots.GetSize() * GetRadius();
     const float orbit = GetRadius() - dotSize;
     const float step = (clockwise ? 360.0f : -360.0f) / (float)count;
-    const float headAngle = startAngle + GetSpinAngle(elapsedTime, dots.GetRevolutionDuration());
+    const float headAngle = startAngle + GetSpinAngle(dots.GetRevolutionDuration());
     const int trail = std::min(dots.GetTrailLength(), count - 1);
     const float minimumAlpha = dots.GetMinimumAlpha();
     const Color base = colour.GetColour();
@@ -1782,11 +1827,11 @@ void ProgressIndicator::DrawDots(float elapsedTime) const {
     }
 }
 
-void ProgressIndicator::DrawArc(float elapsedTime) const {
+void ProgressIndicator::DrawArc() const {
     const Vector2 centre = TranslateXYToCentre();
     const float outer = GetRadius();
     const float inner = outer * (1.0f - arc.GetThickness());
-    const float head = startAngle + GetSpinAngle(elapsedTime, arc.GetRevolutionDuration());
+    const float head = startAngle + GetSpinAngle(arc.GetRevolutionDuration());
     const float tail = clockwise ? head - arc.GetLength() : head + arc.GetLength();
 
     if (trackColour.GetColour().a > 0) DrawRing(centre, inner, outer, 0.0f, 360.0f, 0, trackColour.GetColour());
@@ -1925,13 +1970,12 @@ std::string ProgressIndicator::ShapeToString(Shapes shape) const {
     CPPFX_THROW(std::invalid_argument, "Invalid shape");
 }
 
-void ProgressIndicator::DrawProgress(float elapsedTime) const {
-    const Shapes drawn = (IsIndefinite() && !IsIndefiniteCapable(shape)) ? indefiniteShape : shape;
-    switch (drawn) {
-        case DOTS:   DrawDots(elapsedTime); break;
-        case ARC:    DrawArc(elapsedTime);  break;
-        case CIRCLE: DrawCircleFill();      break;
-        case RING:   DrawRingFill();        break;
+void ProgressIndicator::DrawProgress() const {
+    switch (GetDrawnShape()) {
+        case DOTS:   DrawDots();       break;
+        case ARC:    DrawArc();        break;
+        case CIRCLE: DrawCircleFill(); break;
+        case RING:   DrawRingFill();   break;
     }
 }
 
@@ -2270,20 +2314,24 @@ int ProgressBar::GetSweepSegments() const {
     return std::clamp((int)std::lround(sweep.GetLength() * (float)numberOfSegments), 1, numberOfSegments);
 }
 
-float ProgressBar::GetSweepPhase(float elapsedTime) const {
-    const float duration = sweep.GetPassDuration();
-    if (sweep.GetMotion() == Sweep::BOUNCE) {
-        const float t = fmod(elapsedTime, 2.0f * duration) / duration; // 0 - 2: there and back
-        return (t <= 1.0f) ? t : 2.0f - t;
-    }
-    return fmod(elapsedTime, duration) / duration;
+void ProgressBar::DoPassiveAction(float dt) {
+    const float passes = (sweep.GetMotion() == Sweep::BOUNCE) ? 2.0f : 1.0f; // there and back
+    const float cycle = passes * sweep.GetPassDuration();
+    timer += dt;
+    if (timer >= cycle) timer -= cycle;
 }
 
-void ProgressBar::DrawProgress(float elapsedTime) const {
+float ProgressBar::GetSweepPhase() const {
+    const float phase = timer / sweep.GetPassDuration();
+    if (sweep.GetMotion() == Sweep::BOUNCE && phase > 1.0f) return 2.0f - phase; // on the way back
+    return phase;
+}
+
+void ProgressBar::DrawProgress() const {
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     if (IsIndefinite() || shape == SWEEP) {
-        if (segmented) DrawSegmentedSweep(elapsedTime);
-        else DrawSweep(elapsedTime);
+        if (segmented) DrawSegmentedSweep();
+        else DrawSweep();
     } else {
         if (segmented) DrawSegments();
         else DrawSolid();
@@ -2306,10 +2354,10 @@ void ProgressBar::DrawSegments() const {
     for (int i = 0; i < filled; ++i) DrawSegment(i);
 }
 
-void ProgressBar::DrawSweep(float elapsedTime) const {
+void ProgressBar::DrawSweep() const {
     const ::Rectangle inner = GetInnerRectangle();
     const float chunk = sweep.GetLength();
-    const float phase = GetSweepPhase(elapsedTime);
+    const float phase = GetSweepPhase();
     const float start = (sweep.GetMotion() == Sweep::WRAP)
                       ? (phase * (1.0f + chunk)) - chunk // slides in from the left edge and out past the right
                       : phase * (1.0f - chunk);          // stays inside the bar
@@ -2318,9 +2366,9 @@ void ProgressBar::DrawSweep(float elapsedTime) const {
     DrawRectangleRec(::Rectangle{inner.x + (left * inner.width), inner.y, (right - left) * inner.width, inner.height}, barColour.GetColour());
 }
 
-void ProgressBar::DrawSegmentedSweep(float elapsedTime) const {
+void ProgressBar::DrawSegmentedSweep() const {
     const int lit = GetSweepSegments();
-    const float phase = GetSweepPhase(elapsedTime);
+    const float phase = GetSweepPhase();
     int first;
     if (sweep.GetMotion() == Sweep::WRAP) {
         const int positions = numberOfSegments + lit - 1; // enters and leaves one segment at a time
@@ -2334,7 +2382,7 @@ void ProgressBar::DrawSegmentedSweep(float elapsedTime) const {
 
 // --- Pressed button ---
 
-void PressedButton::DrawMyself(float /*elapsedTime*/) const {
+void PressedButton::DrawMyself() const {
     std::string textToDisplay;
     if (IsPressed()) {
         DrawRectangle(xAnchor, yAnchor, width, height, PersistentState::pressedColour.GetColour());
@@ -2350,11 +2398,11 @@ void PressedButton::DrawMyself(float /*elapsedTime*/) const {
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 
-void PressedButton::DoFocusAction(float /*elapsedTime*/) {
+void PressedButton::DoFocusAction(float /*dt*/) {
     return;
 }
 
-void PressedButton::DoFocusAction(float /*elapsedTime*/, Vector2 /*mousePosition*/) {
+void PressedButton::DoFocusAction(float /*dt*/, Vector2 /*mousePosition*/) {
     SwitchPress();
 }
 
@@ -2376,11 +2424,11 @@ std::string PressedButton::GetClassID() {
 
 // ---------- Pie chart -----------
 
-void PieChart::DoFocusAction(float /*elapsedTime*/) {
+void PieChart::DoFocusAction(float /*dt*/) {
     return;
 }
 
-void PieChart::DrawMyself(float /*elapsedTime*/) const {
+void PieChart::DrawMyself() const {
     if (values.empty()) {
         return;
     }
@@ -2476,7 +2524,7 @@ float Line::CalculateMyArea() const {
     return GetLength();
 }
 
-void Line::DrawMyself(float /*elapsedTime*/) const {
+void Line::DrawMyself() const {
     if (pointToPoint) {
         DrawLineEx({xAnchor, yAnchor}, {xEnd, yEnd}, thickness, colour.GetColour());
     } else {
@@ -2629,7 +2677,7 @@ std::string Line::GetClassID() {
 
 // --- Square ---
 
-void CPPFX::Square::DrawMyself(float /*elapsedTime*/) const {
+void CPPFX::Square::DrawMyself() const {
     DrawRectangle(xAnchor, yAnchor, width, width, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, width);
 }
@@ -2661,7 +2709,7 @@ std::string CPPFX::Square::GetClassID() {
 
 // --- Rectangle ---
 
-void CPPFX::Rectangle::DrawMyself(float /*elapsedTime*/) const {
+void CPPFX::Rectangle::DrawMyself() const {
     DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
@@ -2676,7 +2724,7 @@ std::string CPPFX::Rectangle::GetClassID() {
 
 // --- Circle ---
 
-void CPPFX::Circle::DrawMyself(float /*elapsedTime*/) const {
+void CPPFX::Circle::DrawMyself() const {
     border.DrawMyself(TranslateXToCorner(), TranslateYToCorner(), width, width);
     DrawCircle(TranslateXToCentre(), TranslateYToCentre(), GetRadius(), colour.GetColour());
 }
@@ -2691,14 +2739,14 @@ std::string Circle::GetClassID() {
 
 // --- Sprite ---
 
-void Sprite::DrawMyself(float /*elapsedTime*/) const {
+void Sprite::DrawMyself() const {
     if (!textureHasBeenLoaded) {
         return;
     }
     DrawTextureEx(texture, Vector2{xAnchor + xShift, yAnchor + yShift}, rotation, scale, colour.GetColour());
 }
 
-void Sprite::DoFocusAction(float /*elapsedTime*/) {
+void Sprite::DoFocusAction(float /*dt*/) {
     return;
 }
 

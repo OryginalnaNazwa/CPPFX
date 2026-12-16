@@ -45,11 +45,11 @@ public:
     /**
      *  @brief Draws a rectangle and text in it.
      */
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
     /**
      *  @brief Defocuses immediately.
      */
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
 
     /**
      *  @see Item::GetClassID()
@@ -77,16 +77,17 @@ public:
     /**
      *  @brief Draws the text field.
      *  @details Draws the box. If it's empty, draws prompt text in prompt font.
-     *           Draws the text otherwise. If focused, draws the caret at the end.
+     *           Draws the text otherwise. If focused, draws the blinking caret.
      */
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
     /**
      *  @brief Handles text input.
      *  @details Pressing enter submits the text, defocusing TextField, which also calls onSubmit.
      *           Pressing backspace removes one character, holding it down removes more. Both call onChange.
      *           Keyboard input is added to the text otherwise, which calls onChange.
      */
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
+    void Defocus() override;
 
     void SetText(const std::string& text) override; ///< moves the caret
     void ClearText() override; ///< moves the caret
@@ -106,6 +107,21 @@ public:
     void RestoreSubmitKey();
 
     /**
+     *  @brief Sets how long the caret stays visible in each blink.
+     *  @param time in seconds, default 0.5
+     *  @throws std::invalid_argument if time is not positive, NaN or infinite
+     */
+    void SetCaretShownTime(float time);
+    float GetCaretShownTime() const;
+    /**
+     *  @brief Sets how long the caret stays hidden in each blink.
+     *  @param time in seconds, default 0.5. 0 turns blinking off.
+     *  @throws std::invalid_argument if time is negative, NaN or infinite
+     */
+    void SetCaretHiddenTime(float time);
+    float GetCaretHiddenTime() const;
+
+    /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
@@ -118,6 +134,8 @@ public:
 
 protected:
     std::string promptText; ///< string displayed when the text is empty
+    float caretShownTime = 0.5f; ///< in seconds
+    float caretHiddenTime = 0.5f; ///< in seconds
     size_t caretPosition = 0;
     size_t firstVisible = 0; ///< first character shown while focused - scrolls to keep the caret visible
     int key_submit = KEY_ENTER; ///< the key that submits and defocuses the field. Default: KEY_ENTER
@@ -148,7 +166,7 @@ public:
     friend class ComboBox;
     friend class SearchableDropDown;
 
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
 
 protected:
     EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
@@ -226,7 +244,7 @@ public:
      *           only changes when the text is read.
      *  @see TextField::DoFocusAction
      */
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
 
     /**
      *  @brief Reads the text into the value.
@@ -275,7 +293,7 @@ class EmbeddedNumericField : public NumericField, public virtual Embedded {
 public:
     friend class EditableSpinner;
 
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
 
 protected:
     EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
@@ -308,15 +326,26 @@ public:
     Button() : Item("Button"), TextItem("Button"), pressedColour(GRAY) {}
     explicit Button(const std::string& id) : Item("Button"), TextItem(id), pressedColour(GRAY) {}
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
 
     void Defocus() override;
+
+    /**
+     *  @brief Sets how long pressedColour is shown after a click.
+     *  @param time in seconds, default 0.1
+     *  @throws std::invalid_argument if time is negative, NaN or infinite
+     */
+    void SetPressedTime(float time);
+    float GetPressedTime() const;
 
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
+
+protected:
+    float pressedTime = 0.1f; ///< in seconds
 };
 
 /**
@@ -328,7 +357,7 @@ class EmbeddedButton : public Button, public virtual Embedded {
 public:
     friend class Spinner;
 
-    void DoFocusAction(float elapsedTime) override;
+    void DoFocusAction(float dt) override;
 
 protected:
     EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
@@ -372,8 +401,8 @@ public:
                     DoNotExpandToTextAutomatically();
                 }
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
 
     /**
      *  @brief Gets total width.
@@ -460,14 +489,14 @@ public:
 
     RadioGroup() : Item("RadioGroup"), Padded(), vertical(true), buttonMargin(5.0f), groups(1), needsOrdering(false) {colour.SetColour(BLANK);}
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
-    void DoPassiveAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
+    void DoPassiveAction(float dt) override;
 
     void GetCallbacks(std::vector<Callback*>& out) override;
     void Dehover() override;
-    void DoHoverAction(float elapsedTime, const Vector2 mousePosition) override;
+    void DoHoverAction(float dt, const Vector2 mousePosition) override;
 
     /**
      *  @brief Adds a button to the group.
@@ -790,17 +819,17 @@ public:
         list.SetItemInListHeight(height);
     }
 
-    void DrawMyself(float elapsedTime) const override {
-        DrawHeader(elapsedTime);
-        if (focused) DrawList(elapsedTime);
+    void DrawMyself() const override {
+        DrawHeader();
+        if (focused) DrawList();
         DrawFrame();
     }
 
-    void DoFocusAction(float /*elapsedTime*/) override {
+    void DoFocusAction(float /*dt*/) override {
         return;
     }
 
-    void DoPassiveAction(float /*elapsedTime*/) override {
+    void DoPassiveAction(float /*dt*/) override {
         if (dirty) {
             Sort();
             dirty = false;
@@ -812,7 +841,7 @@ public:
         }
     }
 
-    void DoHoverAction(float /*elapsedTime*/, const Vector2 mousePosition) override {
+    void DoHoverAction(float /*dt*/, const Vector2 mousePosition) override {
         hoveredRow = (IsFocused() && AreRowsHighlighted()) ? GetIndexAt(mousePosition.y) : -1;
         headerHovered = IsHeaderHighlighted() && mousePosition.y < GetListTop();
     }
@@ -848,7 +877,7 @@ public:
         justOpened = true;
     }
 
-    void DoFocusAction(float /*elapsedTime*/, Vector2 mousePosition) override {
+    void DoFocusAction(float /*dt*/, Vector2 mousePosition) override {
         if (justOpened) { justOpened = false; return; }
         if (!WasIClicked(mousePosition)) { Defocus(); return; }
         if (mousePosition.y < GetListTop()) { Defocus(); return; }
@@ -1269,7 +1298,7 @@ protected:
     bool headerHovered = false;
 
     /** @brief Draws the header - background, current pick, and its border. */
-    virtual void DrawHeader(float /*elapsedTime*/) const {
+    virtual void DrawHeader() const {
         Colour c = header.colour.IsOverridden() ? header.colour.GetOverride() : colour;
         if (headerHovered) c.BlendTo(header.hoveredColour, header.GetHoverBlendFactor());
         DrawRectangle(xAnchor, yAnchor, width, height, c.GetColour());
@@ -1285,7 +1314,7 @@ protected:
      *  @details Advances by GetRowPitch, the same figure GetIndexAt divides by,
      *           so what is drawn and what is clickable cannot drift apart.
      */
-    virtual void DrawList(float /*elapsedTime*/) const {
+    virtual void DrawList() const {
         float yCurrent = GetListTop();
         Color drawColour = colour.GetColour();
         if (list.colour.IsOverridden()) drawColour = list.colour.GetColour();
@@ -1409,9 +1438,9 @@ public:
 
     Callback onCommit{"onCommit"}; ///< Called when add area's new label is submitted
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
 
     /** @see DropDown::SetX @details Moves addArea. */
     void SetX(float x) override;
@@ -1499,9 +1528,9 @@ public:
         searchArea.Hide();
     }
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
 
     /** @see DropDown::SetX @details Moves searchArea. */
     void SetX(float x) override;
@@ -1585,7 +1614,7 @@ private:
      std::string lastQuery;
      bool filterDirty = true;        ///< set this wherever valuesInOrder changes
 
-     void DrawList(float elapsedTime) const override;
+     void DrawList() const override;
      void DrawFrame() const override;
      void FilterList();
      bool DefaultSearch(const std::string& label, const std::string& query) const; ///< simple filter, checks whether the label begins with the text in searchArea
@@ -1733,13 +1762,13 @@ public:
             Initialise();
     }
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
     /**
      *  @brief Checks whether the buttons were clicked and calls their callback.
      */
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
-    void DoHoverAction(float elapsedTime, const Vector2 mousePosition) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
+    void DoHoverAction(float dt, const Vector2 mousePosition) override;
     void Dehover() override;
     /**
      *  @see Item::WasIClicked
@@ -1872,15 +1901,15 @@ public:
      */
     void GetCallbacks(std::vector<Callback*>& out) override;
 
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
     /**
      *  @brief Copies the spinner's settings into editArea.
      *  @details When numberFormat has changed, the value is set again, so it's rounded to the new precision. Not while typing.
      *  @see SyncEditArea
      */
-    void DoPassiveAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
+    void DoPassiveAction(float dt) override;
+    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
     /**
      *  @brief Defocuses and reads the text, if it was being edited.
      */
@@ -2085,6 +2114,8 @@ public:
     void SetStartAngle(float degrees);
     float GetStartAngle() const;
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @see Item::GetClassID()
      */
@@ -2096,14 +2127,15 @@ protected:
     bool clockwise;
     float startAngle; ///< in degrees
 
-    void DrawProgress(float elapsedTime) const override;
+    void DrawProgress() const override;
     void DrawValue() const override; ///< centred on the circle
     void DrawBorder() const override; ///< around the circle
-    void DrawDots(float elapsedTime) const;
-    void DrawArc(float elapsedTime) const;
+    void DrawDots() const;
+    void DrawArc() const;
     void DrawCircleFill() const;
     void DrawRingFill() const;
-    float GetSpinAngle(float elapsedTime, float revolutionDuration) const; ///< current rotation of a spinner, in degrees
+    Shapes GetDrawnShape() const; ///< shape, or indefiniteShape if shape can't be drawn while indefinite
+    float GetSpinAngle(float revolutionDuration) const; ///< current rotation of a spinner, in degrees
     void DrawFill(float innerRadius) const; ///< draws CIRCLE and RING; an inner radius of 0 draws a pie
 
     static bool IsIndefiniteCapable(Shapes shape);
@@ -2215,6 +2247,8 @@ public:
     void SetSegmented(bool flag);
     bool IsSegmented() const;
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @see Item::GetClassID()
      */
@@ -2223,17 +2257,17 @@ public:
 protected:
     Shapes shape;
 
-    void DrawProgress(float elapsedTime) const override;
+    void DrawProgress() const override;
     void DrawSolid() const;
     void DrawSegments() const;
     void DrawSegment(int index) const; ///< draws one filled segment
-    void DrawSweep(float elapsedTime) const;
-    void DrawSegmentedSweep(float elapsedTime) const;
+    void DrawSweep() const;
+    void DrawSegmentedSweep() const;
 
     ::Rectangle GetInnerRectangle() const; ///< the bar inside barMargin
     float GetSegmentWidth() const;
     int GetSweepSegments() const; ///< sweep length in whole segments, at least one
-    float GetSweepPhase(float elapsedTime) const; ///< 0 - 1 through the current pass, motion applied
+    float GetSweepPhase() const; ///< 0 - 1 through the current pass, motion applied
 
     float GetMaxBarMargin() const; ///< the largest margin that fits
     float GetEffectiveBarMargin() const; ///< the margin as drawn
@@ -2262,9 +2296,9 @@ public:
 
     PressedButton() : Item("PressedButton"), TextItem("PressedButton"), pressedText("Pressed Button") {}
 
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
-    void DoFocusAction(float elapsedTime, Vector2 mousePosition) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt, Vector2 mousePosition) override;
 
     void SetPressedText(const std::string& value);
     void ClearPressedText();
@@ -2354,7 +2388,7 @@ public:
      * @throws std::runtime_error if display method not set for a type that is not a string nor is able to use to_string.
      * @see Item::DrawMyself
      */
-    void DrawMyself(float /*elapsedTime*/) const override {
+    void DrawMyself() const override {
         float next = 0.0f;
         for (const auto& item : items) {
             std::string text;
@@ -2378,7 +2412,7 @@ public:
         }
     }
 
-    void DoFocusAction(float /*elapsedTime*/) override {
+    void DoFocusAction(float /*dt*/) override {
         return;
     }
 
@@ -2461,8 +2495,8 @@ public:
 
     PieChart() : Item("PieChart"), Circular(), Chart("PieChart"), HasPercentages(false), showLabels(false) {}
 
-    void DoFocusAction(float elapsedTime) override;
-    void DrawMyself(float elapsedTime) const override;
+    void DoFocusAction(float dt) override;
+    void DrawMyself() const override;
 
     void DoShowLabels();
     void DoNotShowLabels();
@@ -2500,7 +2534,7 @@ public:
      */
     float CalculateMyArea() const override;
 
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
 
     //bool WasIClicked(Vector2 mousePosition) const override; // TODO FIX IT IT HAS A RECTANGULAR HIT DETECTION
 
@@ -2655,7 +2689,7 @@ public:
 
     Square() : Item("Square"), Shape("Square") {height = width;}
 
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
 
     float CalculateMyArea() const override; ///< width * width
 
@@ -2680,7 +2714,7 @@ public:
 
     Rectangle() : Item("Rectangle"), Shape("Rectangle") {}
 
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
 
     float CalculateMyArea() const override; ///< width * height
 
@@ -2700,7 +2734,7 @@ public:
 
     Circle() : Item("Circle"), Shape("Circle") {}
 
-    void DrawMyself(float elapsedTime) const override;
+    void DrawMyself() const override;
 
     float CalculateMyArea() const override; ///< uses raylib's PI definition. PI * (width/2)^2
 
@@ -2734,8 +2768,8 @@ public:
      *  @details Wrapper over DrawTextureEx
      *  @see ::DrawTextureEx
      */
-    void DrawMyself(float elapsedTime) const override;
-    void DoFocusAction(float elapsedTime) override;
+    void DrawMyself() const override;
+    void DoFocusAction(float dt) override;
 
     /**
      *  @brief Sets the file path for later loading.

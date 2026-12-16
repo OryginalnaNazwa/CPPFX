@@ -14,7 +14,7 @@
  *  Tests for Spinner and EditableSpinner.
  *
  *  Headless: nothing here draws. Button presses go through the real
- *  DoFocusAction(elapsedTime, mousePosition) with a point on the button.
+ *  DoFocusAction(dt, mousePosition) with a point on the button.
  *  With the default geometry (x 0, y 0, 200 x 100, border 2, buttons
  *  75 wide), the increment button covers y 0-50 and the decrement one
  *  y 50-100, both from x 202.

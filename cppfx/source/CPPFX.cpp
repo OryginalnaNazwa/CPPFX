@@ -16,7 +16,7 @@ const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
 //--- Main loop ---
 
 void GUI::DoUI(Camera2D camera) {
-    elapsedTime += GetFrameTime();
+    float deltaTime = GetFrameTime();
     if (needsSorting) {
         SortOrder();
         needsSorting = false;
@@ -30,7 +30,7 @@ void GUI::DoUI(Camera2D camera) {
     CollectHits(screenMouse, worldMouse);
     UpdateHover();
     if (clicked) HandleClick();
-    DoItemsActions(screenMouse, worldMouse, clicked);
+    DoItemsActions(screenMouse, worldMouse, clicked, deltaTime);
 
     GrabArmedWidgets();
     DoCallbacks();
@@ -49,7 +49,6 @@ void GUI::Close() {
     needsSorting = false;
     graveyard.clear();
     hits.clear();
-    elapsedTime = 0.0f;
     hovered.clear();
 }
 
@@ -102,25 +101,25 @@ void GUI::DrawUI(Camera2D camera) const {
             else BeginMode2D(camera);
             inScreen = wantScreen;
         }
-        item->DrawMyself(elapsedTime);
+        item->DrawMyself();
     }
     if (inScreen) BeginMode2D(camera);
 }
 
-void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked) {
+void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt) {
     for (auto& item : ItemsInDrawingOrder) {
         if (item->IsInactive()) continue;
-        item->DoPassiveAction(elapsedTime);
+        item->DoPassiveAction(dt);
         if (item->IsHovered()) {
             const bool screen = screenBased || item->IsScreenBased();
-            item->DoHoverAction(elapsedTime, screen ? screenMouse : worldMouse);
+            item->DoHoverAction(dt, screen ? screenMouse : worldMouse);
         }
         if (!item->IsFocused()) continue;
         if (clicked) {
             const bool screen = screenBased || item->IsScreenBased();
-            item->DoFocusAction(elapsedTime, screen ? screenMouse : worldMouse);
+            item->DoFocusAction(dt, screen ? screenMouse : worldMouse);
         } else {
-            item->DoFocusAction(elapsedTime);
+            item->DoFocusAction(dt);
         }
     }
 }
