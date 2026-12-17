@@ -20,6 +20,7 @@ public:
     void DoFocusAction(float dt) override;
     void DoFocusAction(float dt, Vector2 mousePosition) override;
     void DrawMyself() const override;
+    bool WasIClicked(Vector2 mousePosition) const override;
 
     void SetValue(float value) override;
 
@@ -39,6 +40,8 @@ protected:
     float barWidthFactor = 0.5f;
     float handleRadius = 20.0f;
     float smallerCircleRadius = 10.0f;
+
+    void GuardedSet(float numerator);
 };
 
 }

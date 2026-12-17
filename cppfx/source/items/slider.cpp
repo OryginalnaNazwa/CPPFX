@@ -8,20 +8,12 @@ using namespace CPPFX;
 
 void Slider::DoFocusAction(float /*dt*/) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        if (width == 0.0f) {
-            value = 0.0f;
-            return;
-        }
-        SetValue((width * value) + GetMouseDelta().x / width);
+        GuardedSet((width * value) + GetMouseDelta().x);
     }
 }
 void Slider::DoFocusAction(float /*dt*/, Vector2 mousePosition) {
     if (WasIClicked(mousePosition)) {
-        if (width == 0.0f) {
-            value = 0.0f;
-            return;
-        }
-        SetValue((mousePosition.x - xAnchor) / width);
+        GuardedSet(mousePosition.x - xAnchor);
     }
 }
 
@@ -30,6 +22,13 @@ void Slider::DrawMyself() const {
     DrawCircleV(Vector2{xAnchor + (width * value), yAnchor + (height * 0.5f)}, handleRadius, colour.GetColour());
     DrawCircleV(Vector2{xAnchor + (width * value), yAnchor + (height * 0.5f)}, smallerCircleRadius, smallerCircleColour.GetColour());
     border.DrawMyself(xAnchor - handleRadius, std::min(yAnchor, yAnchor + (height * 0.5f) - handleRadius), width + (2.0f * handleRadius), std::max(height, 2.0f * handleRadius));
+}
+
+bool Slider::WasIClicked(Vector2 mousePosition) const {
+    const float top = std::min(yAnchor, yAnchor + (height * 0.5f) - handleRadius);
+    const float bottom = top + std::max(height, 2.0f * handleRadius);
+    return mousePosition.x >= xAnchor - handleRadius && mousePosition.x <= xAnchor + width + handleRadius
+        && mousePosition.y >= top && mousePosition.y <= bottom;
 }
 
 float Slider::GetTotalHeight() const {
@@ -42,6 +41,14 @@ float Slider::GetTotalWidth() const {
 
 void Slider::SetValue(float value) {
     NumericValue::SetValue(NumericBounds::ClampTo(value, 0.0f, 1.0f));
+}
+
+void Slider::GuardedSet(float numerator) {
+    if (width == 0.0f) {
+        value = 0.0f;
+        return;
+    }
+    SetValue(numerator / width);
 }
 
 void Slider::SetBarThickness(float factorOfHeight) {
