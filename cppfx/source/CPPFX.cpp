@@ -16,6 +16,11 @@ const char* const CPPFX::CPPFX_VERSION_STRING = "@(#)CPPFX "
 //--- Main loop ---
 
 void GUI::DoUI(Camera2D camera) {
+    UpdateUI(camera);
+    DrawUI(camera);
+}
+
+void GUI::UpdateUI(Camera2D camera) {
     float deltaTime = GetFrameTime();
     if (needsSorting) {
         SortOrder();
@@ -39,7 +44,21 @@ void GUI::DoUI(Camera2D camera) {
         SortOrder();
         needsSorting = false;
     }
-    DrawUI(camera);
+}
+
+void GUI::DrawUI(Camera2D camera) const {
+    bool inScreen = false; // DoUI is called inside BeginMode2D
+    for (const Item* item : ItemsInDrawingOrder) {
+        if (!item->IsVisible()) continue;
+        const bool wantScreen = screenBased || item->IsScreenBased();
+        if (wantScreen != inScreen) {
+            if (wantScreen) EndMode2D();
+            else BeginMode2D(camera);
+            inScreen = wantScreen;
+        }
+        item->DrawMyself();
+    }
+    if (inScreen) BeginMode2D(camera);
 }
 
 void GUI::Close() {
@@ -89,21 +108,6 @@ void GUI::HandleClick() {
         if (!item->IsFocused()) item->Focus();
         item->onClick.Arm();
     }
-}
-
-void GUI::DrawUI(Camera2D camera) const {
-    bool inScreen = false; // DoUI is called inside BeginMode2D
-    for (const Item* item : ItemsInDrawingOrder) {
-        if (!item->IsVisible()) continue;
-        const bool wantScreen = screenBased || item->IsScreenBased();
-        if (wantScreen != inScreen) {
-            if (wantScreen) EndMode2D();
-            else BeginMode2D(camera);
-            inScreen = wantScreen;
-        }
-        item->DrawMyself();
-    }
-    if (inScreen) BeginMode2D(camera);
 }
 
 void GUI::DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt) {

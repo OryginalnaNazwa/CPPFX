@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.41.1
+v0.42.0
 
 ## Based on raylib
 https://www.raylib.com/
@@ -49,7 +49,7 @@ int main() {
     ClearBackground(RAYWHITE);
     BeginMode2D(camera); // you should wrap it. You must if you're using screen based anything (widgets or GUI)
 
-    gui.DoUI(camera); //this renders items in the gui and handles interaction;
+    gui.DoUI(camera); //this renders items in the gui and handles interaction; you can also split it with UpdateUI() and DrawUI()
 
     EndMode2D();
     EndDrawing();
