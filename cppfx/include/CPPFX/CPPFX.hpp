@@ -440,7 +440,7 @@ public:
 
     /**
      *  @brief Sorts the drawing order by priority.
-     *  @details Done automatically on the next DoUI after adding an item or
+     *  @details Done automatically on the next UpdateUI after adding an item or
      *           using the priority methods above. Call it yourself after
      *           changing priority directly on an item (Item::SetPriority),
      *           which the GUI can't detect.
