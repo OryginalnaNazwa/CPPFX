@@ -273,6 +273,10 @@ Sprite* GUI::AddSprite(const std::string& ID) {
     return AddItem<Sprite>(ID);
 }
 
+Slider* GUI::AddSlider(const std::string& ID) {
+    return AddItem<Slider>(ID);
+}
+
 //--- Remover ---
 
 void GUI::RemoveItem(const std::string& ID) {
@@ -441,6 +445,10 @@ RadioGroup* GUI::GetRadioGroup(const std::string& ID) const {
 
 Sprite* GUI::GetSprite(const std::string& ID) const {
     return GetItem<Sprite>(ID);
+}
+
+Slider* GUI::GetSlider(const std::string& ID) const {
+    return GetItem<Slider>(ID);
 }
 
 //--- Priority helpers ---

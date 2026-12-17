@@ -240,6 +240,10 @@ public:
      *  @copydoc AddTextField
      */
     Sprite* AddSprite(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    Slider* AddSlider(const std::string& ID = "");
 
     /**
      *  @brief Removes an item.
@@ -398,6 +402,10 @@ public:
      *  @copydoc GetTextField
      */
     Sprite* GetSprite(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    Slider* GetSlider(const std::string& ID) const;
 
     /**
      *  @brief Gives the item the highest priority any item currently has.
