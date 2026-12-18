@@ -31,7 +31,7 @@ public:
 
     Font promptFont; ///< font of the prompt text, mostly here for its colour
 
-    TextField() : Item("TextField"), TextItem("TextField"), promptFont(height / 4.0f, GRAY), promptText("Text goes here...") {ClearText();}
+    TextField() : Item("TextField"), TextItem("TextField"), promptFont(height / 4.0f, GRAY), promptText("Text goes here...") {ClearText(); DoNotExpandToTextAutomatically();}
 
     Callback onSubmit{"onSubmit"}; ///< Launches when enter is pressed
 
