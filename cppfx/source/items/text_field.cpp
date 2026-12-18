@@ -8,9 +8,10 @@
 using namespace CPPFX;
 
 void TextField::DrawCaret(const std::string& beforeCaret) const {
-    font.DrawText("|",
-                xAnchor + textMargin + font.MeasureTextWidth(beforeCaret) + 2.0f,
-                yAnchor + font.GetVerticalCentreOffset(height));
+    const float x = std::round(xAnchor + textMargin + font.MeasureTextWidth(beforeCaret));
+    const float h = font.GetFontSize();
+    const float y = std::round(yAnchor + (height - h) / 2.0f);
+    DrawRectangleRec({x, y, 1.0f, h}, font.colour.GetColour());
 }
 
 void TextField::DrawMyself() const {
@@ -90,11 +91,11 @@ void TextField::GetCallbacks(std::vector<Callback*>& out) {
 }
 
 std::string TextField::Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const {
-    return TextItem::Truncate(text, font, maxWidth - font.MeasureTextWidth("|"));
+    return TextItem::Truncate(text, font, maxWidth - caretSize);
 }
 
 float TextField::GetEditWidth() const {
-    return width - (2.0f * textMargin) - font.MeasureTextWidth("|");
+    return width - (2.0f * textMargin) - caretSize;
 }
 
 std::string TextField::ShownFromTo(size_t from, size_t to) const {
@@ -162,6 +163,15 @@ void TextField::SetCaretHiddenTime(float time) {
 
 float TextField::GetCaretHiddenTime() const {
     return caretHiddenTime;
+}
+
+void TextField::SetCaretSize(float thickness) {
+    if (!(thickness >= 0.0f)) CPPFX_THROW(std::invalid_argument, "Caret thickness set to invalid value.");
+    caretSize = thickness;
+}
+
+float TextField::GetCaretSize() const {
+    return caretSize;
 }
 
 void EmbeddedTextField::DoFocusAction(float dt) {
