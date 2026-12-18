@@ -462,6 +462,9 @@ public:
      */
     void SetGlobalPrimaryColour(const std::string& colour); //TODO colours are handled now, fix
 
+    void SetGlobalFont(CPPFX::Font font);
+    void SetGlobalFont(::Font font);
+
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
      * @param fxID widget type name

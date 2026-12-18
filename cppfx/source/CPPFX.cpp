@@ -523,6 +523,8 @@ void GUI::SetBelowLowestPriority(const std::string& ID) {
     needsSorting = true;
 }
 
+// --- Other ---
+
 size_t GUI::GetTotalItemCount(const std::string& fxID) const {
     auto it = ItemsCounter.find(fxID);
     return it == ItemsCounter.end() ? 0 : it->second;
@@ -543,6 +545,24 @@ void GUI::SetGlobalPrimaryColour(Colour colour) {
 void GUI::SetGlobalPrimaryColour(const std::string& colour) {
     for (auto& [key, item] : Items) {
         item->colour.SetColour(colour);
+    }
+}
+
+void GUI::SetGlobalFont(CPPFX::Font font) {
+    for (auto& [key, item] : Items) {
+        auto textItem = dynamic_cast<TextItem*>(item.get());
+        if (textItem) {
+            textItem->font = font;
+        }
+    }
+}
+
+void GUI::SetGlobalFont(::Font font) {
+    for (auto& [key, item] : Items) {
+        auto textItem = dynamic_cast<TextItem*>(item.get());
+        if (textItem) {
+            textItem->font.SetFont(font);
+        }
     }
 }
 
