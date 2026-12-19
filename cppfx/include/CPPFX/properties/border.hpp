@@ -20,12 +20,14 @@ namespace CPPFX {
  */
 class Border : public Property {
 public:
+    Colour colour;
 
     /**
      *  @brief Default constructor.
      *  @details Sets colour to black and thickness to 0, turning off border by default in all items.
      */
-    Border() : Property("Border", BLACK), thickness(0), drawMyself(nullptr) {}
+    Border() : Property("Border"), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
+    Border(Item* owner) : Property("Border", owner), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
 
     /**
      * @brief Sets the thickness value.

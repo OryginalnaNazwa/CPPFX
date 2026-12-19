@@ -34,7 +34,7 @@ public:
     /**
      *  @brief Settings of DOTS.
      */
-    struct Dots : public NestedProperty {
+    struct Dots : public Property {
         friend ProgressIndicator;
 
         /**
@@ -70,7 +70,7 @@ public:
         float GetRevolutionDuration() const;
 
     private:
-        explicit Dots(Item* o) : NestedProperty(o), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
+        explicit Dots(Item* o) : Property("Dots", o), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
                                  minimumAlpha(0.15f), revolutionDuration(1.0f) {}
         int count;
         float size; ///< fraction of the radius
@@ -82,7 +82,7 @@ public:
     /**
      *  @brief Settings of ARC.
      */
-    struct Arc : public NestedProperty {
+    struct Arc : public Property {
         friend ProgressIndicator;
 
         /**
@@ -105,7 +105,7 @@ public:
         float GetRevolutionDuration() const;
 
     private:
-        explicit Arc(Item* o) : NestedProperty(o), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
+        explicit Arc(Item* o) : Property("Arc", o), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
         float length; ///< in degrees
         float thickness; ///< fraction of the radius
         float revolutionDuration; ///< in seconds
@@ -114,7 +114,7 @@ public:
     /**
      *  @brief Settings of RING.
      */
-    struct Ring : public NestedProperty {
+    struct Ring : public Property {
         friend ProgressIndicator;
 
         /**
@@ -125,7 +125,7 @@ public:
         float GetThickness() const;
 
     private:
-        explicit Ring(Item* o) : NestedProperty(o), thickness(0.2f) {}
+        explicit Ring(Item* o) : Property("Ring", o), thickness(0.2f) {}
         float thickness; ///< fraction of the radius
     } ring{this};
 
