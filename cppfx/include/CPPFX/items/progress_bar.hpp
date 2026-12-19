@@ -31,7 +31,7 @@ public:
     /**
      *  @brief Settings of SWEEP.
      */
-    struct Sweep : public NestedProperty {
+    struct Sweep : public Property {
         friend ProgressBar;
 
         enum Motions {WRAP, BOUNCE}; ///< how the sweep moves
@@ -64,7 +64,7 @@ public:
         std::string GetMotionString() const;
 
     private:
-        explicit Sweep(Item* o) : NestedProperty(o), length(0.25f), passDuration(1.5f), motion(WRAP) {}
+        explicit Sweep(Item* o) : Property("Sweep", o), length(0.25f), passDuration(1.5f), motion(WRAP) {}
         float length; ///< fraction of the inner width
         float passDuration; ///< in seconds
         Motions motion;

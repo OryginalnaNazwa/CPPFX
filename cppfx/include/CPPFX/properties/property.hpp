@@ -13,18 +13,19 @@
 
 namespace CPPFX {
 
+class Item;
+
 /**
  *  @class Property
  *  @brief Base for other properties.
- *  @details Holds the property's colour and its name.
  */
 class Property {
 public:
-    Colour colour;
 
-    explicit Property(const std::string& i) : fxID(i) {}
-    Property(const std::string& i, Color colour) : colour(colour), fxID(i)  {}
-    Property(const std::string& i, const std::string& colour) : colour(colour), fxID(i) {}
+    explicit Property(const std::string& i, Item* o = nullptr) : fxID(i), owner(o) {}
+
+    Property(const Property& other) : fxID(other.GetFxID()), owner(nullptr) {}
+    Property& operator=(const Property&) { return *this; } ///< copies the settings, but keeps its own owner
 
     virtual ~Property() = default;
 
@@ -36,7 +37,7 @@ public:
 
 protected:
     std::string fxID; ///< internal use ID
-
+    Item* owner; ///< item this property belongs to
 };
 
 }

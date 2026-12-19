@@ -56,7 +56,7 @@ public:
         custom
     };
 
-    struct Header : public NestedProperty {
+    struct Header : public Property {
         public:
         friend DropDown;
 
@@ -87,12 +87,12 @@ public:
         }
 
         private:
-            explicit Header(Item* o) : NestedProperty(o), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
+            explicit Header(Item* o) : Property("Header", o), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
             float headerDividerThickness;
             float hoverBlendFactor = 0.5f;
     } header{this};
 
-    struct MenuList : public NestedProperty {
+    struct MenuList : public Property {
         public:
         friend DropDown;
 
@@ -140,7 +140,7 @@ public:
         }
 
         private:
-            explicit MenuList(Item* o) : NestedProperty(o), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
+            explicit MenuList(Item* o) : Property("MenuList", o), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
             float dividerThickness; ///< seam between rows; none after the last one
             float listItemHeight = 50.0f;   ///< row height, independent of the header's
             float hoverBlendFactor = 0.5f; ///< used for hover on labels. hoveredColour is treated as base for blend.
