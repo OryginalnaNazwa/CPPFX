@@ -38,6 +38,8 @@ public:
 protected:
     std::string fxID; ///< internal use ID
     Item* owner; ///< item this property belongs to
+
+    std::string Prefix() const;
 };
 
 }

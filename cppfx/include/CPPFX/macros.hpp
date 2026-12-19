@@ -53,5 +53,12 @@
  *  @see CPPFX_THROW
  */
 #define CPPFX_THROW_NO_ITEM(ex, fxID, ID, msg) throw ex(std::string("In ") + (fxID) + " " + (ID) + ": " + (msg))
+/**
+ *  @brief Throws an exception in a property
+ *  @details Creates an error message from the property's owner or itself
+ *  @param ex exception type
+ *  @param msg exception message
+ */
+#define CPPFX_THROW_PROPERTY(ex, msg) throw ex(this->Prefix() + (msg))
 
 #endif // CPPFX_MACROS_H
