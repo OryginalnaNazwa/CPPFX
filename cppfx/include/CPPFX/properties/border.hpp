@@ -27,7 +27,7 @@ public:
      *  @details Sets colour to black and thickness to 0, turning off border by default in all items.
      */
     Border() : Property("Border"), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
-    Border(Item* owner) : Property("Border", owner), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
+    explicit Border(Item* owner = nullptr) : Property("Border", owner), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
 
     /**
      * @brief Sets the thickness value.

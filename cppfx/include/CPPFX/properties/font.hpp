@@ -60,12 +60,8 @@ public:
      *           LATIN_EXTENDED. Does not touch the GPU, so it is safe to
      *           construct before InitWindow.
      */
-    Font() : Property("Font"), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
-        AppendPreset(codepoints, Charset::LATIN_EXTENDED);
-        NormaliseCharset(codepoints);
-        colour.SetColour(BLACK);
-    }
-    Font(Item* owner) : Property("Font", owner), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
+    Font() : Font(nullptr) {}
+    explicit Font(Item* owner) : Property("Font", owner), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
         AppendPreset(codepoints, Charset::LATIN_EXTENDED);
         NormaliseCharset(codepoints);
         colour.SetColour(BLACK);
