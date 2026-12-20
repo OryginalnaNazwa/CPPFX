@@ -45,3 +45,8 @@ std::string Button::GetClassID() {
 void EmbeddedButton::DoFocusAction(float dt) {
     if (IsFocused()) Button::DoFocusAction(dt);
 }
+
+void Button::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour});
+}

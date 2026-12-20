@@ -35,6 +35,8 @@ namespace CPPFX {
  */
 class CheckBox : public TextItem, public virtual PersistentState {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour, clickBorder, alignment
+
     Border clickBorder{this, "clickBorder"}; ///< border solely around clickable area.
     enum Shapes {
         X,

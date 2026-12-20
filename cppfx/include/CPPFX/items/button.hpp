@@ -23,6 +23,8 @@ namespace CPPFX {
  */
 class Button : public TextItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
+
     Colour pressedColour{this, "pressedColour"}; ///< colour shown right after a click
 
     Button() : Item("Button"), TextItem("Button") { pressedColour.SetColour(GRAY); }

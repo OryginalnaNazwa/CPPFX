@@ -312,3 +312,8 @@ void ProgressIndicator::Ring::SetThickness(float fraction) {
 float ProgressIndicator::Ring::GetThickness() const {
     return thickness;
 }
+
+void ProgressIndicator::GetProperties(std::vector<Property*>& out) {
+    ProgressItem::GetProperties(out);
+    out.insert(out.end(), {&trackColour, &dots, &arc, &ring});
+}

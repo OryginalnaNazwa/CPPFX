@@ -158,3 +158,8 @@ CheckBox::Shapes CheckBox::GetShape() const {
 std::string CheckBox::GetShapeString() const {
     return ShapeToString(shape);
 }
+
+void CheckBox::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour, &clickBorder, &alignment});
+}

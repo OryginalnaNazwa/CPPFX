@@ -38,6 +38,12 @@ namespace CPPFX {
 template <typename T>
 class DropDown : public TextItem {
 public:
+    /// TextItem's, plus header, list
+    void GetProperties(std::vector<Property*>& out) override {
+        TextItem::GetProperties(out);
+        out.insert(out.end(), {&header, &list});
+    }
+
     /**
      *  @brief Possible sorting/ordering methods
      */

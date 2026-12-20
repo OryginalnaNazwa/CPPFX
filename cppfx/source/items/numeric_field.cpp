@@ -51,3 +51,8 @@ std::string NumericField::GetClassID() {
 void EmbeddedNumericField::DoFocusAction(float dt) {
     if (IsFocused()) NumericField::DoFocusAction(dt);
 }
+
+void NumericField::GetProperties(std::vector<Property*>& out) {
+    TextField::GetProperties(out);
+    out.insert(out.end(), {&numberFormat});
+}

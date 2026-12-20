@@ -27,6 +27,8 @@ namespace CPPFX {
  */
 class NumericField : public TextField, public virtual NumericBounds {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
+
 
     /**
      *  @brief Starts at 0, shown as text.

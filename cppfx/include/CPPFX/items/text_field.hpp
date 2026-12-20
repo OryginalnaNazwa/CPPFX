@@ -26,6 +26,8 @@ namespace CPPFX {
  */
 class TextField : public TextItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus promptFont
+
     using TextItem::Truncate;
     using TextItem::DrawAlignedText;
 

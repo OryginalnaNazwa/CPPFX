@@ -22,6 +22,8 @@ namespace CPPFX {
  */
 class Label : public TextItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus alignment
+
 
     Alignment alignment{this, "alignment"};
 

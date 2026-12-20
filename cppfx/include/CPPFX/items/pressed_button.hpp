@@ -22,6 +22,8 @@ namespace CPPFX {
  */
 class PressedButton : public TextItem, public virtual PersistentState {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
+
 
     PressedButton() : Item("PressedButton"), TextItem("PressedButton"), pressedText("Pressed Button") {}
 

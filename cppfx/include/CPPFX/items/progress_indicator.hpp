@@ -26,6 +26,8 @@ namespace CPPFX {
  */
 class ProgressIndicator : public ProgressItem, public virtual Circular {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus trackColour, dots, arc, ring
+
     enum Shapes {DOTS, ARC, CIRCLE, RING};
 
     Colour trackColour{this, "trackColour"}; ///< unfilled part of CIRCLE and RING, and behind ARC. BLANK by default
@@ -138,7 +140,7 @@ public:
     } ring{this, "ring"};
 
     ProgressIndicator() : Item("ProgressIndicator", 100.0f, 100.0f), Circular(), ProgressItem("ProgressIndicator"),
-                          trackColour(BLANK), shape(DOTS), indefiniteShape(DOTS), clockwise(true), startAngle(-90.0f) {}
+                          shape(DOTS), indefiniteShape(DOTS), clockwise(true), startAngle(-90.0f) { trackColour.SetColour(BLANK); }
 
     /**
      *  @param shape DOTS, ARC, CIRCLE or RING

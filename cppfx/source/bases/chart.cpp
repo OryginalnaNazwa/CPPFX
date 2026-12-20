@@ -74,3 +74,8 @@ size_t Chart::GetValuesSize() const {
 std::string Chart::GetClassID() {
     return "Chart";
 }
+
+void Chart::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&font});
+}

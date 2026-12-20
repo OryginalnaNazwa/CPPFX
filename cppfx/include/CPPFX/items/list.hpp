@@ -29,6 +29,12 @@ namespace CPPFX {
 template<typename T>
 class List : public virtual Item, public virtual Padded {
 public:
+    /// Item's, plus font
+    void GetProperties(std::vector<Property*>& out) override {
+        Item::GetProperties(out);
+        out.insert(out.end(), {&font});
+    }
+
     Font font{this, "font"};
 
 

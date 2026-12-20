@@ -23,6 +23,8 @@ namespace CPPFX {
  */
 class ProgressBar : public ProgressItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus barColour, sweep
+
     enum Shapes {FILL, SWEEP};
 
     Colour barColour{this, "barColour"}; ///< colour of the filled part and the sweep
@@ -75,7 +77,7 @@ public:
     } sweep{this, "sweep"};
 
     ProgressBar() : Item("ProgressBar"), ProgressItem("ProgressBar"),
-                    barColour(GREEN), shape(FILL), barMargin(5.0f), segmented(false), numberOfSegments(10), gapBetweenSegments(1.0f) {}
+                    shape(FILL), barMargin(5.0f), segmented(false), numberOfSegments(10), gapBetweenSegments(1.0f) { barColour.SetColour(GREEN); }
 
     /**
      *  @param shape FILL or SWEEP

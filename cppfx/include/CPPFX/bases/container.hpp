@@ -24,6 +24,8 @@ namespace CPPFX {
  */
 class Container : public virtual Item {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus alignment
+
     Alignment alignment{this, "alignment"};
 
     /**

@@ -22,6 +22,8 @@ namespace CPPFX {
  */
 class TextItem : public virtual Item {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
+
     Font font{this, "font"};
 
     /**

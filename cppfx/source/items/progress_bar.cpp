@@ -294,3 +294,8 @@ void ProgressBar::DrawSegmentedSweep() const {
     }
     for (int i = std::max(first, 0); i < std::min(first + lit, numberOfSegments); ++i) DrawSegment(i);
 }
+
+void ProgressBar::GetProperties(std::vector<Property*>& out) {
+    ProgressItem::GetProperties(out);
+    out.insert(out.end(), {&barColour, &sweep});
+}
