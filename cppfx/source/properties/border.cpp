@@ -1,4 +1,5 @@
 #include "../../include/CPPFX/properties/border.hpp"
+#include "../../include/CPPFX/macros.hpp"
 #include <stdexcept>  // for invalid_argument
 
 using namespace CPPFX;
@@ -23,7 +24,7 @@ void Border::RemoveDrawingMethod() {
 
 void Border::SetThickness(float thickness) {
     if (thickness < 0.0f) {
-        throw std::invalid_argument("Range error: Negative thickness.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative thickness.");
     } else {
         this->thickness = thickness;
     }

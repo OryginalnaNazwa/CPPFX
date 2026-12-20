@@ -1,4 +1,5 @@
 #include "../../include/CPPFX/properties/font.hpp"
+#include "../../include/CPPFX/macros.hpp"
 #include <algorithm>  // for sort, unique, max
 #include <cstddef>    // for size_t
 #include <sstream>    // for ostringstream
@@ -29,7 +30,7 @@ void CPPFX::Font::PopBackCodepoint(std::string& text) {
 
 void CPPFX::Font::SetFilePath(const std::string& path) {
     if (path.empty()) {
-        throw std::invalid_argument("In Font: The file name is empty.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The file name is empty.");
     }
     filePath = path;
 }
@@ -44,17 +45,17 @@ void CPPFX::Font::ClearFilePath() {
 
 void CPPFX::Font::LoadFont() {
     if (filePath.empty()) {
-        throw std::runtime_error("In Font: No file path set.");
+        CPPFX_THROW_PROPERTY(std::runtime_error, "No file path set.");
     }
     LoadFont(filePath);
 }
 
 void CPPFX::Font::LoadFont(const std::string& fileName) {
     if (fileName.empty()) {
-        throw std::invalid_argument("In Font: The file name is empty.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The file name is empty.");
     }
      if (!::FileExists(fileName.c_str())) {
-        throw std::runtime_error("In Font: No file at " + fileName +
+        CPPFX_THROW_PROPERTY(std::runtime_error, "No file at " + fileName +
                                  " (working directory is " +
                                  ::GetWorkingDirectory() + ").");
     }
@@ -76,7 +77,7 @@ void CPPFX::Font::LoadFont(const std::string& fileName) {
     if (!::IsFontValid(loaded) ||
         loaded.texture.id == ::GetFontDefault().texture.id) {
         ::UnloadFont(loaded);   // no-op on the default font, raylib guards it
-        throw std::runtime_error("In Font: Font at " + fileName +
+        CPPFX_THROW_PROPERTY(std::runtime_error, "Font at " + fileName +
                                  " did not load correctly - unsupported format "
                                  "or no glyphs for the requested charset.");
     }
@@ -141,7 +142,7 @@ long CPPFX::Font::GetShareCount() const {
 
 void CPPFX::Font::SetFont(const ::Font& newFont) {
     if (!::IsFontValid(newFont)) {
-        throw std::invalid_argument("In Font: New font was not loaded correctly.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "New font was not loaded correctly.");
     }
     // no-op deleter: somebody else owns this atlas, we only borrow it
     font = std::shared_ptr<::Font>(new ::Font(newFont),
@@ -165,7 +166,7 @@ void CPPFX::Font::ClearFont() {
 
 void CPPFX::Font::SetFontSize(float size) {
     if (size < 0.0f) {
-        throw std::invalid_argument("In Font: Negative font size.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative font size.");
     }
     if (size == 0.0f) {
         CPPFX_WARN("Font size set to 0. It will not be visible.");
@@ -179,7 +180,7 @@ float CPPFX::Font::GetFontSize() const {
 
 void CPPFX::Font::SetLoadSize(int size) {
     if (size < 0) {
-        throw std::invalid_argument("In Font: Negative load size.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative load size.");
     }
     loadSize = size;
     ReloadIfLoaded();
@@ -272,7 +273,7 @@ void CPPFX::Font::AddCharset(Charset preset) {
 
 void CPPFX::Font::SetCharset(const std::string& sampleText) {
     if (sampleText.empty()) {
-        throw std::invalid_argument("In Font: The charset sample is empty.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset sample is empty.");
     }
     int count = 0;
     int* cps = ::LoadCodepoints(sampleText.c_str(), &count);
@@ -286,7 +287,7 @@ void CPPFX::Font::SetCharset(const std::string& sampleText) {
 
 void CPPFX::Font::AddCharset(const std::string& sampleText) {
     if (sampleText.empty()) {
-        throw std::invalid_argument("In Font: The charset sample is empty.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset sample is empty.");
     }
     if (codepoints.empty()) AppendPreset(codepoints, Charset::LATIN_EXTENDED);
     int count = 0;
@@ -300,7 +301,7 @@ void CPPFX::Font::AddCharset(const std::string& sampleText) {
 
 void CPPFX::Font::SetCharset(const std::vector<int>& codepoints) {
     if (codepoints.empty()) {
-        throw std::invalid_argument("In Font: The charset is empty.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset is empty.");
     }
     std::vector<int> result = codepoints;
     NormaliseCharset(result);
@@ -561,12 +562,12 @@ bool OverrideFont::IsOverridden() const    { return font.has_value(); }
 void OverrideFont::ClearOverride()        { font.reset(); }
 
 CPPFX::Font& OverrideFont::Checked(const char* func) {
-    if (!font) throw std::logic_error(std::string("OverrideFont::") + func + ": font not set");
+    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
     return *font;
 }
 
 const CPPFX::Font& OverrideFont::Checked(const char* func) const {
-    if (!font) throw std::logic_error(std::string("OverrideFont::") + func + ": font not set");
+    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
     return *font;
 }
 

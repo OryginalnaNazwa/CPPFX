@@ -75,7 +75,7 @@ public:
      */
     explicit Font(float fS) : Font() {
         if (fS < 0.0f) {
-            throw std::invalid_argument("In Font: Negative font size.");
+            CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative font size.");
         }
         if (fS == 0.0f) {
             CPPFX_WARN("Font size set to 0. It will not be visible.");

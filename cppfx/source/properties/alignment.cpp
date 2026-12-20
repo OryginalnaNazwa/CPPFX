@@ -1,4 +1,5 @@
 #include "../../include/CPPFX/properties/alignment.hpp"
+#include "../../include/CPPFX/macros.hpp"
 #include <algorithm>      // for transform
 #include <cctype>         // for toupper
 #include <stdexcept>      // for invalid_argument
@@ -14,7 +15,11 @@ void Alignment::SetAlignment(const Alignments& alignment) {
 }
 
 void Alignment::SetAlignment(const std::string& alignment) {
-    this->alignment = StringToAlignment(alignment);
+    try {
+        this->alignment = StringToAlignment(alignment);
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW_PROPERTY(std::invalid_argument, e.what());
+    }
 }
 
 Alignment::Alignments Alignment::GetAlignment() const {
@@ -22,7 +27,11 @@ Alignment::Alignments Alignment::GetAlignment() const {
 }
 
 std::string Alignment::GetAlignmentString() const {
-    return AlignmentToString(this->alignment);
+    try {
+        return AlignmentToString(this->alignment);
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW_PROPERTY(std::invalid_argument, e.what());
+    }
 }
 
 Alignment::Alignments Alignment::StringToAlignment(const std::string& alignment_string) {
@@ -43,7 +52,7 @@ Alignment::Alignments Alignment::StringToAlignment(const std::string& alignment_
 
     auto it = map.find(normal);
     if (it != map.end()) return it->second;
-    throw std::invalid_argument("No alignment of such name found: " + alignment_string);
+    CPPFX_THROW_NO_ITEM(std::invalid_argument, "Alignment", "StringToAlignment", "No alignment of such name found: " + alignment_string);
 }
 
 std::string Alignment::AlignmentToString(const Alignments& alignment) {
@@ -58,7 +67,7 @@ std::string Alignment::AlignmentToString(const Alignments& alignment) {
         case Alignments::BOTTOM_CENTRE: return "BOTTOM_CENTRE";
         case Alignments::BOTTOM_RIGHT:  return "BOTTOM_RIGHT";
     }
-    throw std::invalid_argument("No alignment found");
+    CPPFX_THROW_NO_ITEM(std::invalid_argument, "Alignment", "AlignmentToString", "No alignment found");
 }
 
 bool Alignment::IsRightAlignment() const {
@@ -87,10 +96,10 @@ bool Alignment::IsTopAlignment() const {
 
 float Alignment::GetAlignedX(float boxX, float contentWidth, float boxWidth) const {
     if (contentWidth < 0.0f) {
-        throw std::invalid_argument("Cannot align x: negative content's width");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot align x: negative content's width");
     }
     if (boxWidth < 0.0f) {
-        throw std::invalid_argument("Cannot align x: negative box's width");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot align x: negative box's width");
     }
     switch (alignment) {
         case TOP_LEFT:
@@ -108,10 +117,10 @@ float Alignment::GetAlignedX(float boxX, float contentWidth, float boxWidth) con
 
 float Alignment::GetAlignedY(float boxY, float contentHeight, float boxHeight) const {
     if (boxHeight < 0.0f) {
-        throw std::invalid_argument("Cannot align y: negative box's height");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot align y: negative box's height");
     }
     if (contentHeight < 0.0f) {
-        throw std::invalid_argument("Cannot align y: negative content's height");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot align y: negative content's height");
     }
 
     switch (alignment) {

@@ -1,4 +1,5 @@
 #include "../../include/CPPFX/properties/colour.hpp"
+#include "../../include/CPPFX/macros.hpp"
 #include <algorithm>      // for transform
 #include <cctype>         // for toupper, tolower
 #include <charconv>       // for from_chars
@@ -28,7 +29,7 @@ std::string Colour::Normalise(const std::string& str) {
 
 Colour::ColourLayout Colour::DetectLayout(const std::string& s) {
     const auto Fail = [&s]() {
-        throw std::invalid_argument("Invalid colour: " + s + ". Expected #RRGGBB or #RRGGBBAA (hex),"
+        CPPFX_THROW_NO_ITEM(std::invalid_argument, "Colour", "DetectLayout", "Invalid colour: " + s + ". Expected #RRGGBB or #RRGGBBAA (hex),"
             " #RRRGGGBBB or #RRRGGGBBBAAA (dec), or labelled #RrrGggBbb[Aaa] / #RrrrGgggBbbb[Aaaa]."
             " Alpha is optional and defaults to opaque.");
     };
@@ -72,7 +73,7 @@ Color Colour::ParseLiteral(const std::string& s) {
 
     for (int i = 0; i < layout.channels; ++i) {
         if (layout.labelled && s.at(pos++) != labels[i])
-            throw std::invalid_argument("Invalid colour: " + s + ". Expected '"
+            CPPFX_THROW_NO_ITEM(std::invalid_argument, "Colour", "ParseLiteral", "Invalid colour: " + s + ". Expected '"
                 + labels[i] + "' at index " + std::to_string(pos - 1) + ".");
 
         unsigned parsed{};
@@ -80,7 +81,7 @@ Color Colour::ParseLiteral(const std::string& s) {
         const char* last  = first + layout.width;
         const auto [ptr, ec] = std::from_chars(first, last, parsed, base);
         if (ec != std::errc{} || ptr != last || parsed > 255)
-            throw std::invalid_argument("Invalid colour: " + s + ". Bad "
+            CPPFX_THROW_NO_ITEM(std::invalid_argument, "Colour", "ParseLiteral", "Invalid colour: " + s + ". Bad "
                 + labels[i] + " channel.");
 
         values[i] = static_cast<unsigned char>(parsed);
@@ -92,7 +93,7 @@ Color Colour::ParseLiteral(const std::string& s) {
 
 
 Color Colour::StringToColour(const std::string& s) {
-    if (s.empty()) throw std::invalid_argument("Colour cannot be empty.");
+    if (s.empty()) CPPFX_THROW_NO_ITEM(std::invalid_argument, "Colour", "StringToColour", "Colour cannot be empty.");
     if (s.front() == '#') return ParseLiteral(s); // custom colours start with #
 
     static const std::unordered_map<std::string, Color> colourMap = {
@@ -127,7 +128,7 @@ Color Colour::StringToColour(const std::string& s) {
     const auto it = colourMap.find(s);
     if (it != colourMap.end()) return it->second;
 
-    throw std::out_of_range("No colour found.");
+    CPPFX_THROW_NO_ITEM(std::out_of_range, "Colour", "StringToColour", "No colour found.");
 }
 
 std::string Colour::ColourToString(Color c) const {
@@ -178,8 +179,13 @@ std::string Colour::ColourToString(Color c) const {
 
 
 void Colour::SetColour(const std::string& col) {
-    const std::string norm = Normalise(col);
-    value     = StringToColour(norm);
+    try {
+        value = StringToColour(Normalise(col));
+    } catch (const std::out_of_range& e) {
+        CPPFX_THROW_PROPERTY(std::out_of_range, e.what());
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW_PROPERTY(std::invalid_argument, e.what());
+    }
 }
 
 void Colour::SetColour(Color col) {
@@ -259,7 +265,7 @@ void Colour::LerpTo(char channel, unsigned char target, float factor) {
         value.r = Colour::Lerp(value.r, target, factor);
         break;
     default:
-        throw std::invalid_argument(std::string("Lerping failed: parameter ") + channel + " is not a channel {r, g, b, a}.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, std::string("Lerping failed: parameter ") + channel + " is not a channel {r, g, b, a}.");
     }
 }
 
@@ -336,9 +342,16 @@ OverrideColour& OverrideColour::operator=(const OverrideColour& other) {
 }
 
 void OverrideColour::SetColour(const std::string& col) {
-    Colour parsed(col); // throws before the override changes
+    Color parsed;
+    try {
+        parsed = Colour(col).GetColour(); // throws before the override changes
+    } catch (const std::out_of_range& e) {
+        CPPFX_THROW_PROPERTY(std::out_of_range, e.what());
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW_PROPERTY(std::invalid_argument, e.what());
+    }
     if (!colour) colour.emplace(owner, ID);
-    *colour = parsed;
+    colour->SetColour(parsed);
 }
 
 void OverrideColour::SetColour(Color col) {
@@ -383,11 +396,11 @@ void OverrideColour::ClearOverride() {
 }
 
 Colour& OverrideColour::Checked(const char* func) {
-    if (!colour) throw std::logic_error(std::string("OverrideColour::") + func + ": colour not set");
+    if (!colour) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": colour not set");
     return *colour;
 }
 
 const Colour& OverrideColour::Checked(const char* func) const {
-    if (!colour) throw std::logic_error(std::string("OverrideColour::") + func + ": colour not set");
+    if (!colour) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": colour not set");
     return *colour;
 }

@@ -45,7 +45,11 @@ float NumericValue::Round(float value, float step, float origin) {
 }
 
 void NumericValue::RoundTo(float step, float origin) {
-    SetValue(Round(value, step, origin));
+    try {
+        SetValue(Round(value, step, origin));
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW(std::invalid_argument, e.what());
+    }
 }
 
 float NumericValue::Step(float value, float step, float origin) {
@@ -59,7 +63,11 @@ float NumericValue::Step(float value, float step, float origin) {
 }
 
 void NumericValue::StepTo(float step, float origin) {
-    SetValueSafe(Step(value, step, origin));
+    try {
+        SetValueSafe(Step(value, step, origin));
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW(std::invalid_argument, e.what());
+    }
 }
 
 bool NumericValue::IsValidValue(float value) {
