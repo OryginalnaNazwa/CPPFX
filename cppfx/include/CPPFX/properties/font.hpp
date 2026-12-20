@@ -11,6 +11,7 @@
 
 #include "../macros.hpp"
 #include "alignment.hpp"
+#include "colour.hpp"
 #include "property.hpp"
 
 /**
@@ -37,7 +38,7 @@ namespace CPPFX {
  */
 class Font : public Property {
 public:
-    Colour colour;
+    Colour colour{owner, MemberID("colour")};
 
     /**
      *  @enum Charset
@@ -60,8 +61,7 @@ public:
      *           LATIN_EXTENDED. Does not touch the GPU, so it is safe to
      *           construct before InitWindow.
      */
-    Font() : Font(nullptr) {}
-    explicit Font(Item* owner) : Property("Font", owner), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
+    explicit Font(Item* owner = nullptr, const std::string& ID = "") : Property("Font", owner, ID), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
         AppendPreset(codepoints, Charset::LATIN_EXTENDED);
         NormaliseCharset(codepoints);
         colour.SetColour(BLACK);
@@ -578,9 +578,11 @@ private:
  *           font is set - check IsOverridden() first.
  *  @see CPPFX::Font
  */
-class OverrideFont {
+class OverrideFont : public Property {
 public:
-    OverrideFont() {}
+    explicit OverrideFont(Item* owner = nullptr, const std::string& ID = "") : Property("OverrideFont", owner, ID) {}
+    OverrideFont(const OverrideFont&) = default;
+    OverrideFont& operator=(const OverrideFont& other); ///< copies the font, keeping its own ID and owner
 
     /**
      *  @brief Sets the overriding font.

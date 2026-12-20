@@ -29,10 +29,10 @@ namespace CPPFX {
 template<typename T>
 class List : public virtual Item, public virtual Padded {
 public:
-    Font font;
+    Font font{this, "font"};
 
 
-    List() : Item("List"), Padded(), font(height / 4), vertical(true) {}
+    List() : Item("List"), Padded(), vertical(true) { font.SetFontSize(height / 4); }
 
     void AddItem(const T& item) {
         items.push_back(item);

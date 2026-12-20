@@ -32,7 +32,7 @@ public:
         addArea.Hide();
     }
 
-    Callback onCommit{"onCommit"}; ///< Called when add area's new label is submitted
+    Callback onCommit{this, "onCommit"}; ///< Called when add area's new label is submitted
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;

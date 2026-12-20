@@ -33,7 +33,7 @@ public:
      */
     NumericField() : Item("NumericField") { SetValue(value); SetPromptText("Number goes here..."); }
 
-    Callback onInvalidInput{"onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
+    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Handles text input.

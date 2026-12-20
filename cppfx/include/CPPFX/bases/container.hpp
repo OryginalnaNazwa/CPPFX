@@ -24,7 +24,7 @@ namespace CPPFX {
  */
 class Container : public virtual Item {
 public:
-    Alignment alignment;
+    Alignment alignment{this, "alignment"};
 
     /**
      *  @brief Adds item to the container.

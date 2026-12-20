@@ -544,7 +544,19 @@ const std::string& CPPFX::Font::GetLoadedPath() const {
 }
 
 // - OverrideFont -
-void OverrideFont::SetFont(const Font& f) { font = f; }
+OverrideFont& OverrideFont::operator=(const OverrideFont& other) {
+    if (!other.font) {
+        font.reset();
+        return *this;
+    }
+    SetFont(*other.font);
+    return *this;
+}
+
+void OverrideFont::SetFont(const Font& f) {
+    if (!font) font.emplace(owner, ID);
+    *font = f;
+}
 bool OverrideFont::IsOverridden() const    { return font.has_value(); }
 void OverrideFont::ClearOverride()        { font.reset(); }
 
@@ -577,7 +589,7 @@ void OverrideFont::LoadFont(const std::string& fileName) {
     if (!font) {
         Font tempFont;
         tempFont.LoadFont(fileName);
-        font = std::move(tempFont);
+        SetFont(tempFont);
     } else {
         Checked(__func__).LoadFont(fileName);
     }

@@ -23,9 +23,9 @@ namespace CPPFX {
 class Label : public TextItem {
 public:
 
-    Alignment alignment;
+    Alignment alignment{this, "alignment"};
 
-    Label() : Item("Label"), TextItem("Label"), alignment(Alignment::CENTRE) {colour.SetColour(BLANK); LetClicksThrough();}
+    Label() : Item("Label"), TextItem("Label") {alignment.SetAlignment(Alignment::CENTRE); colour.SetColour(BLANK); LetClicksThrough();}
 
     /**
      *  @brief Draws a rectangle and text in it.

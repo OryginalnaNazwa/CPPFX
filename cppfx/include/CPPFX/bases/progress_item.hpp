@@ -22,7 +22,7 @@ namespace CPPFX {
  */
 class ProgressItem : public virtual Item, public HasPercentages {
 public:
-    Font font;
+    Font font{this, "font"};
 
     /**
      *  @brief Draws the progress, then the percentage if definite and displaying the value.
@@ -78,7 +78,7 @@ public:
     bool IsDisplayingValue() const;
 
 protected:
-    explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true), font(height / 4.0f), value(0.0f), indefinite(true) {}
+    explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true), value(0.0f), indefinite(true) { font.SetFontSize(height / 4.0f); }
 
     int GetFilledCount(int total) const; ///< how many of total parts are filled, never counting one before it's reached
 

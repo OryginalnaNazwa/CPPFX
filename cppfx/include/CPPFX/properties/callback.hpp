@@ -4,6 +4,8 @@
 #include <functional>  // for function
 #include <string>      // for string
 
+#include "property.hpp"
+
 /**
  *  @file
  *  @brief Contains Callback.
@@ -16,10 +18,9 @@ namespace CPPFX {
  * @brief Event handler
  * @details Arming and doing happen in the same frame, once. Arming an armed callback is a no-op. Callback handling is done by GUI.
  */
-class Callback {
+class Callback : public Property {
 public:
-    Callback() : armed(false), slot(nullptr), ID("Callback") {}
-    Callback(const std::string& i) : armed(false), slot(nullptr), ID(i) {}
+    explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID), armed(false), slot(nullptr) {}
 
     /**
      *  @brief Arms the callback, preparing it for execution later.
@@ -55,13 +56,9 @@ public:
      */
     bool IsSet() const;
 
-    void SetID(const std::string& ID);
-    const std::string& GetID() const;
-
 private:
     bool armed; ///< whether it should be called
     std::function<void()> slot; ///< what it will do
-    std::string ID;
 
     void Execute(); ///< helper for calling, copies the function for safety
 };

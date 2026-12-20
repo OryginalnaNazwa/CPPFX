@@ -35,7 +35,7 @@ namespace CPPFX {
  */
 class CheckBox : public TextItem, public virtual PersistentState {
 public:
-    Border clickBorder; ///< border solely around clickable area.
+    Border clickBorder{this, "clickBorder"}; ///< border solely around clickable area.
     enum Shapes {
         X,
         TICK,
@@ -48,9 +48,10 @@ public:
         MARU = O,
         GONGPYO = O
     }; ///< mark shown while pressed
-    Alignment alignment; ///< which side of the box the label is on
+    Alignment alignment{this, "alignment"}; ///< which side of the box the label is on
 
-    CheckBox() : Item("CheckBox", 50.0f, 50.0f), PersistentState("CheckBox", 50.0f, 50.0f), TextItem("CheckBox", 50.0f, 50.0f), alignment(Alignment::RIGHT), labelMargin(10.0f), shape(CheckBox::X) {
+    CheckBox() : Item("CheckBox", 50.0f, 50.0f), PersistentState("CheckBox", 50.0f, 50.0f), TextItem("CheckBox", 50.0f, 50.0f), labelMargin(10.0f), shape(CheckBox::X) {
+                    alignment.SetAlignment(Alignment::RIGHT);
                     font.SetFontSize(height / 2.0f);
                     DoNotTruncate(); // perhaps a max width to which might truncate label?
                     DoNotExpandToTextAutomatically();

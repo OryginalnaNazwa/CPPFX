@@ -7,7 +7,7 @@
 
 using namespace CPPFX;
 
-NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : precision(0), trailingZeros(zeros) {
+NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : Property("NumberFormat"), precision(0), trailingZeros(zeros) {
     SetPrecision(precision);
 }
 

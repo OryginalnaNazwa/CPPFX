@@ -32,15 +32,17 @@ public:
     EmbeddedButton incrementButton; ///< its onClick calls Increment by default, can be replaced
     EmbeddedButton decrementButton; ///< its onClick calls Decrement by default, can be replaced
 
-    Font font{this};
-    Border showBorder{this}; ///< border around the shown value
+    Font font{this, "font"};
+    Border showBorder{this, "showBorder"}; ///< border around the shown value
 
     Spinner()
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            font.SetFontSize(height / 2.0f);
             Initialise();
     }
     explicit Spinner(const std::string& /*fxID*/)
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            font.SetFontSize(height / 2.0f);
             Initialise();
     }
 

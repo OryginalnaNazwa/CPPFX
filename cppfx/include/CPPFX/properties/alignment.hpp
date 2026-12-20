@@ -1,6 +1,7 @@
 #ifndef CPPFX_ALIGNMENT_H
 #define CPPFX_ALIGNMENT_H
 
+#include <cstddef>   // for nullptr_t
 #include <string>    // for string
 #include <raylib.h>
 
@@ -44,7 +45,11 @@ public:
      *  @brief Default constructor
      *  @details Sets alignment to top left.
      */
-    Alignment() : Property("Alignment"), alignment(TOP_LEFT) {}
+    explicit Alignment(Item* owner = nullptr, const std::string& ID = "") : Property("Alignment", owner, ID), alignment(TOP_LEFT) {}
+    /**
+     *  @brief Makes Alignment(nullptr) pick the owner constructor rather than the string literal one.
+     */
+    explicit Alignment(std::nullptr_t) : Alignment(static_cast<Item*>(nullptr)) {}
     /**
      *  @brief Constructor for setting alignment using enum value.
      */

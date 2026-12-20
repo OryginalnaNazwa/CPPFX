@@ -5,6 +5,8 @@
 #include <string>    // for string
 #include <raylib.h>
 
+#include "property.hpp"
+
 /**
  *  @file
  *  @brief Contains Colour and OverrideColour.
@@ -20,14 +22,14 @@ namespace CPPFX {
  *           Labelled forms #RrrGggBbbAaa (hex) and #RrrrGgggBbbbAaaa (dec) are
  *           accepted too. Alpha is optional and defaults to opaque.
  */
-class Colour {
+class Colour : public Property {
 public:
 
     /**
      *  @brief Default constructor.
      *  @details Sets colour as light grey.
      */
-    Colour() : value(LIGHTGRAY) {}
+    explicit Colour(Item* owner = nullptr, const std::string& ID = "") : Property("Colour", owner, ID), value(LIGHTGRAY) {}
     /**
      *  @brief Constructor for setting the colour by name or literal.
      *  @param colour name of the colour, or a custom literal.
@@ -36,12 +38,12 @@ public:
      *  @throws std::invalid_argument if the input is empty or the literal is malformed
      *  @throws std::out_of_range if the name isn't a known colour
      */
-    explicit Colour(const std::string& colour) : value(StringToColour(Normalise(colour))) {}
+    explicit Colour(const std::string& colour) : Property("Colour"), value(StringToColour(Normalise(colour))) {}
     /**
      *  @brief Constructor for setting colour by value.
      *  @param colour value of the colour.
      */
-    Colour(Color colour) : value(colour) {}
+    Colour(Color colour) : Property("Colour"), value(colour) {}
 
     /**
      *  @brief Sets colour using its name or a custom literal.
@@ -224,9 +226,11 @@ private:
  *           std::logic_error when no colour is set - check IsOverridden() first.
  *  @see CPPFX::Colour
  */
-class OverrideColour {
+class OverrideColour : public Property {
 public:
-    OverrideColour() {}
+    explicit OverrideColour(Item* owner = nullptr, const std::string& ID = "") : Property("OverrideColour", owner, ID) {}
+    OverrideColour(const OverrideColour&) = default;
+    OverrideColour& operator=(const OverrideColour& other); ///< copies the colour, keeping its own ID and owner
 
     /**
      *  @brief Sets colour using its name or a custom literal.

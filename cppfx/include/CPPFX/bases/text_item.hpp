@@ -22,7 +22,7 @@ namespace CPPFX {
  */
 class TextItem : public virtual Item {
 public:
-    Font font;
+    Font font{this, "font"};
 
     /**
      *  @brief Expands the width and height to accommodate text.
@@ -251,7 +251,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    explicit TextItem(const std::string& i) : Item(i), font(height / 4.0f), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) {}
+    explicit TextItem(const std::string& i) : Item(i), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) { font.SetFontSize(height / 4.0f); }
     TextItem(const std::string& i, float w, float h) : Item(i, w, h), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) {}
 
     float textMargin;                ///< distance from the item's edge to the text, on every side

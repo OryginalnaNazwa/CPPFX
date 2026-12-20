@@ -325,12 +325,25 @@ void Colour::SetAlpha(unsigned char value) {
 
 // - OverrideColour -
 
+OverrideColour& OverrideColour::operator=(const OverrideColour& other) {
+    if (!other.colour) {
+        colour.reset();
+        return *this;
+    }
+    if (!colour) colour.emplace(owner, ID);
+    *colour = *other.colour;
+    return *this;
+}
+
 void OverrideColour::SetColour(const std::string& col) {
-    colour = Colour(col);
+    Colour parsed(col); // throws before the override changes
+    if (!colour) colour.emplace(owner, ID);
+    *colour = parsed;
 }
 
 void OverrideColour::SetColour(Color col) {
-    colour = Colour(col);
+    if (!colour) colour.emplace(owner, ID);
+    colour->SetColour(col);
 }
 
 std::string OverrideColour::GetColourString() const {

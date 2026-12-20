@@ -29,11 +29,11 @@ public:
     using TextItem::Truncate;
     using TextItem::DrawAlignedText;
 
-    Font promptFont; ///< font of the prompt text, mostly here for its colour
+    Font promptFont{this, "promptFont"}; ///< font of the prompt text, mostly here for its colour
 
-    TextField() : Item("TextField"), TextItem("TextField"), promptFont(height / 4.0f, GRAY), promptText("Text goes here...") {ClearText(); DoNotExpandToTextAutomatically();}
+    TextField() : Item("TextField"), TextItem("TextField"), promptText("Text goes here...") {promptFont.SetFontSize(height / 4.0f); promptFont.colour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
 
-    Callback onSubmit{"onSubmit"}; ///< Launches when enter is pressed
+    Callback onSubmit{this, "onSubmit"}; ///< Launches when enter is pressed
 
     /**
      *  @brief Draws the text field.

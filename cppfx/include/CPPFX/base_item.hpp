@@ -26,9 +26,9 @@ class GUI;
 class Item {
     friend class GUI;
 public:
-    Colour colour; ///< primary colour
-    Colour hoveredColour; ///< you can also use it for other things, it's legal!
-    Border border{this}; ///< all but a few items have it.
+    Colour colour{this, "colour"}; ///< primary colour
+    Colour hoveredColour{this, "hoveredColour"}; ///< you can also use it for other things, it's legal!
+    Border border{this, "border"}; ///< all but a few items have it.
 
     Item() : ID(""), xAnchor(0.0f), yAnchor(0.0f), height(0.0f), width(0.0f),
             focused(false), visible(true), inactive(false), eatsClick(true), priority(3), hovered(false), screenBased(false), fxID("") {} ///< for vectors and stuff, don't use normally
@@ -188,35 +188,35 @@ public:
     /**
      *  @brief Launches on click.
      */
-    Callback onClick{"onClick"};
+    Callback onClick{this, "onClick"};
     /**
      *  @brief Launches when x,y coordinates were changed
      */
-    Callback onMove{"onMove"};
+    Callback onMove{this, "onMove"};
     /**
      *  @brief Launches when value was changed
      *  @details What value means depends on widget.
      */
-    Callback onChange{"onChange"};
+    Callback onChange{this, "onChange"};
     /**
      *  @brief Launches when the widget was focused.
      *  @details Only when it was not focused before
      */
-    Callback onFocus{"onFocus"};
+    Callback onFocus{this, "onFocus"};
     /**
      *  @brief Launches when width or height were changed
      */
-    Callback onResize{"onResize"};
+    Callback onResize{this, "onResize"};
     /**
      *  @brief Launches when item is hovered.
      *  @see onDehover
      */
-    Callback onHover{"onHover"};
+    Callback onHover{this, "onHover"};
     /**
      *  @brief Launches when widget stops being hovered
      *  @see onHover
      */
-    Callback onDehover{"onDehover"};
+    Callback onDehover{this, "onDehover"};
 
     /**
      *  @brief Checks whether any callbacks are armed.

@@ -23,10 +23,10 @@ namespace CPPFX {
  */
 class Button : public TextItem {
 public:
-    Colour pressedColour; ///< colour shown right after a click
+    Colour pressedColour{this, "pressedColour"}; ///< colour shown right after a click
 
-    Button() : Item("Button"), TextItem("Button"), pressedColour(GRAY) {}
-    explicit Button(const std::string& id) : Item("Button"), TextItem(id), pressedColour(GRAY) {}
+    Button() : Item("Button"), TextItem("Button") { pressedColour.SetColour(GRAY); }
+    explicit Button(const std::string& id) : Item("Button"), TextItem(id) { pressedColour.SetColour(GRAY); }
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;
