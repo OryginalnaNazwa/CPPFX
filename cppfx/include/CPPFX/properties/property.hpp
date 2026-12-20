@@ -1,7 +1,8 @@
 #ifndef CPPFX_PROPERTY_H
 #define CPPFX_PROPERTY_H
 
-#include <string>    // for string
+#include <functional>  // for function
+#include <string>      // for string
 
 /**
  *  @file
@@ -28,7 +29,6 @@ public:
 
     Property(const Property& other) : fxID(other.fxID), ID(other.ID), owner(nullptr) {} ///< copies the settings, without an owner
     Property& operator=(const Property&) { return *this; } ///< copies the settings, but keeps its own ID and owner
-    bool operator==(const Property&) const { return true; } ///< properties compare by their settings, not by ID or owner
 
     virtual ~Property() = default;
 
@@ -56,6 +56,20 @@ protected:
 
     std::string Prefix() const; ///< "In ItemFxID itemID in PropertyFxID propertyID: "
     std::string MemberID(const std::string& name) const; ///< ID for a property held by this one, e.g. "font.colour"
+
+    /**
+     *  @brief Compares two std::functions as far as it can be done.
+     *  @details Equal if both are empty, or hold the same plain function, or hold callables of the same type.
+     *           Two copies of one lambda count as equal - their captures can't be compared.
+     */
+    template <typename R, typename... Args>
+    static bool IsSameFunction(const std::function<R(Args...)>& a, const std::function<R(Args...)>& b) {
+        if (!a || !b) return !a && !b;
+        if (a.target_type() != b.target_type()) return false;
+        using Pointer = R (*)(Args...);
+        if (const Pointer* pointer = a.template target<Pointer>()) return *pointer == *b.template target<Pointer>();
+        return true;
+    }
 };
 
 }

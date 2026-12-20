@@ -88,6 +88,8 @@ public:
      */
     std::string GetAlignmentString() const;
 
+    bool operator==(const Alignment& other) const; ///< same alignment
+
     /**
      *  @brief Checks whether the current alignment is X_RIGHT.
      *  @returns true if right

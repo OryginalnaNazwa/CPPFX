@@ -11,6 +11,10 @@ void Callback::Disarm() {
     armed = false;
 }
 
+bool Callback::operator==(const Callback& other) const {
+    return IsSameFunction(slot, other.slot);
+}
+
 bool Callback::IsArmed() const {
     return armed;
 }

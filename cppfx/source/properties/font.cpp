@@ -527,6 +527,17 @@ void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignmen
     DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
 }
 
+bool CPPFX::Font::IsSharingAtlas(const Font& other) const {
+    return atlasID == other.atlasID;
+}
+
+bool CPPFX::Font::operator==(const Font& other) const {
+    const bool sameLoaded = IsSharingAtlas(other) || (!loadedFrom.empty() && loadedFrom == other.loadedFrom);
+    return sameLoaded && filePath == other.filePath && fontSize == other.fontSize && spacing == other.spacing
+        && lineSpacing == other.lineSpacing && loadSize == other.loadSize && codepoints == other.codepoints
+        && colour == other.colour;
+}
+
 CPPFX::Font::LayoutKey CPPFX::Font::GetLayoutKey() const {
     return LayoutKey{atlasID, fontSize, GetSpacing(), lineSpacing, IsDrawable(Resolve())};
 }
@@ -545,6 +556,11 @@ const std::string& CPPFX::Font::GetLoadedPath() const {
 }
 
 // - OverrideFont -
+bool OverrideFont::operator==(const OverrideFont& other) const {
+    if (!font || !other.font) return !font && !other.font;
+    return *font == *other.font;
+}
+
 OverrideFont& OverrideFont::operator=(const OverrideFont& other) {
     if (!other.font) {
         font.reset();

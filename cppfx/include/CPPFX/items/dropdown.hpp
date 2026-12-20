@@ -85,6 +85,12 @@ public:
             return hoverBlendFactor;
         }
 
+        bool operator==(const Header& other) const {
+            return colour == other.colour && dividerColour == other.dividerColour && border == other.border && font == other.font
+                && hoveredColour == other.hoveredColour && headerDividerThickness == other.headerDividerThickness
+                && hoverBlendFactor == other.hoverBlendFactor;
+        }
+
         private:
             Header(Item* o, const std::string& i) : Property("Header", o, i), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
             float headerDividerThickness;
@@ -136,6 +142,12 @@ public:
         }
         float GetHoverBlendFactor() const {
             return hoverBlendFactor;
+        }
+
+        bool operator==(const MenuList& other) const {
+            return colour == other.colour && border == other.border && font == other.font && dividerColour == other.dividerColour
+                && hoveredColour == other.hoveredColour && dividerThickness == other.dividerThickness
+                && listItemHeight == other.listItemHeight && hoverBlendFactor == other.hoverBlendFactor;
         }
 
         private:

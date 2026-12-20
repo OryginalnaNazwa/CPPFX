@@ -66,7 +66,7 @@ public:
      */
     TrailingZeros GetTrailingZeros() const;
 
-    bool operator==(const NumberFormat&) const = default; ///< same precision and trailing zeros mode
+    bool operator==(const NumberFormat& other) const; ///< same precision and trailing zeros mode
 
     /**
      *  @brief Formats a value with this format's settings.

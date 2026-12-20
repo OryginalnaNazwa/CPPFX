@@ -62,6 +62,8 @@ public:
         Motions GetMotion() const;
         std::string GetMotionString() const;
 
+        bool operator==(const Sweep& other) const { return length == other.length && passDuration == other.passDuration && motion == other.motion; }
+
     private:
         Sweep(Item* o, const std::string& i) : Property("Sweep", o, i), length(0.25f), passDuration(1.5f), motion(WRAP) {}
         float length; ///< fraction of the inner width

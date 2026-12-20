@@ -34,6 +34,8 @@ public:
      */
     bool IsArmed() const;
 
+    bool operator==(const Callback& other) const; ///< same slot, as far as Property::IsSameFunction can tell; being armed doesn't count
+
     /**
      *  @brief Tries to execute callback
      *  @details Does nothing if it's not set or armed.

@@ -68,6 +68,11 @@ public:
         void SetRevolutionDuration(float seconds);
         float GetRevolutionDuration() const;
 
+        bool operator==(const Dots& other) const {
+            return count == other.count && size == other.size && trailLength == other.trailLength
+                && minimumAlpha == other.minimumAlpha && revolutionDuration == other.revolutionDuration;
+        }
+
     private:
         Dots(Item* o, const std::string& i) : Property("Dots", o, i), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
                                  minimumAlpha(0.15f), revolutionDuration(1.0f) {}
@@ -103,6 +108,8 @@ public:
         void SetRevolutionDuration(float seconds);
         float GetRevolutionDuration() const;
 
+        bool operator==(const Arc& other) const { return length == other.length && thickness == other.thickness && revolutionDuration == other.revolutionDuration; }
+
     private:
         Arc(Item* o, const std::string& i) : Property("Arc", o, i), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
         float length; ///< in degrees
@@ -122,6 +129,8 @@ public:
          */
         void SetThickness(float fraction);
         float GetThickness() const;
+
+        bool operator==(const Ring& other) const { return thickness == other.thickness; }
 
     private:
         Ring(Item* o, const std::string& i) : Property("Ring", o, i), thickness(0.2f) {}

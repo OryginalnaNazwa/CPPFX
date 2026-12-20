@@ -11,6 +11,10 @@ NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : Property("Numbe
     SetPrecision(precision);
 }
 
+bool NumberFormat::operator==(const NumberFormat& other) const {
+    return precision == other.precision && trailingZeros == other.trailingZeros;
+}
+
 void NumberFormat::SetPrecision(int digits) {
     try {
         CheckPrecision(digits);

@@ -22,6 +22,10 @@ void Border::RemoveDrawingMethod() {
     this->drawMyself = nullptr;
 }
 
+bool Border::operator==(const Border& other) const {
+    return thickness == other.thickness && colour == other.colour && IsSameFunction(drawMyself, other.drawMyself);
+}
+
 void Border::SetThickness(float thickness) {
     if (thickness < 0.0f) {
         CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative thickness.");

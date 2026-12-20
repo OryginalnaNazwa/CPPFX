@@ -41,6 +41,8 @@ public:
      */
     float GetThickness() const;
 
+    bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
+
     /**
      *  @brief Sets drawing method to one specified.
      *  @param drawMyself how the border should draw itself around an item. Takes in the border itself

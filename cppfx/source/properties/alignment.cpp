@@ -26,6 +26,10 @@ Alignment::Alignments Alignment::GetAlignment() const {
     return this->alignment;
 }
 
+bool Alignment::operator==(const Alignment& other) const {
+    return alignment == other.alignment;
+}
+
 std::string Alignment::GetAlignmentString() const {
     try {
         return AlignmentToString(this->alignment);

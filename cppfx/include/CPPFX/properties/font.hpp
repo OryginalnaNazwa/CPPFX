@@ -518,6 +518,19 @@ public:
      */
     const std::string& GetLoadedPath() const;
 
+    /**
+     *  @brief Checks whether both fonts draw from the same atlas.
+     *  @details Two fonts using the default font share it too.
+     *  @returns true if they share an atlas
+     */
+    bool IsSharingAtlas(const Font& other) const;
+    /**
+     *  @brief Same settings, colour and loaded font.
+     *  @details Fonts loaded from the same path are equal even with separate atlases. A borrowed atlas
+     *           (SetFont) is only equal to itself. Which missing glyphs were warned about doesn't count.
+     */
+    bool operator==(const Font& other) const;
+
 private:
     std::shared_ptr<::Font> font;         ///< atlas; null means use the default font
     std::string filePath;                 ///< path stored for LoadFont
@@ -594,6 +607,7 @@ public:
      *  @return true if a font is set, false otherwise.
      */
     bool IsOverridden() const;
+    bool operator==(const OverrideFont& other) const; ///< both unset, or both set to equal fonts
     /**
      *  @brief Gets a copy of the overriding font.
      *  @return The font. Shares the atlas with the override.
