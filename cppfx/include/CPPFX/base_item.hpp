@@ -410,6 +410,8 @@ public:
      */
     static std::string GetClassID();
 
+    virtual void GetProperties(std::vector<Property*>& out);
+
 protected:
     std::vector<Callback*> callbackCache;
     std::string ID; ///< ID used by the user, variable.

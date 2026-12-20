@@ -274,3 +274,7 @@ bool Item::IsFocused() const {
 bool Item::IsFresh() const {
     return fresh;
 }
+
+void Item::GetProperties(std::vector<Property*>& out) {
+    out.insert(out.end(), {&colour, &hoveredColour, &border});
+}
