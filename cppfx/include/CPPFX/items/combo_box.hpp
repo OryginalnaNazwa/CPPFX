@@ -24,7 +24,9 @@ namespace CPPFX {
  */
 class ComboBox : public DropDown<std::string> {
 public:
-    EmbeddedTextField addArea;
+    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus addArea
+
+    EmbeddedTextField addArea{this, "addArea"};
 
     ComboBox() : Item("ComboBox"), DropDown<std::string>() {
         addArea.ClearText();
@@ -32,7 +34,7 @@ public:
         addArea.Hide();
     }
 
-    Callback onCommit{"onCommit"}; ///< Called when add area's new label is submitted
+    Callback onCommit{this, "onCommit"}; ///< Called when add area's new label is submitted
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;

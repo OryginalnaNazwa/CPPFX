@@ -263,6 +263,14 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
+std::string Item::Describe() const {
+    return fxID + (ID.empty() ? "" : " " + ID);
+}
+
+std::string Item::Prefix() const {
+    return "In " + Describe() + ": ";
+}
+
 const std::string& Item::GetID() const {
     return ID;
 }
@@ -274,3 +282,9 @@ bool Item::IsFocused() const {
 bool Item::IsFresh() const {
     return fresh;
 }
+
+void Item::GetProperties(std::vector<Property*>& out) {
+    out.insert(out.end(), {&colour, &hoveredColour, &border});
+}
+
+void Item::GetParts(std::vector<Item*>& /*out*/) {}

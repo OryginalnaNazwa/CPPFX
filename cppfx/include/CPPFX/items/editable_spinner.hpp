@@ -27,7 +27,9 @@ namespace CPPFX {
  */
 class EditableSpinner : virtual public Item, public Spinner {
 public:
-    EmbeddedNumericField editArea;
+    void GetParts(std::vector<Item*>& out) override; ///< Spinner's, plus editArea
+
+    EmbeddedNumericField editArea{this, "editArea"};
 
     EditableSpinner() : Item("EditableSpinner"), Spinner("EditableSpinner") {
         editArea.SetX(xAnchor);

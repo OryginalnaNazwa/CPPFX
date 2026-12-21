@@ -65,7 +65,7 @@ void RadioGroup::AddButton(const std::string& label) {
         CPPFX_THROW(std::invalid_argument, "Cannot add button - label " + label + " already taken.");
     }
 
-    auto button = std::make_unique<RadioButton>();
+    std::unique_ptr<EmbeddedRadioButton> button(new EmbeddedRadioButton(this, label)); // constructor is protected
     button->SetText(label);
     button->hoveredColour.BlendTo(GREY, 0.25f);
     button->SetHoverCallbacksToSwap();
@@ -83,7 +83,7 @@ void RadioGroup::RemoveButton(const std::string& label) {
     if (!IsLabelTaken(label)) {
         CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot remove it.");
     }
-    RadioButton* removed = buttons.at(label).get();
+    EmbeddedRadioButton* removed = buttons.at(label).get();
     const bool wasPressed = removed->IsPressed();
     std::erase(buttonsInDrawingOrder, removed);
     buttons.erase(label);
@@ -105,6 +105,7 @@ void RadioGroup::ChangeButtonLabel(const std::string& oldLabel, const std::strin
     auto node = buttons.extract(oldLabel);
     node.key() = newLabel;
     node.mapped()->SetText(newLabel);
+    node.mapped()->ID = newLabel;
     buttons.insert(std::move(node));
     needsOrdering = true;
 }
@@ -420,4 +421,9 @@ size_t RadioGroup::GetColumnsNumber() const {
 
 size_t RadioGroup::GetRowsNumber() const {
     return GetGroupsNumber();
+}
+
+void RadioGroup::GetParts(std::vector<Item*>& out) {
+    Item::GetParts(out);
+    out.insert(out.end(), buttonsInDrawingOrder.begin(), buttonsInDrawingOrder.end());
 }

@@ -11,6 +11,10 @@ void Callback::Disarm() {
     armed = false;
 }
 
+bool Callback::operator==(const Callback& other) const {
+    return IsSameFunction(slot, other.slot);
+}
+
 bool Callback::IsArmed() const {
     return armed;
 }
@@ -48,10 +52,3 @@ bool Callback::IsSet() const {
     return false;
 }
 
-void Callback::SetID(const std::string& ID) {
-    this->ID = ID;
-}
-
-const std::string& Callback::GetID() const {
-    return ID;
-}

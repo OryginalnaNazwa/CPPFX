@@ -27,13 +27,15 @@ namespace CPPFX {
  */
 class NumericField : public TextField, public virtual NumericBounds {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
+
 
     /**
      *  @brief Starts at 0, shown as text.
      */
     NumericField() : Item("NumericField") { SetValue(value); SetPromptText("Number goes here..."); }
 
-    Callback onInvalidInput{"onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
+    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Handles text input.
@@ -93,7 +95,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
+    explicit EmbeddedNumericField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedNumericField"), Embedded(owner), NumericField() { ID = id; DoNotExpandToTextAutomatically(); }
 
     using NumericField::numberFormat;
     using NumericField::SetValue;

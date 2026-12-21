@@ -13,7 +13,7 @@ using namespace CPPFX;
 
 void ProgressBar::Sweep::SetLength(float fraction) {
     if (!(fraction > 0.0f && fraction <= 1.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Sweep length outside (0, 1] - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Sweep length outside (0, 1] - cannot set it.");
     }
     length = fraction;
 }
@@ -24,7 +24,7 @@ float ProgressBar::Sweep::GetLength() const {
 
 void ProgressBar::Sweep::SetPassDuration(float seconds) {
     if (!(seconds > 0.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Pass duration must be positive - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Pass duration must be positive - cannot set it.");
     }
     passDuration = seconds;
 }
@@ -37,7 +37,7 @@ void ProgressBar::Sweep::SetMotion(Motions motion) {
     try {
         MotionToString(motion);
     } catch (const std::invalid_argument&) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Invalid motion - cannot set motion.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Invalid motion - cannot set motion.");
     }
     this->motion = motion;
 }
@@ -66,7 +66,7 @@ ProgressBar::Sweep::Motions ProgressBar::Sweep::StringToMotion(const std::string
     auto it = motionMap.find(normal);
     if (it != motionMap.end()) return it->second;
 
-    CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Invalid motion (" + motion + ")");
+    CPPFX_THROW_PROPERTY(std::invalid_argument, "Invalid motion (" + motion + ")");
 }
 
 std::string ProgressBar::Sweep::MotionToString(Motions motion) const {
@@ -74,7 +74,7 @@ std::string ProgressBar::Sweep::MotionToString(Motions motion) const {
         case WRAP:   return "WRAP";
         case BOUNCE: return "BOUNCE";
     }
-    CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Invalid motion");
+    CPPFX_THROW_PROPERTY(std::invalid_argument, "Invalid motion");
 }
 
 // --- ProgressBar ---
@@ -293,4 +293,9 @@ void ProgressBar::DrawSegmentedSweep() const {
         first = std::min((int)(phase * (float)positions), positions - 1);
     }
     for (int i = std::max(first, 0); i < std::min(first + lit, numberOfSegments); ++i) DrawSegment(i);
+}
+
+void ProgressBar::GetProperties(std::vector<Property*>& out) {
+    ProgressItem::GetProperties(out);
+    out.insert(out.end(), {&barColour, &sweep});
 }

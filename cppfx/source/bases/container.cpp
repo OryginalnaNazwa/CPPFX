@@ -229,3 +229,8 @@ void Container::FitToChildren() {
 std::string Container::GetClassID() {
     return "Container";
 }
+
+void Container::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&alignment});
+}

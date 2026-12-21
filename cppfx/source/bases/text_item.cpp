@@ -200,3 +200,8 @@ void TextItem::SyncUtf8() {
     utf8Cache.clear();
     for (char32_t cp : text) Font::AppendCodepoint(utf8Cache, cp);
 }
+
+void TextItem::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&font});
+}

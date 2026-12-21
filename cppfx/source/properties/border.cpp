@@ -1,4 +1,5 @@
 #include "../../include/CPPFX/properties/border.hpp"
+#include "../../include/CPPFX/macros.hpp"
 #include <stdexcept>  // for invalid_argument
 
 using namespace CPPFX;
@@ -21,9 +22,18 @@ void Border::RemoveDrawingMethod() {
     this->drawMyself = nullptr;
 }
 
+void Border::GetProperties(std::vector<Property*>& out) {
+    Property::GetProperties(out);
+    out.push_back(&colour);
+}
+
+bool Border::operator==(const Border& other) const {
+    return thickness == other.thickness && colour == other.colour && IsSameFunction(drawMyself, other.drawMyself);
+}
+
 void Border::SetThickness(float thickness) {
     if (thickness < 0.0f) {
-        throw std::invalid_argument("Range error: Negative thickness.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative thickness.");
     } else {
         this->thickness = thickness;
     }

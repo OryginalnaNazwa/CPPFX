@@ -8,6 +8,7 @@
 #include "../properties/alignment.hpp"
 #include "../properties/border.hpp"
 #include "../properties/font.hpp"
+#include "../mixins/embedded.hpp"
 #include "../mixins/persistent_state.hpp"
 #include "../bases/text_item.hpp"
 
@@ -35,7 +36,9 @@ namespace CPPFX {
  */
 class CheckBox : public TextItem, public virtual PersistentState {
 public:
-    Border clickBorder; ///< border solely around clickable area.
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour, clickBorder, alignment
+
+    Border clickBorder{this, "clickBorder"}; ///< border solely around clickable area.
     enum Shapes {
         X,
         TICK,
@@ -48,9 +51,10 @@ public:
         MARU = O,
         GONGPYO = O
     }; ///< mark shown while pressed
-    Alignment alignment; ///< which side of the box the label is on
+    Alignment alignment{this, "alignment"}; ///< which side of the box the label is on
 
-    CheckBox() : Item("CheckBox", 50.0f, 50.0f), PersistentState("CheckBox", 50.0f, 50.0f), TextItem("CheckBox", 50.0f, 50.0f), alignment(Alignment::RIGHT), labelMargin(10.0f), shape(CheckBox::X) {
+    CheckBox() : Item("CheckBox", 50.0f, 50.0f), PersistentState("CheckBox", 50.0f, 50.0f), TextItem("CheckBox", 50.0f, 50.0f), labelMargin(10.0f), shape(CheckBox::X) {
+                    alignment.SetAlignment(Alignment::RIGHT);
                     font.SetFontSize(height / 2.0f);
                     DoNotTruncate(); // perhaps a max width to which might truncate label?
                     DoNotExpandToTextAutomatically();
@@ -133,6 +137,23 @@ class RadioButton : public CheckBox  {
 public:
 
     RadioButton() : Item("CheckBox", 50.0f, 50.0f) {shape = RADIO;}
+};
+
+/**
+ *  @class EmbeddedRadioButton
+ *  @brief RadioButton made and placed by a RadioGroup.
+ *  @details Still a checkbox, so its type is EmbeddedCheckBox.
+ */
+class EmbeddedRadioButton : public RadioButton, public virtual Embedded {
+public:
+    friend class RadioGroup;
+
+    void DoFocusAction(float dt) override {
+        if (IsFocused()) RadioButton::DoFocusAction(dt);
+    }
+
+protected:
+    explicit EmbeddedRadioButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedCheckBox", 50.0f, 50.0f), Embedded(owner), RadioButton() { ID = id; }
 };
 
 }

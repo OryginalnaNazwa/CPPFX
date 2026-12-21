@@ -29,18 +29,23 @@ namespace CPPFX {
  */
 class Spinner : virtual public Item, public virtual NumericBounds {
 public:
-    EmbeddedButton incrementButton; ///< its onClick calls Increment by default, can be replaced
-    EmbeddedButton decrementButton; ///< its onClick calls Decrement by default, can be replaced
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus numberFormat, font, showBorder
+    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus incrementButton, decrementButton
 
-    Font font;
-    Border showBorder; ///< border around the shown value
+    EmbeddedButton incrementButton{this, "incrementButton"}; ///< its onClick calls Increment by default, can be replaced
+    EmbeddedButton decrementButton{this, "decrementButton"}; ///< its onClick calls Decrement by default, can be replaced
+
+    Font font{this, "font"};
+    Border showBorder{this, "showBorder"}; ///< border around the shown value
 
     Spinner()
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            font.SetFontSize(height / 2.0f);
             Initialise();
     }
     explicit Spinner(const std::string& /*fxID*/)
-        : Item("Spinner", 200.0f, 100.0f), font(height / 2.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+            font.SetFontSize(height / 2.0f);
             Initialise();
     }
 

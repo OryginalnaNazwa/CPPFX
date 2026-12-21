@@ -212,7 +212,7 @@ void ProgressIndicator::DrawBorder() const {
 
 void ProgressIndicator::Dots::SetCount(int count) {
     if (count < 1) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Dot count less than 1 - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Dot count less than 1 - cannot set it.");
     }
     this->count = count;
 }
@@ -223,7 +223,7 @@ int ProgressIndicator::Dots::GetCount() const {
 
 void ProgressIndicator::Dots::SetSize(float fraction) {
     if (!(fraction > 0.0f && fraction < 1.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Dot size outside (0, 1) - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Dot size outside (0, 1) - cannot set it.");
     }
     size = fraction;
 }
@@ -234,7 +234,7 @@ float ProgressIndicator::Dots::GetSize() const {
 
 void ProgressIndicator::Dots::SetTrailLength(int length) {
     if (length < 0) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Negative trail length - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Negative trail length - cannot set it.");
     }
     trailLength = length;
 }
@@ -245,7 +245,7 @@ int ProgressIndicator::Dots::GetTrailLength() const {
 
 void ProgressIndicator::Dots::SetMinimumAlpha(float alpha) {
     if (!(alpha >= 0.0f && alpha <= 1.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Minimum alpha outside 0 - 1 - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Minimum alpha outside 0 - 1 - cannot set it.");
     }
     minimumAlpha = alpha;
 }
@@ -256,7 +256,7 @@ float ProgressIndicator::Dots::GetMinimumAlpha() const {
 
 void ProgressIndicator::Dots::SetRevolutionDuration(float seconds) {
     if (!(seconds > 0.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Revolution duration must be positive - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Revolution duration must be positive - cannot set it.");
     }
     revolutionDuration = seconds;
 }
@@ -269,7 +269,7 @@ float ProgressIndicator::Dots::GetRevolutionDuration() const {
 
 void ProgressIndicator::Arc::SetLength(float degrees) {
     if (!(degrees > 0.0f && degrees < 360.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Arc length outside (0, 360) - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Arc length outside (0, 360) - cannot set it.");
     }
     length = degrees;
 }
@@ -280,7 +280,7 @@ float ProgressIndicator::Arc::GetLength() const {
 
 void ProgressIndicator::Arc::SetThickness(float fraction) {
     if (!(fraction > 0.0f && fraction <= 1.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Arc thickness outside (0, 1] - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Arc thickness outside (0, 1] - cannot set it.");
     }
     thickness = fraction;
 }
@@ -291,7 +291,7 @@ float ProgressIndicator::Arc::GetThickness() const {
 
 void ProgressIndicator::Arc::SetRevolutionDuration(float seconds) {
     if (!(seconds > 0.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Revolution duration must be positive - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Revolution duration must be positive - cannot set it.");
     }
     revolutionDuration = seconds;
 }
@@ -304,11 +304,16 @@ float ProgressIndicator::Arc::GetRevolutionDuration() const {
 
 void ProgressIndicator::Ring::SetThickness(float fraction) {
     if (!(fraction > 0.0f && fraction <= 1.0f)) {
-        CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Ring thickness outside (0, 1] - cannot set it.");
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "Ring thickness outside (0, 1] - cannot set it.");
     }
     thickness = fraction;
 }
 
 float ProgressIndicator::Ring::GetThickness() const {
     return thickness;
+}
+
+void ProgressIndicator::GetProperties(std::vector<Property*>& out) {
+    ProgressItem::GetProperties(out);
+    out.insert(out.end(), {&trackColour, &dots, &arc, &ring});
 }

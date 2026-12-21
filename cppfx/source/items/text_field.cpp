@@ -177,3 +177,8 @@ float TextField::GetCaretSize() const {
 void EmbeddedTextField::DoFocusAction(float dt) {
     if (IsFocused()) TextField::DoFocusAction(dt);
 }
+
+void TextField::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&promptFont});
+}

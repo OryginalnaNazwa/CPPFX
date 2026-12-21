@@ -20,7 +20,6 @@
 #include "../properties/border.hpp"
 #include "../properties/colour.hpp"
 #include "../properties/font.hpp"
-#include "../properties/nested_property.hpp"
 #include "../bases/text_item.hpp"
 
 /**
@@ -39,6 +38,12 @@ namespace CPPFX {
 template <typename T>
 class DropDown : public TextItem {
 public:
+    /// TextItem's, plus header, list
+    void GetProperties(std::vector<Property*>& out) override {
+        TextItem::GetProperties(out);
+        out.insert(out.end(), {&header, &list});
+    }
+
     /**
      *  @brief Possible sorting/ordering methods
      */
@@ -56,15 +61,15 @@ public:
         custom
     };
 
-    struct Header : public NestedProperty {
+    struct Header : public Property {
         public:
         friend DropDown;
 
-        OverrideColour colour;
-        Colour dividerColour;
-        Border border;
-        OverrideFont font;
-        Colour hoveredColour;
+        OverrideColour colour{owner, MemberID("colour")};
+        Colour dividerColour{owner, MemberID("dividerColour")};
+        Border border{owner, MemberID("border")};
+        OverrideFont font{owner, MemberID("font")};
+        Colour hoveredColour{owner, MemberID("hoveredColour")};
 
         /**
          *  @brief Sets the thickness of the divider between the header and the list.
@@ -72,7 +77,7 @@ public:
          *  @throws std::invalid_argument if thickness is negative
          */
         void SetDividerThickness(float thickness) {
-            if (thickness < 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Cannot set header divider thickness: cannot be negative.");
+            if (thickness < 0.0f) CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot set header divider thickness: cannot be negative.");
             headerDividerThickness = thickness;
         }
         float GetDividerThickness() const {
@@ -86,21 +91,33 @@ public:
             return hoverBlendFactor;
         }
 
+        /// Property's, plus colour, dividerColour, border, font and hoveredColour
+        void GetProperties(std::vector<Property*>& out) override {
+            Property::GetProperties(out);
+            out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
+        }
+
+        bool operator==(const Header& other) const {
+            return colour == other.colour && dividerColour == other.dividerColour && border == other.border && font == other.font
+                && hoveredColour == other.hoveredColour && headerDividerThickness == other.headerDividerThickness
+                && hoverBlendFactor == other.hoverBlendFactor;
+        }
+
         private:
-            explicit Header(Item* o) : NestedProperty(o), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
+            Header(Item* o, const std::string& i) : Property("Header", o, i), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
             float headerDividerThickness;
             float hoverBlendFactor = 0.5f;
-    } header{this};
+    } header{this, "header"};
 
-    struct MenuList : public NestedProperty {
+    struct MenuList : public Property {
         public:
         friend DropDown;
 
-        OverrideColour colour;
-        Border border;
-        OverrideFont font;
-        Colour dividerColour;
-        Colour hoveredColour;
+        OverrideColour colour{owner, MemberID("colour")};
+        Border border{owner, MemberID("border")};
+        OverrideFont font{owner, MemberID("font")};
+        Colour dividerColour{owner, MemberID("dividerColour")};
+        Colour hoveredColour{owner, MemberID("hoveredColour")};
 
         /**
          *  @brief Sets the thickness of the dividers between list items.
@@ -108,7 +125,7 @@ public:
          *  @throws std::invalid_argument if thickness is negative
          */
         void SetDividerThickness(float thickness) {
-            if (thickness < 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Cannot set list divider thickness: cannot be negative.");
+            if (thickness < 0.0f) CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot set list divider thickness: cannot be negative.");
             dividerThickness = thickness;
         }
         float GetDividerThickness() const {
@@ -121,8 +138,8 @@ public:
          *  @note Prints a warning if height is below the list font's size (only when list.font is overridden).
          */
         void SetItemInListHeight(float height) {
-            if (height < 0.0f) CPPFX_THROW_NO_ITEM(std::invalid_argument, owner->GetFxID(), owner->GetID(), "Cannot set the height of the item in the list");
-            if (font.IsOverridden() && height < font.GetFontSize()) CPPFX_WARN("Height of the item in the " + owner->GetFxID() + "'s " + owner->GetID() + " is smaller than the font's size.");
+            if (height < 0.0f) CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot set the height of the item in the list");
+            if (font.IsOverridden() && height < font.GetFontSize()) CPPFX_WARN(Prefix() + "Height of the item in the list is smaller than the font's size.");
             listItemHeight = height;
         }
         float GetItemInListHeight() const {
@@ -139,12 +156,24 @@ public:
             return hoverBlendFactor;
         }
 
+        /// Property's, plus colour, dividerColour, border, font and hoveredColour
+        void GetProperties(std::vector<Property*>& out) override {
+            Property::GetProperties(out);
+            out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
+        }
+
+        bool operator==(const MenuList& other) const {
+            return colour == other.colour && border == other.border && font == other.font && dividerColour == other.dividerColour
+                && hoveredColour == other.hoveredColour && dividerThickness == other.dividerThickness
+                && listItemHeight == other.listItemHeight && hoverBlendFactor == other.hoverBlendFactor;
+        }
+
         private:
-            explicit MenuList(Item* o) : NestedProperty(o), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
+            MenuList(Item* o, const std::string& i) : Property("MenuList", o, i), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
             float dividerThickness; ///< seam between rows; none after the last one
             float listItemHeight = 50.0f;   ///< row height, independent of the header's
             float hoverBlendFactor = 0.5f; ///< used for hover on labels. hoveredColour is treated as base for blend.
-    } list{this};
+    } list{this, "list"};
 
     DropDown() : Item("DropDown"), TextItem("DropDown"), order(insertion), currentLabel("") {
         list.SetItemInListHeight(height);

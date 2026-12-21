@@ -7,12 +7,20 @@
 
 using namespace CPPFX;
 
-NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : precision(0), trailingZeros(zeros) {
+NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : Property("NumberFormat"), precision(0), trailingZeros(zeros) {
     SetPrecision(precision);
 }
 
+bool NumberFormat::operator==(const NumberFormat& other) const {
+    return precision == other.precision && trailingZeros == other.trailingZeros;
+}
+
 void NumberFormat::SetPrecision(int digits) {
-    CheckPrecision(digits);
+    try {
+        CheckPrecision(digits);
+    } catch (const std::out_of_range& e) {
+        CPPFX_THROW_PROPERTY(std::out_of_range, e.what());
+    }
     if (digits > 7) CPPFX_WARN("In NumberFormat: precision above 7 - floats hold about 7 significant digits, the rest is noise.");
     precision = digits;
 }
@@ -65,6 +73,6 @@ float NumberFormat::Round(float value, int precision) {
 
 void NumberFormat::CheckPrecision(int digits) {
     if (digits < 0 || digits > MAX_PRECISION) {
-        throw std::out_of_range("In NumberFormat: Precision must be between 0 and 9.");
+        CPPFX_THROW_NO_ITEM(std::out_of_range, "NumberFormat", "CheckPrecision", "Precision must be between 0 and 9.");
     }
 }

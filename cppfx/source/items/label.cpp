@@ -17,3 +17,8 @@ void Label::DoFocusAction(float /*dt*/) {
 std::string Label::GetClassID() {
     return "Label";
 }
+
+void Label::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&alignment});
+}

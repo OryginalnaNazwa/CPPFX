@@ -6,7 +6,6 @@
 
 #include "../base_item.hpp"
 #include "../properties/colour.hpp"
-#include "../properties/nested_property.hpp"
 #include "../bases/progress_item.hpp"
 
 /**
@@ -24,14 +23,16 @@ namespace CPPFX {
  */
 class ProgressBar : public ProgressItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus barColour, sweep
+
     enum Shapes {FILL, SWEEP};
 
-    Colour barColour; ///< colour of the filled part and the sweep
+    Colour barColour{this, "barColour"}; ///< colour of the filled part and the sweep
 
     /**
      *  @brief Settings of SWEEP.
      */
-    struct Sweep : public NestedProperty {
+    struct Sweep : public Property {
         friend ProgressBar;
 
         enum Motions {WRAP, BOUNCE}; ///< how the sweep moves
@@ -63,18 +64,20 @@ public:
         Motions GetMotion() const;
         std::string GetMotionString() const;
 
+        bool operator==(const Sweep& other) const { return length == other.length && passDuration == other.passDuration && motion == other.motion; }
+
     private:
-        explicit Sweep(Item* o) : NestedProperty(o), length(0.25f), passDuration(1.5f), motion(WRAP) {}
+        Sweep(Item* o, const std::string& i) : Property("Sweep", o, i), length(0.25f), passDuration(1.5f), motion(WRAP) {}
         float length; ///< fraction of the inner width
         float passDuration; ///< in seconds
         Motions motion;
 
         Motions StringToMotion(const std::string& motion) const;
         std::string MotionToString(Motions motion) const;
-    } sweep{this};
+    } sweep{this, "sweep"};
 
     ProgressBar() : Item("ProgressBar"), ProgressItem("ProgressBar"),
-                    barColour(GREEN), shape(FILL), barMargin(5.0f), segmented(false), numberOfSegments(10), gapBetweenSegments(1.0f) {}
+                    shape(FILL), barMargin(5.0f), segmented(false), numberOfSegments(10), gapBetweenSegments(1.0f) { barColour.SetColour(GREEN); }
 
     /**
      *  @param shape FILL or SWEEP

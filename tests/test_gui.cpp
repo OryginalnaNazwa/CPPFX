@@ -723,7 +723,7 @@ TEST(callback_arms_only_when_set) {
 }
 
 TEST(callback_disarm_cancels) {
-    fx::Callback callback("named");
+    fx::Callback callback(nullptr, "named");
     CHECK_EQ(callback.GetID(), "named");
     int fired = 0;
     callback.Set([&] { ++fired; });

@@ -28,6 +28,8 @@ namespace CPPFX {
  */
 class RadioGroup : public virtual Item, public virtual Padded {
 public:
+    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus its buttons
+
 
     RadioGroup() : Item("RadioGroup"), Padded(), vertical(true), buttonMargin(5.0f), groups(1), needsOrdering(false) {colour.SetColour(BLANK);}
 
@@ -229,8 +231,8 @@ public:
     size_t GetRowsNumber() const;
 
 private:
-    std::unordered_map<std::string, std::unique_ptr<RadioButton>> buttons; ///< radio buttons
-    std::vector<RadioButton*> buttonsInDrawingOrder;
+    std::unordered_map<std::string, std::unique_ptr<EmbeddedRadioButton>> buttons; ///< radio buttons
+    std::vector<EmbeddedRadioButton*> buttonsInDrawingOrder;
 
     bool vertical; ///< whether the buttons will be arranged vertically or horizontally
     float buttonMargin; ///< distance from border to buttons (both x and y)

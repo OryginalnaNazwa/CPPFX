@@ -42,3 +42,8 @@ const std::string& PressedButton::GetPressedText() const {
 std::string PressedButton::GetClassID() {
     return "PressedButton";
 }
+
+void PressedButton::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour});
+}

@@ -21,7 +21,7 @@ namespace CPPFX {
  */
 class NumericValue : public virtual Item {
 public:
-    NumberFormat numberFormat;
+    NumberFormat numberFormat{this, "numberFormat"};
 
     /**
      *  @brief Sets the value.

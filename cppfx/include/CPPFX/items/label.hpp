@@ -22,10 +22,12 @@ namespace CPPFX {
  */
 class Label : public TextItem {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus alignment
 
-    Alignment alignment;
 
-    Label() : Item("Label"), TextItem("Label"), alignment(Alignment::CENTRE) {colour.SetColour(BLANK); LetClicksThrough();}
+    Alignment alignment{this, "alignment"};
+
+    Label() : Item("Label"), TextItem("Label") {alignment.SetAlignment(Alignment::CENTRE); colour.SetColour(BLANK); LetClicksThrough();}
 
     /**
      *  @brief Draws a rectangle and text in it.

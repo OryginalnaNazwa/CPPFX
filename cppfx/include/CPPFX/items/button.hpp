@@ -23,10 +23,12 @@ namespace CPPFX {
  */
 class Button : public TextItem {
 public:
-    Colour pressedColour; ///< colour shown right after a click
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
 
-    Button() : Item("Button"), TextItem("Button"), pressedColour(GRAY) {}
-    explicit Button(const std::string& id) : Item("Button"), TextItem(id), pressedColour(GRAY) {}
+    Colour pressedColour{this, "pressedColour"}; ///< colour shown right after a click
+
+    Button() : Item("Button"), TextItem("Button") { pressedColour.SetColour(GRAY); }
+    explicit Button(const std::string& id) : Item("Button"), TextItem(id) { pressedColour.SetColour(GRAY); }
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;
@@ -62,7 +64,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    EmbeddedButton() : Item("EmbeddedButton"), Embedded(), Button() {}
+    explicit EmbeddedButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedButton"), Embedded(owner), Button() { ID = id; }
 };
 
 }

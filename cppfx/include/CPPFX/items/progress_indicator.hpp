@@ -7,7 +7,6 @@
 
 #include "../base_item.hpp"
 #include "../properties/colour.hpp"
-#include "../properties/nested_property.hpp"
 #include "../mixins/circular.hpp"
 #include "../bases/progress_item.hpp"
 
@@ -27,14 +26,16 @@ namespace CPPFX {
  */
 class ProgressIndicator : public ProgressItem, public virtual Circular {
 public:
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus trackColour, dots, arc, ring
+
     enum Shapes {DOTS, ARC, CIRCLE, RING};
 
-    Colour trackColour; ///< unfilled part of CIRCLE and RING, and behind ARC. BLANK by default
+    Colour trackColour{this, "trackColour"}; ///< unfilled part of CIRCLE and RING, and behind ARC. BLANK by default
 
     /**
      *  @brief Settings of DOTS.
      */
-    struct Dots : public NestedProperty {
+    struct Dots : public Property {
         friend ProgressIndicator;
 
         /**
@@ -69,20 +70,25 @@ public:
         void SetRevolutionDuration(float seconds);
         float GetRevolutionDuration() const;
 
+        bool operator==(const Dots& other) const {
+            return count == other.count && size == other.size && trailLength == other.trailLength
+                && minimumAlpha == other.minimumAlpha && revolutionDuration == other.revolutionDuration;
+        }
+
     private:
-        explicit Dots(Item* o) : NestedProperty(o), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
+        Dots(Item* o, const std::string& i) : Property("Dots", o, i), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
                                  minimumAlpha(0.15f), revolutionDuration(1.0f) {}
         int count;
         float size; ///< fraction of the radius
         int trailLength;
         float minimumAlpha;
         float revolutionDuration; ///< in seconds
-    } dots{this};
+    } dots{this, "dots"};
 
     /**
      *  @brief Settings of ARC.
      */
-    struct Arc : public NestedProperty {
+    struct Arc : public Property {
         friend ProgressIndicator;
 
         /**
@@ -104,17 +110,19 @@ public:
         void SetRevolutionDuration(float seconds);
         float GetRevolutionDuration() const;
 
+        bool operator==(const Arc& other) const { return length == other.length && thickness == other.thickness && revolutionDuration == other.revolutionDuration; }
+
     private:
-        explicit Arc(Item* o) : NestedProperty(o), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
+        Arc(Item* o, const std::string& i) : Property("Arc", o, i), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
         float length; ///< in degrees
         float thickness; ///< fraction of the radius
         float revolutionDuration; ///< in seconds
-    } arc{this};
+    } arc{this, "arc"};
 
     /**
      *  @brief Settings of RING.
      */
-    struct Ring : public NestedProperty {
+    struct Ring : public Property {
         friend ProgressIndicator;
 
         /**
@@ -124,13 +132,15 @@ public:
         void SetThickness(float fraction);
         float GetThickness() const;
 
+        bool operator==(const Ring& other) const { return thickness == other.thickness; }
+
     private:
-        explicit Ring(Item* o) : NestedProperty(o), thickness(0.2f) {}
+        Ring(Item* o, const std::string& i) : Property("Ring", o, i), thickness(0.2f) {}
         float thickness; ///< fraction of the radius
-    } ring{this};
+    } ring{this, "ring"};
 
     ProgressIndicator() : Item("ProgressIndicator", 100.0f, 100.0f), Circular(), ProgressItem("ProgressIndicator"),
-                          trackColour(BLANK), shape(DOTS), indefiniteShape(DOTS), clockwise(true), startAngle(-90.0f) {}
+                          shape(DOTS), indefiniteShape(DOTS), clockwise(true), startAngle(-90.0f) { trackColour.SetColour(BLANK); }
 
     /**
      *  @param shape DOTS, ARC, CIRCLE or RING

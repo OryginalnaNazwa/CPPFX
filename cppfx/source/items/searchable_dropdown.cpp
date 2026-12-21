@@ -218,3 +218,8 @@ void SearchableDropDown::SearchAreaShouldFocusOnSecondClick(bool should) {
 bool SearchableDropDown::DoesSearchAreaFocusOnSecondClick() const {
     return opensOnSecondClick;
 }
+
+void SearchableDropDown::GetParts(std::vector<Item*>& out) {
+    DropDown<std::string>::GetParts(out);
+    out.insert(out.end(), {&searchArea});
+}

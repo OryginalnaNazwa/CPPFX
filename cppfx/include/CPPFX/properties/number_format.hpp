@@ -3,6 +3,8 @@
 
 #include <string>  // for string
 
+#include "property.hpp"
+
 /**
  *  @file
  *  @brief Contains NumberFormat.
@@ -17,7 +19,7 @@ namespace CPPFX {
  *           Ignores the locale, so the decimal point is always a dot.
  *           Usable without a widget through the static functions.
  */
-class NumberFormat {
+class NumberFormat : public Property {
 public:
     /**
      *  @brief What happens to zeros at the end of the decimals.
@@ -34,7 +36,11 @@ public:
      *  @note Prints a warning if precision is above 7.
      *  @see SetPrecision
      */
-    explicit NumberFormat(int precision = 2, TrailingZeros zeros = TrailingZeros::TRIM_WHOLE);
+    explicit NumberFormat(int precision, TrailingZeros zeros = TrailingZeros::TRIM_WHOLE);
+    /**
+     *  @brief Sets 2 decimals and TRIM_WHOLE.
+     */
+    explicit NumberFormat(Item* owner = nullptr, const std::string& ID = "") : NumberFormat(2) { this->owner = owner; this->ID = ID; }
 
     /**
      *  @brief Sets the number of decimals.
@@ -60,7 +66,7 @@ public:
      */
     TrailingZeros GetTrailingZeros() const;
 
-    bool operator==(const NumberFormat&) const = default; ///< same precision and trailing zeros mode
+    bool operator==(const NumberFormat& other) const; ///< same precision and trailing zeros mode
 
     /**
      *  @brief Formats a value with this format's settings.

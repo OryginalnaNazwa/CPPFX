@@ -22,7 +22,9 @@ namespace CPPFX {
  */
 class Chart : public virtual Item {
 public:
-    Font font;
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
+
+    Font font{this, "font"};
 
     /**
      *  @brief Adds a labelled value.
@@ -97,7 +99,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    explicit Chart(const std::string& i) : Item(i), font(height / 4.0f) {}
+    explicit Chart(const std::string& i) : Item(i) { font.SetFontSize(height / 4.0f); }
 
     std::vector<std::string> labels; ///< labels, index-matched with values
     std::vector<double> values;      ///< values, index-matched with labels
