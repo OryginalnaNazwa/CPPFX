@@ -524,6 +524,8 @@ public:
      *  @returns true if they share an atlas
      */
     bool IsSharingAtlas(const Font& other) const;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
     /**
      *  @brief Same settings, colour and loaded font.
      *  @details Fonts loaded from the same path are equal even with separate atlases. A borrowed atlas

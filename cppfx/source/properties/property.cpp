@@ -23,6 +23,8 @@ std::string Property::Prefix() const {
     return prefix + ": ";
 }
 
+void Property::GetProperties(std::vector<Property*>& /*out*/) {}
+
 std::string Property::MemberID(const std::string& name) const {
     return ID.empty() ? name : ID + "." + name;
 }

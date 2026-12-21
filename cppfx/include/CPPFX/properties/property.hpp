@@ -3,6 +3,7 @@
 
 #include <functional>  // for function
 #include <string>      // for string
+#include <vector>      // for vector
 
 /**
  *  @file
@@ -48,6 +49,15 @@ public:
      *  @returns Name of the property in its item.
      */
     const std::string& GetID() const;
+
+    /**
+     *  @brief Gets the list of the properties held by this one.
+     *  @details Empty by default. For derived: call base, then push their own.
+     *           Only one level deep - whatever walks the list recurses.
+     *           Overrides (OverrideColour, OverrideFont) count as the property itself, not as holding one.
+     *  @param out this will be the list
+     */
+    virtual void GetProperties(std::vector<Property*>& out);
 
 protected:
     std::string fxID; ///< internal use ID

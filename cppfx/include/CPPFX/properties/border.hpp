@@ -41,6 +41,8 @@ public:
      */
     float GetThickness() const;
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
+
     bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
 
     /**

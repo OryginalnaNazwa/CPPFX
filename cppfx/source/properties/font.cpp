@@ -527,6 +527,11 @@ void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignmen
     DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
 }
 
+void CPPFX::Font::GetProperties(std::vector<Property*>& out) {
+    Property::GetProperties(out);
+    out.push_back(&colour);
+}
+
 bool CPPFX::Font::IsSharingAtlas(const Font& other) const {
     return atlasID == other.atlasID;
 }

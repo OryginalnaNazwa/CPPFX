@@ -91,6 +91,12 @@ public:
             return hoverBlendFactor;
         }
 
+        /// Property's, plus colour, dividerColour, border, font and hoveredColour
+        void GetProperties(std::vector<Property*>& out) override {
+            Property::GetProperties(out);
+            out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
+        }
+
         bool operator==(const Header& other) const {
             return colour == other.colour && dividerColour == other.dividerColour && border == other.border && font == other.font
                 && hoveredColour == other.hoveredColour && headerDividerThickness == other.headerDividerThickness
@@ -148,6 +154,12 @@ public:
         }
         float GetHoverBlendFactor() const {
             return hoverBlendFactor;
+        }
+
+        /// Property's, plus colour, dividerColour, border, font and hoveredColour
+        void GetProperties(std::vector<Property*>& out) override {
+            Property::GetProperties(out);
+            out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
         }
 
         bool operator==(const MenuList& other) const {
