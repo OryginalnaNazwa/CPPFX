@@ -17,7 +17,7 @@ const std::string& Property::GetID() const {
 
 std::string Property::Prefix() const {
     std::string prefix = "In ";
-    if (owner) prefix += owner->GetFxID() + " " + owner->GetID() + " in ";
+    if (owner) prefix += owner->Describe() + " in ";
     prefix += fxID;
     if (!ID.empty()) prefix += " " + ID;
     return prefix + ": ";

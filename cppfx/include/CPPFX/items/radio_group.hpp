@@ -231,8 +231,8 @@ public:
     size_t GetRowsNumber() const;
 
 private:
-    std::unordered_map<std::string, std::unique_ptr<RadioButton>> buttons; ///< radio buttons
-    std::vector<RadioButton*> buttonsInDrawingOrder;
+    std::unordered_map<std::string, std::unique_ptr<EmbeddedRadioButton>> buttons; ///< radio buttons
+    std::vector<EmbeddedRadioButton*> buttonsInDrawingOrder;
 
     bool vertical; ///< whether the buttons will be arranged vertically or horizontally
     float buttonMargin; ///< distance from border to buttons (both x and y)

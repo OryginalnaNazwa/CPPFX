@@ -25,6 +25,8 @@ class GUI;
  */
 class Item {
     friend class GUI;
+    friend class Property; // for Describe, in properties' error messages
+    friend class Embedded; // for Describe, in embedded parts' error messages
 public:
     Colour colour{this, "colour"}; ///< primary colour
     Colour hoveredColour{this, "hoveredColour"}; ///< you can also use it for other things, it's legal!
@@ -427,7 +429,8 @@ public:
     virtual void GetParts(std::vector<Item*>& out);
 
 protected:
-    virtual std::string Prefix() const; ///< "In fxID ID: ", for error messages
+    virtual std::string Describe() const; ///< "fxID ID", for error messages
+    std::string Prefix() const; ///< "In " + Describe() + ": "
     std::vector<Callback*> callbackCache;
     std::string ID; ///< ID used by the user, variable.
     float xAnchor; ///< top left x coordinate.

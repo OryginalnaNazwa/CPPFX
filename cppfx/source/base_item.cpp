@@ -263,8 +263,12 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
+std::string Item::Describe() const {
+    return fxID + (ID.empty() ? "" : " " + ID);
+}
+
 std::string Item::Prefix() const {
-    return "In " + fxID + (ID.empty() ? "" : " " + ID) + ": ";
+    return "In " + Describe() + ": ";
 }
 
 const std::string& Item::GetID() const {

@@ -31,6 +31,7 @@ public:
     friend class Button;
     friend class ComboBox;
     friend class SearchableDropDown;
+    friend class RadioGroup;
 
     /**
      *  @see Item::DoFocusAction
@@ -53,7 +54,7 @@ protected:
 
     Item* owner; ///< composite this widget is part of
 
-    std::string Prefix() const override; ///< "In ownerFxID ownerID in fxID ID: "
+    std::string Describe() const override; ///< "ownerFxID ownerID in fxID ID"
 
     void SetX(float x) override { Item::SetX(x); }
     void SetY(float y) override { Item::SetY(y); }
@@ -77,9 +78,8 @@ protected:
     size_t GetPriority() const { return Item::GetPriority(); }
 };
 
-inline std::string Embedded::Prefix() const {
-    if (!owner) return Item::Prefix();
-    return "In " + owner->GetFxID() + " " + owner->GetID() + " in " + GetFxID() + (ID.empty() ? "" : " " + ID) + ": ";
+inline std::string Embedded::Describe() const {
+    return owner ? owner->Describe() + " in " + Item::Describe() : Item::Describe();
 }
 
 }

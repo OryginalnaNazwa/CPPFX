@@ -8,6 +8,7 @@
 #include "../properties/alignment.hpp"
 #include "../properties/border.hpp"
 #include "../properties/font.hpp"
+#include "../mixins/embedded.hpp"
 #include "../mixins/persistent_state.hpp"
 #include "../bases/text_item.hpp"
 
@@ -136,6 +137,23 @@ class RadioButton : public CheckBox  {
 public:
 
     RadioButton() : Item("CheckBox", 50.0f, 50.0f) {shape = RADIO;}
+};
+
+/**
+ *  @class EmbeddedRadioButton
+ *  @brief RadioButton made and placed by a RadioGroup.
+ *  @details Still a checkbox, so its type is EmbeddedCheckBox.
+ */
+class EmbeddedRadioButton : public RadioButton, public virtual Embedded {
+public:
+    friend class RadioGroup;
+
+    void DoFocusAction(float dt) override {
+        if (IsFocused()) RadioButton::DoFocusAction(dt);
+    }
+
+protected:
+    explicit EmbeddedRadioButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedCheckBox", 50.0f, 50.0f), Embedded(owner), RadioButton() { ID = id; }
 };
 
 }
