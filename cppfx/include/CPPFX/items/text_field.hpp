@@ -31,7 +31,7 @@ public:
 
     Font promptFont; ///< font of the prompt text, mostly here for its colour
 
-    TextField() : Item("TextField"), TextItem("TextField"), promptFont(height / 4.0f, GRAY), promptText("Text goes here...") {ClearText();}
+    TextField() : Item("TextField"), TextItem("TextField"), promptFont(height / 4.0f, GRAY), promptText("Text goes here...") {ClearText(); DoNotExpandToTextAutomatically();}
 
     Callback onSubmit{"onSubmit"}; ///< Launches when enter is pressed
 
@@ -81,6 +81,12 @@ public:
      */
     void SetCaretHiddenTime(float time);
     float GetCaretHiddenTime() const;
+    /**
+     *  @brief Sets how thick the blinking cursor is
+     *  @param thickness size of the caret
+     */
+    void SetCaretSize(float thickness);
+    float GetCaretSize() const;
 
     /**
      *  @see Item::GetClassID()
@@ -97,6 +103,7 @@ protected:
     std::string promptText; ///< string displayed when the text is empty
     float caretShownTime = 0.5f; ///< in seconds
     float caretHiddenTime = 0.5f; ///< in seconds
+    float caretSize = 1.0f;
     size_t caretPosition = 0;
     size_t firstVisible = 0; ///< first character shown while focused - scrolls to keep the caret visible
     int key_submit = KEY_ENTER; ///< the key that submits and defocuses the field. Default: KEY_ENTER

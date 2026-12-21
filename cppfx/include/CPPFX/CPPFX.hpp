@@ -32,7 +32,7 @@
  */
 #define CPPFX_VERSION_MAJOR 0
 #define CPPFX_VERSION_MINOR 42
-#define CPPFX_VERSION_PATCH 0
+#define CPPFX_VERSION_PATCH 1
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
 
@@ -461,6 +461,9 @@ public:
      *  @throws std::out_of_range if colour is not one of known colours
      */
     void SetGlobalPrimaryColour(const std::string& colour); //TODO colours are handled now, fix
+
+    void SetGlobalFont(CPPFX::Font font);
+    void SetGlobalFont(::Font font);
 
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
