@@ -95,7 +95,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    EmbeddedNumericField() : Item("EmbeddedNumericField"), Embedded(), NumericField() { DoNotExpandToTextAutomatically(); }
+    explicit EmbeddedNumericField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedNumericField"), Embedded(owner), NumericField() { ID = id; DoNotExpandToTextAutomatically(); }
 
     using NumericField::numberFormat;
     using NumericField::SetValue;

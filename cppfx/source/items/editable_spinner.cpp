@@ -114,3 +114,8 @@ void EditableSpinner::SetToScreen() {
 std::string EditableSpinner::GetClassID() {
     return "EditableSpinner";
 }
+
+void EditableSpinner::GetParts(std::vector<Item*>& out) {
+    Spinner::GetParts(out);
+    out.insert(out.end(), {&editArea});
+}

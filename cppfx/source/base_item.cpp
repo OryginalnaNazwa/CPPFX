@@ -263,6 +263,10 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
+std::string Item::Prefix() const {
+    return "In " + fxID + (ID.empty() ? "" : " " + ID) + ": ";
+}
+
 const std::string& Item::GetID() const {
     return ID;
 }
@@ -278,3 +282,5 @@ bool Item::IsFresh() const {
 void Item::GetProperties(std::vector<Property*>& out) {
     out.insert(out.end(), {&colour, &hoveredColour, &border});
 }
+
+void Item::GetParts(std::vector<Item*>& /*out*/) {}

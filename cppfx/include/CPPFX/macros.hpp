@@ -37,12 +37,12 @@
 
 /**
  *  @brief Throws an exception within a widget.
- *  @details Creates an error message from widget type and widget ID.
- *           Needs fxID and ID in scope, so only works inside Item's member functions.
+ *  @details Creates an error message from widget type and widget ID, using Item::Prefix.
+ *           Only works inside Item's member functions.
  *  @param ex exception type
  *  @param msg exception message
  */
-#define CPPFX_THROW(ex, msg) throw ex(std::string("In ") + (this->fxID) + " " + (this->ID) + ": " + (msg))
+#define CPPFX_THROW(ex, msg) throw ex(this->Prefix() + (msg))
 /**
  *  @brief Throws an exception outside a widget.
  *  @details Creates an error message from given widget type and widget ID. Manual version of CPPFX_THROW for standardisation of exceptions. Used in properties.

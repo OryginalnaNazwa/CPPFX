@@ -139,7 +139,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    EmbeddedTextField() : Item("EmbeddedTextField"), Embedded(), TextField() { DoNotExpandToTextAutomatically(); }
+    explicit EmbeddedTextField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedTextField"), Embedded(owner), TextField() { ID = id; DoNotExpandToTextAutomatically(); }
 };
 
 }

@@ -221,3 +221,8 @@ void Spinner::GetProperties(std::vector<Property*>& out) {
     Item::GetProperties(out);
     out.insert(out.end(), {&numberFormat, &font, &showBorder});
 }
+
+void Spinner::GetParts(std::vector<Item*>& out) {
+    Item::GetParts(out);
+    out.insert(out.end(), {&incrementButton, &decrementButton});
+}

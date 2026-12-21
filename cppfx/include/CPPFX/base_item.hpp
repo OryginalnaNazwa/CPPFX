@@ -410,9 +410,24 @@ public:
      */
     static std::string GetClassID();
 
+    /**
+     *  @brief Gets the list of the properties in the widget.
+     *  @details By default lists colour, hoveredColour and border. For derived: call base, then push their own.
+     *           Not cached, since it's meant for occasional GUI-wide changes. Mixins don't override it - widgets
+     *           using them push the mixin's properties themselves, so nothing is listed twice.
+     *  @param out this will be the list
+     */
     virtual void GetProperties(std::vector<Property*>& out);
+    /**
+     *  @brief Gets the list of the widgets embedded in this one.
+     *  @details Empty by default. For composites: call base, then push their parts.
+     *           Not cached, since parts can change at runtime (e.g. RadioGroup's buttons).
+     *  @param out this will be the list
+     */
+    virtual void GetParts(std::vector<Item*>& out);
 
 protected:
+    virtual std::string Prefix() const; ///< "In fxID ID: ", for error messages
     std::vector<Callback*> callbackCache;
     std::string ID; ///< ID used by the user, variable.
     float xAnchor; ///< top left x coordinate.

@@ -164,3 +164,8 @@ bool ComboBox::DoesAddAreaFocusOnSecondClick() const {
 std::string ComboBox::GetClassID() {
     return "ComboBox";
 }
+
+void ComboBox::GetParts(std::vector<Item*>& out) {
+    DropDown<std::string>::GetParts(out);
+    out.insert(out.end(), {&addArea});
+}

@@ -28,6 +28,8 @@ namespace CPPFX {
  */
 class RadioGroup : public virtual Item, public virtual Padded {
 public:
+    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus its buttons
+
 
     RadioGroup() : Item("RadioGroup"), Padded(), vertical(true), buttonMargin(5.0f), groups(1), needsOrdering(false) {colour.SetColour(BLANK);}
 

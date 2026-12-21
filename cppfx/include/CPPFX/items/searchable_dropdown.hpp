@@ -25,7 +25,9 @@ namespace CPPFX {
  */
 class SearchableDropDown : public DropDown<std::string> {
 public:
-    EmbeddedTextField searchArea;
+    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus searchArea
+
+    EmbeddedTextField searchArea{this, "searchArea"};
 
     SearchableDropDown() : Item("SearchableDropDown"), DropDown<std::string>() {
         searchArea.ClearText();

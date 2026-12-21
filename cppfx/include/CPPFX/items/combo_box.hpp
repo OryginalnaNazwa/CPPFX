@@ -24,7 +24,9 @@ namespace CPPFX {
  */
 class ComboBox : public DropDown<std::string> {
 public:
-    EmbeddedTextField addArea;
+    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus addArea
+
+    EmbeddedTextField addArea{this, "addArea"};
 
     ComboBox() : Item("ComboBox"), DropDown<std::string>() {
         addArea.ClearText();

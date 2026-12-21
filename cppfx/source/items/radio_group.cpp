@@ -421,3 +421,8 @@ size_t RadioGroup::GetColumnsNumber() const {
 size_t RadioGroup::GetRowsNumber() const {
     return GetGroupsNumber();
 }
+
+void RadioGroup::GetParts(std::vector<Item*>& out) {
+    Item::GetParts(out);
+    out.insert(out.end(), buttonsInDrawingOrder.begin(), buttonsInDrawingOrder.end());
+}
