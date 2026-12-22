@@ -518,11 +518,12 @@ public:
 
     /**
      *  @brief Sets the comparator used by ORDER::custom.
-     *  @details Doesn't switch to it, use SetOrder for that.
-     *  @param custom true if the first label goes before the second
+     *  @details Doesn't switch to it, use SetOrder for that. If it's already in use, applied on the next frame.
+     *  @param comparator returns true if the first label goes before the second
      */
-    void SetCustomSort(const std::function<bool(const std::string&, const std::string&)>& custom) {
-        customSort = custom;
+    void SetCustomSort(const std::function<bool(const std::string&, const std::string&)>& comparator) {
+        customSort = comparator;
+        if (order == ORDER::custom) dirty = true;
     }
 
     /** @brief Labels in the order they are drawn. */
