@@ -26,7 +26,7 @@ namespace CPPFX {
  */
 class TextField : public TextItem {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus promptFont
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus promptFont, promptColour
 
     using TextItem::Truncate;
     using TextItem::DrawAlignedText;
@@ -34,7 +34,7 @@ public:
     OverrideFont promptFont{this, "promptFont"}; ///< font of the prompt text (use if you want different fonts on prompt and text)
     Colour promptColour{this, "promptColour"}; ///< colour of the prompt text
 
-    TextField() : Item("TextField"), TextItem("TextField"), promptText("Text goes here...") {promptFont.SetFontSize(height / 4.0f); promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
+    TextField() : Item("TextField"), TextItem("TextField"), promptText("Text goes here...") {promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
 
     Callback onSubmit{this, "onSubmit"}; ///< Launches when enter is pressed
 

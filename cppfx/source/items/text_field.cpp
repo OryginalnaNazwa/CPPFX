@@ -182,5 +182,5 @@ void EmbeddedTextField::DoFocusAction(float dt) {
 
 void TextField::GetProperties(std::vector<Property*>& out) {
     TextItem::GetProperties(out);
-    out.insert(out.end(), {&promptFont});
+    out.insert(out.end(), {&promptFont, &promptColour});
 }
