@@ -458,7 +458,6 @@ public:
     void SetGlobalPrimaryColour(Color colour);
     /**
      *  @copydoc SetGlobalPrimaryColour(const Colour&)
-     *  @throws std::invalid_argument if colour is empty
      *  @throws std::invalid_argument if the input is empty or the literal is malformed
      *  @throws std::out_of_range if the name isn't a known colour
      */
