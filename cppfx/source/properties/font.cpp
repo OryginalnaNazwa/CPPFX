@@ -537,7 +537,7 @@ void CPPFX::Font::GetProperties(std::vector<Property*>& out) {
 }
 
 bool CPPFX::Font::IsSharingAtlas(const Font& other) const {
-    return atlasID == other.atlasID;
+    return Resolve().texture.id == other.Resolve().texture.id; // atlasID differs each time the same font is borrowed
 }
 
 bool CPPFX::Font::operator==(const Font& other) const {

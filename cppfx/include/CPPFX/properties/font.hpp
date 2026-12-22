@@ -533,8 +533,8 @@ public:
     void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
     /**
      *  @brief Same settings, colour and loaded font.
-     *  @details Fonts loaded from the same path are equal even with separate atlases. A borrowed atlas
-     *           (SetFont) is only equal to itself. Which missing glyphs were warned about doesn't count.
+     *  @details Fonts loaded from the same path are equal even with separate atlases. Borrowed fonts
+     *           (SetFont) are equal if they share the atlas. Which missing glyphs were warned about doesn't count.
      */
     bool operator==(const Font& other) const;
 
