@@ -548,21 +548,71 @@ void GUI::SetGlobalPrimaryColour(const std::string& colour) {
     }
 }
 
-void GUI::SetGlobalFont(CPPFX::Font font) {
+std::vector<Property*> GUI::GetAllProperties() const {
+    std::vector<Item*> items;
     for (auto& [key, item] : Items) {
-        auto textItem = dynamic_cast<TextItem*>(item.get());
-        if (textItem) {
-            textItem->font = font;
+        items.push_back(item.get());
+    }
+    // both vectors grow while being looped over, so that parts of parts and properties of properties get their turn
+    for (size_t i = 0; i < items.size(); i++) {
+        items[i]->GetParts(items);
+    }
+
+    std::vector<Property*> properties;
+    for (Item* item : items) {
+        item->GetProperties(properties);
+    }
+    for (size_t i = 0; i < properties.size(); i++) {
+        properties[i]->GetProperties(properties);
+    }
+    return properties;
+}
+
+void GUI::SetGlobalFont(CPPFX::Font font) {
+    for (Property* property : GetAllProperties()) {
+        if (auto itemFont = dynamic_cast<CPPFX::Font*>(property)) {
+            *itemFont = font;
+        } else if (auto overrideFont = dynamic_cast<OverrideFont*>(property)) {
+            if (overrideFont->IsOverridden()) overrideFont->SetFont(font);
         }
     }
 }
 
 void GUI::SetGlobalFont(::Font font) {
-    for (auto& [key, item] : Items) {
-        auto textItem = dynamic_cast<TextItem*>(item.get());
-        if (textItem) {
-            textItem->font.SetFont(font);
+    for (Property* property : GetAllProperties()) {
+        if (auto itemFont = dynamic_cast<CPPFX::Font*>(property)) {
+            itemFont->SetFont(font);
+        } else if (auto overrideFont = dynamic_cast<OverrideFont*>(property)) {
+            if (overrideFont->IsOverridden()) overrideFont->SetFont(font);
         }
+    }
+}
+
+void GUI::SetGlobalBorder(const Border& border) {
+    for (auto& [key, item] : Items) {
+        item->border = border;
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness, const Colour& colour) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+        item->border.colour.SetColour(colour);
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness, const Colour& colour,
+                          const std::function<void(const Border& border, float x, float y, float width, float height)>& drawingMethod) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+        item->border.colour.SetColour(colour);
+        item->border.SetDrawingMethod(drawingMethod);
     }
 }
 

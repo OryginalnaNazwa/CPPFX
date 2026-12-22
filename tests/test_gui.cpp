@@ -687,6 +687,110 @@ TEST(gui_rejects_bad_colour_names) {
     CHECK_EQ(int(a->colour.GetColour().r), int(RED.r));
 }
 
+TEST(gui_sets_every_font) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    auto* chart = gui.AddPieChart("chart");
+    auto* spinner = gui.AddEditableSpinner("spinner");
+    auto* group = gui.AddRadioGroup("group");
+    group->AddButton("option");
+    std::vector<fx::Item*> parts;
+    group->GetParts(parts);
+
+    fx::Font font(33.0f);
+    font.colour.SetColour(RED);
+    gui.SetGlobalFont(font);
+
+    CHECK(label->font == font);
+    CHECK(chart->font == font);
+    CHECK(spinner->font == font);
+    CHECK(spinner->incrementButton.font == font);
+    CHECK(spinner->editArea.font == font);
+    CHECK(dynamic_cast<fx::TextItem*>(parts.at(0))->font == font);
+}
+
+TEST(gui_global_font_changes_only_set_overrides) {
+    GUI gui;
+    auto* dropdown = gui.AddDropDown<std::string>("dropdown");
+    auto* field = gui.AddTextField("field");
+    dropdown->list.font.SetFont(fx::Font(12.0f));
+
+    const fx::Font font(33.0f);
+    gui.SetGlobalFont(font);
+
+    CHECK(dropdown->font == font);
+    CHECK(!dropdown->header.font.IsOverridden());
+    CHECK(dropdown->list.font.GetOverride() == font);
+    CHECK(!field->promptFont.IsOverridden());
+    CHECK(field->promptColour == fx::Colour(GRAY)); // global font's colour is not the prompt's
+}
+
+TEST(gui_global_font_keeps_owners) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    gui.SetGlobalFont(fx::Font(33.0f));
+    try {
+        label->font.SetFontSize(-1.0f);
+        CHECK(false);
+    } catch (const std::invalid_argument& e) {
+        CHECK(std::string(e.what()).starts_with("In Label label in Font font: "));
+    }
+}
+
+TEST(gui_global_border_changes_only_what_is_given) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    label->border.colour.SetColour(RED);
+
+    gui.SetGlobalBorder(5);
+    CHECK_EQ(label->border.GetThickness(), 5.0f);
+    CHECK(label->border.colour == fx::Colour(RED));
+
+    gui.SetGlobalBorder(3.0f, BLUE);
+    CHECK_EQ(label->border.GetThickness(), 3.0f);
+    CHECK(label->border.colour == fx::Colour(BLUE));
+
+    fx::Border expected;
+    const auto draw = [](const fx::Border&, float, float, float, float) {};
+    expected.SetThickness(2.0f);
+    expected.colour.SetColour(GREEN);
+    expected.SetDrawingMethod(draw);
+    gui.SetGlobalBorder(2.0f, GREEN, draw);
+    CHECK(label->border == expected);
+
+    gui.SetGlobalBorder(4.0f); // keeps the drawing method too
+    expected.SetThickness(4.0f);
+    CHECK(label->border == expected);
+
+    gui.SetGlobalBorder(fx::Border()); // whole border replaces everything
+    CHECK(label->border == fx::Border());
+}
+
+TEST(gui_global_border_leaves_other_borders) {
+    GUI gui;
+    auto* box = gui.AddCheckBox("box");
+    auto* spinner = gui.AddSpinner("spinner");
+    const fx::Border clickBorder = box->clickBorder;
+    const fx::Border showBorder = spinner->showBorder;
+    const fx::Border buttonBorder = spinner->incrementButton.border;
+
+    gui.SetGlobalBorder(7.0f, RED);
+
+    CHECK_EQ(box->border.GetThickness(), 7.0f);
+    CHECK_EQ(spinner->border.GetThickness(), 7.0f);
+    CHECK(box->clickBorder == clickBorder);
+    CHECK(spinner->showBorder == showBorder);
+    CHECK(spinner->incrementButton.border == buttonBorder);
+}
+
+TEST(gui_global_border_rejects_negative_thickness) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    CHECK_THROWS_AS(gui.SetGlobalBorder(-1.0f, RED), std::invalid_argument);
+    CHECK_EQ(label->border.GetThickness(), 0.0f);
+    CHECK(label->border.colour == fx::Colour(BLACK));
+}
+
 TEST(gui_global_coordinate_base_flag) {
     GUI gui;
     auto* a = gui.AddItem<MockWidget>("a");

@@ -2,6 +2,7 @@
 #define CPPFX_H
 
 #include <cstddef>        // for size_t
+#include <functional>     // for function
 #include <unordered_map>  // for unordered_map
 #include <memory>         // for allocator, unique_ptr, make_unique
 #include <stdexcept>      // for out_of_range, runtime_error
@@ -462,8 +463,46 @@ public:
      */
     void SetGlobalPrimaryColour(const std::string& colour); //TODO colours are handled now, fix
 
+    /**
+     *  @brief Sets every font in all items, including ones in embedded parts.
+     *  @details Copies all settings: loaded font, size, spacing, colour. Sets ALL and only currently existing items.
+     *           Overrides (e.g. DropDown's header.font) are changed only if they are set, others follow the item's font anyway.
+     *  @param font font to be set
+     */
     void SetGlobalFont(CPPFX::Font font);
+    /**
+     *  @overload
+     *  @details Changes only the loaded font. Size, spacing and colour stay as they were.
+     *  @throws std::invalid_argument if the font is not loaded correctly
+     */
     void SetGlobalFont(::Font font);
+
+    /**
+     *  @brief Sets the border of all items.
+     *  @details Border is the Item::border field. Other borders (e.g. CheckBox's clickBorder) stay as they were.
+     *           Copies all settings. Sets ALL and only currently existing items.
+     *  @param border border to be set
+     */
+    void SetGlobalBorder(const Border& border);
+    /**
+     *  @overload
+     *  @details Changes only the thickness.
+     *  @throws std::invalid_argument if thickness is negative
+     */
+    void SetGlobalBorder(float thickness);
+    /**
+     *  @overload
+     *  @details Changes only the thickness and the colour.
+     *  @throws std::invalid_argument if thickness is negative
+     */
+    void SetGlobalBorder(float thickness, const Colour& colour);
+    /**
+     *  @overload
+     *  @throws std::invalid_argument if thickness is negative
+     *  @see Border::SetDrawingMethod
+     */
+    void SetGlobalBorder(float thickness, const Colour& colour,
+                         const std::function<void(const Border& border, float x, float y, float width, float height)>& drawingMethod);
 
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
@@ -562,6 +601,8 @@ private:
     void DefocusItems(); ///< defocuses all items after a click.
 
     Container* GetContainer(const std::string& ID) const; ///< returns a polymorphic pointer to Container
+
+    std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties
 
     /**
      *  @brief Adds item to the drawing order and moves its ownership into the map
