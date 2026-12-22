@@ -53,11 +53,11 @@ protected:
     /**
      *  @brief Sets pressed colour to GRAY (as darker default colour)
      */
-    PersistentState() : Item(), pressed(false) { pressedColour.SetColour(GRAY); }
-    PersistentState(const std::string& id, float w, float h) : Item(id, w, h), pressed(false) { pressedColour.SetColour(GRAY); }
+    PersistentState() { pressedColour.SetColour(GRAY); }
+    PersistentState(const std::string& id, float w, float h) : Item(id, w, h) { pressedColour.SetColour(GRAY); }
     ~PersistentState() = default;
 
-    bool pressed; ///< whether the item is pressed.
+    bool pressed = false; ///< whether the item is pressed.
 };
 
 }

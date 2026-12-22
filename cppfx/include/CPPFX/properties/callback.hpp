@@ -20,7 +20,7 @@ namespace CPPFX {
  */
 class Callback : public Property {
 public:
-    explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID), armed(false), slot(nullptr) {}
+    explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID) {}
 
     /**
      *  @brief Arms the callback, preparing it for execution later.
@@ -59,8 +59,8 @@ public:
     bool IsSet() const;
 
 private:
-    bool armed; ///< whether it should be called
     std::function<void()> slot; ///< what it will do
+    bool armed = false; ///< whether it should be called
 
     void Execute(); ///< helper for calling, copies the function for safety
 };

@@ -22,7 +22,7 @@ namespace CPPFX {
 class Line : public Shape {
 public:
 
-    Line() : Item("Line"), Shape("Line"), pointToPoint(true), thickness(10.0f), angle(0.0f), xEnd(xAnchor + width), yEnd(yAnchor) {}
+    Line() : Item("Line"), Shape("Line") {}
 
     /**
      *  @brief Returns length of the line.
@@ -167,11 +167,11 @@ public:
     static std::string GetClassID();
 
 private:
-    bool pointToPoint; ///< method of drawing. False is based on angle and length (width)
-    float thickness; ///< thickness of the line
-    float angle; ///< angle at which the line will be drawn (from X axis counterclockwise).
-    float xEnd; ///< in point to point method: point at which the line should end.
-    float yEnd; ///< in point to point method: point at which the line should end.
+    float thickness = 10.0f; ///< thickness of the line
+    float angle = 0.0f; ///< angle at which the line will be drawn (from X axis counterclockwise).
+    float xEnd = xAnchor + width; ///< in point to point method: point at which the line should end.
+    float yEnd = yAnchor; ///< in point to point method: point at which the line should end.
+    bool pointToPoint = true; ///< method of drawing. False is based on angle and length (width)
 
     void CalculateLength(); // sets length (width)
 };

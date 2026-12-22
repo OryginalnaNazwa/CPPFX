@@ -32,24 +32,19 @@ public:
     Colour hoveredColour{this, "hoveredColour"}; ///< you can also use it for other things, it's legal!
     Border border{this, "border"}; ///< all but a few items have it.
 
-    Item() : ID(""), xAnchor(0.0f), yAnchor(0.0f), height(0.0f), width(0.0f),
-            focused(false), visible(true), inactive(false), eatsClick(true), priority(3), hovered(false), screenBased(false), fxID("") {} ///< for vectors and stuff, don't use normally
+    Item() = default; ///< for vectors and stuff, don't use normally
     /**
      *  @brief Constructor with the default size (200 x 100).
      *  @param i fxID of the new item.
      */
-    Item(const std::string& i)
-        : ID(""), xAnchor(0.0f), yAnchor(0.0f), height(100.0f), width(200.0f),
-         focused(false), visible(true), inactive(false), eatsClick(true), priority(3), hovered(false), screenBased(false), fxID(i) {}
+    Item(const std::string& i) : Item(i, 200.0f, 100.0f) {}
     /**
      *  @brief Constructor for items with different dimensions than the default ones.
      *  @param i fxID of the new item.
      *  @param w width
      *  @param h height
      */
-    Item(const std::string& i, float w, float h)
-        : ID(""), xAnchor(0.0f), yAnchor(0.0f), height(h), width(w), focused(false), visible(true), inactive(false), eatsClick(true), priority(3), hovered(false), screenBased(false), fxID(i) {}
-
+    Item(const std::string& i, float w, float h) : fxID(i), height(h), width(w) {}
 
     Item(const Item&) = delete;
     Item& operator=(const Item&) = delete;
@@ -431,20 +426,27 @@ public:
 protected:
     virtual std::string Describe() const; ///< "fxID ID", for error messages
     std::string Prefix() const; ///< "In " + Describe() + ": "
-    std::vector<Callback*> callbackCache;
-    std::string ID; ///< ID used by the user, variable.
-    float xAnchor; ///< top left x coordinate.
-    float yAnchor; ///< top left y coordinate.
-    float height; ///< vertical length of the item
-    float width; ///< horizontal length of the item
 
-    bool focused; ///< whether the item is currently doing something; was it the last item clicked.
-    bool visible; ///< invisible items are still interactable
-    bool inactive; ///< inactive items are not interactable
-    bool eatsClick; ///< if false, allows the click to continue under it
-    size_t priority; ///< drawing order; @see SetPriority.
-    bool hovered;   ///< is widget under cursor
+    const std::string fxID; ///< ID for the library.
+    std::string ID; ///< ID used by the user, variable.
+    std::vector<Callback*> callbackCache;
+    size_t priority = 3; ///< drawing order; @see SetPriority.
+
+    float xAnchor = 0.0f; ///< top left x coordinate.
+    float yAnchor = 0.0f; ///< top left y coordinate.
+    float height = 0.0f; ///< vertical length of the item
+    float width = 0.0f; ///< horizontal length of the item
+    float timer = 0.0f; ///< in case a widget needs to measure out time, e.g. for animations. In seconds, advanced by the widget itself. Fully internal.
+
+    bool focused = false; ///< whether the item is currently doing something; was it the last item clicked.
+    bool visible = true; ///< invisible items are still interactable
+    bool inactive = false; ///< inactive items are not interactable
+    bool eatsClick = true; ///< if false, allows the click to continue under it
+    bool hovered = false; ///< is widget under cursor
+    bool screenBased = false; ///< if true, item stays fixed on screen and ignores the camera.
+    bool fresh = true; ///< whether the item was just created
     bool callbackCacheDirty = true;
+
     /**
      *  @brief Gets the list of the callbacks in the widget
      *  @details By default lists onClick, onMove, onResize, onFocus and onChange. For derived: call base, then push their own
@@ -473,11 +475,6 @@ protected:
      *  @brief Makes the widget lose its fresh status
      */
     void MakeOld();
-
-    bool screenBased; ///< if true, item stays fixed on screen and ignores the camera.
-    const std::string fxID; ///< ID for the library.
-    float timer = 0.0f; ///< in case a widget needs to measure out time, e.g. for animations. In seconds, advanced by the widget itself. Fully internal.
-    bool fresh = true; ///< whether the item was just created
 };
 
 }

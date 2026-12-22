@@ -40,7 +40,7 @@ public:
     /**
      *  @brief Sets 2 decimals and TRIM_WHOLE.
      */
-    explicit NumberFormat(Item* owner = nullptr, const std::string& ID = "") : NumberFormat(2) { this->owner = owner; this->ID = ID; }
+    explicit NumberFormat(Item* owner = nullptr, const std::string& ID = "") : Property("NumberFormat", owner, ID) {}
 
     /**
      *  @brief Sets the number of decimals.
@@ -109,8 +109,8 @@ public:
     static float Round(float value, int precision);
 
 private:
-    int precision;               ///< number of decimals
-    TrailingZeros trailingZeros; ///< what happens to trailing zeros
+    int precision = 2;                        ///< number of decimals
+    TrailingZeros trailingZeros = TRIM_WHOLE; ///< what happens to trailing zeros
 
     static void CheckPrecision(int digits); ///< throws if digits is outside 0 - MAX_PRECISION
 };

@@ -67,17 +67,16 @@ public:
         bool operator==(const Sweep& other) const { return length == other.length && passDuration == other.passDuration && motion == other.motion; }
 
     private:
-        Sweep(Item* o, const std::string& i) : Property("Sweep", o, i), length(0.25f), passDuration(1.5f), motion(WRAP) {}
-        float length; ///< fraction of the inner width
-        float passDuration; ///< in seconds
-        Motions motion;
+        Sweep(Item* o, const std::string& i) : Property("Sweep", o, i) {}
+        float length = 0.25f; ///< fraction of the inner width
+        float passDuration = 1.5f; ///< in seconds
+        Motions motion = WRAP;
 
         Motions StringToMotion(const std::string& motion) const;
         std::string MotionToString(Motions motion) const;
     } sweep{this, "sweep"};
 
-    ProgressBar() : Item("ProgressBar"), ProgressItem("ProgressBar"),
-                    shape(FILL), barMargin(5.0f), segmented(false), numberOfSegments(10), gapBetweenSegments(1.0f) { barColour.SetColour(GREEN); }
+    ProgressBar() : Item("ProgressBar"), ProgressItem("ProgressBar") { barColour.SetColour(GREEN); }
 
     /**
      *  @param shape FILL or SWEEP
@@ -131,7 +130,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    Shapes shape;
+    Shapes shape = FILL;
 
     void DrawProgress() const override;
     void DrawSolid() const;
@@ -154,10 +153,10 @@ protected:
     std::string ShapeToString(Shapes shape) const;
 
 private:
-    float barMargin; ///< distance between the edge of the bar and the filled part
-    bool segmented;
-    int numberOfSegments;
-    float gapBetweenSegments;
+    float barMargin = 5.0f; ///< distance between the edge of the bar and the filled part
+    float gapBetweenSegments = 1.0f;
+    int numberOfSegments = 10;
+    bool segmented = false;
 
     static constexpr float minimumSegmentWidth = 1.0f; ///< in pixels
 };

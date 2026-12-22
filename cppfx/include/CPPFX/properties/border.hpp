@@ -27,7 +27,7 @@ public:
      *  @brief Default constructor.
      *  @details Sets colour to black and thickness to 0, turning off border by default in all items.
      */
-    explicit Border(Item* owner = nullptr, const std::string& ID = "") : Property("Border", owner, ID), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
+    explicit Border(Item* owner = nullptr, const std::string& ID = "") : Property("Border", owner, ID) { colour.SetColour(BLACK); }
 
     /**
      * @brief Sets the thickness value.
@@ -70,8 +70,8 @@ public:
     void DrawMyself(float x, float y, float width, float height) const;
 
 private:
-    float thickness; ///< thickness of the border, radiating outward
     std::function<void(const Border& border, float x, float y, float width, float height)> drawMyself; ///< drawing method
+    float thickness = 0.0f; ///< thickness of the border, radiating outward
 };
 
 }

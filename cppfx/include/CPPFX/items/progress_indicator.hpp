@@ -76,13 +76,12 @@ public:
         }
 
     private:
-        Dots(Item* o, const std::string& i) : Property("Dots", o, i), count(8), size(1.0f / 6.0f), trailLength(std::numeric_limits<int>::max()),
-                                 minimumAlpha(0.15f), revolutionDuration(1.0f) {}
-        int count;
-        float size; ///< fraction of the radius
-        int trailLength;
-        float minimumAlpha;
-        float revolutionDuration; ///< in seconds
+        Dots(Item* o, const std::string& i) : Property("Dots", o, i) {}
+        int count = 8;
+        float size = 1.0f / 6.0f; ///< fraction of the radius
+        int trailLength = std::numeric_limits<int>::max();
+        float minimumAlpha = 0.15f;
+        float revolutionDuration = 1.0f; ///< in seconds
     } dots{this, "dots"};
 
     /**
@@ -113,10 +112,10 @@ public:
         bool operator==(const Arc& other) const { return length == other.length && thickness == other.thickness && revolutionDuration == other.revolutionDuration; }
 
     private:
-        Arc(Item* o, const std::string& i) : Property("Arc", o, i), length(90.0f), thickness(0.2f), revolutionDuration(1.0f) {}
-        float length; ///< in degrees
-        float thickness; ///< fraction of the radius
-        float revolutionDuration; ///< in seconds
+        Arc(Item* o, const std::string& i) : Property("Arc", o, i) {}
+        float length = 90.0f; ///< in degrees
+        float thickness = 0.2f; ///< fraction of the radius
+        float revolutionDuration = 1.0f; ///< in seconds
     } arc{this, "arc"};
 
     /**
@@ -135,12 +134,11 @@ public:
         bool operator==(const Ring& other) const { return thickness == other.thickness; }
 
     private:
-        Ring(Item* o, const std::string& i) : Property("Ring", o, i), thickness(0.2f) {}
-        float thickness; ///< fraction of the radius
+        Ring(Item* o, const std::string& i) : Property("Ring", o, i) {}
+        float thickness = 0.2f; ///< fraction of the radius
     } ring{this, "ring"};
 
-    ProgressIndicator() : Item("ProgressIndicator", 100.0f, 100.0f), Circular(), ProgressItem("ProgressIndicator"),
-                          shape(DOTS), indefiniteShape(DOTS), clockwise(true), startAngle(-90.0f) { trackColour.SetColour(BLANK); }
+    ProgressIndicator() : Item("ProgressIndicator", 100.0f, 100.0f), ProgressItem("ProgressIndicator") { trackColour.SetColour(BLANK); }
 
     /**
      *  @param shape DOTS, ARC, CIRCLE or RING
@@ -190,10 +188,10 @@ public:
     static std::string GetClassID();
 
 protected:
-    Shapes shape;
-    Shapes indefiniteShape; ///< drawn while indefinite if shape can't be
-    bool clockwise;
-    float startAngle; ///< in degrees
+    Shapes shape = DOTS;
+    Shapes indefiniteShape = DOTS; ///< drawn while indefinite if shape can't be
+    float startAngle = -90.0f; ///< in degrees
+    bool clockwise = true;
 
     void DrawProgress() const override;
     void DrawValue() const override; ///< centred on the circle

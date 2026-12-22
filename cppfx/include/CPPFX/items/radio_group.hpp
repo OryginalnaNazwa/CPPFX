@@ -31,7 +31,7 @@ public:
     void GetParts(std::vector<Item*>& out) override; ///< Item's, plus its buttons
 
 
-    RadioGroup() : Item("RadioGroup"), Padded(), vertical(true), buttonMargin(5.0f), groups(1), needsOrdering(false) {colour.SetColour(BLANK);}
+    RadioGroup() : Item("RadioGroup") {colour.SetColour(BLANK);}
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;
@@ -234,11 +234,10 @@ private:
     std::unordered_map<std::string, std::unique_ptr<EmbeddedRadioButton>> buttons; ///< radio buttons
     std::vector<EmbeddedRadioButton*> buttonsInDrawingOrder;
 
-    bool vertical; ///< whether the buttons will be arranged vertically or horizontally
-    float buttonMargin; ///< distance from border to buttons (both x and y)
-    size_t groups; ///< into how many groups will the buttons be divided (columns/rows)
-
-    bool needsOrdering; ///< lazy ordering
+    size_t groups = 1; ///< into how many groups will the buttons be divided (columns/rows)
+    float buttonMargin = 5.0f; ///< distance from border to buttons (both x and y)
+    bool vertical = true; ///< whether the buttons will be arranged vertically or horizontally
+    bool needsOrdering = false; ///< lazy ordering
 
     void UnpressButtons(); ///< unpresses all buttons in the group
 };

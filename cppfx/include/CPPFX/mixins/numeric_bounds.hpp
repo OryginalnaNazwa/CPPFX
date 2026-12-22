@@ -161,13 +161,13 @@ protected:
     /**
      *  @brief Both bounds disabled, upper at 100, lower at 0.
      */
-    NumericBounds() : upperBound(100.0f), lowerBound(0.0f), upperBoundEnabled(false), lowerBoundEnabled(false) {}
+    NumericBounds() = default;
     ~NumericBounds() = default;
 
-    float upperBound;       ///< upper bound, kept while disabled
-    float lowerBound;       ///< lower bound, kept while disabled
-    bool upperBoundEnabled; ///< whether the upper bound is in use
-    bool lowerBoundEnabled; ///< whether the lower bound is in use
+    float upperBound = 100.0f;      ///< upper bound, kept while disabled
+    float lowerBound = 0.0f;        ///< lower bound, kept while disabled
+    bool upperBoundEnabled = false; ///< whether the upper bound is in use
+    bool lowerBoundEnabled = false; ///< whether the lower bound is in use
 
 private:
     /**

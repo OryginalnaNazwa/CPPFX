@@ -257,12 +257,12 @@ public:
     static std::string GetClassID();
 
 protected:
-    explicit TextItem(const std::string& i) : Item(i), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) { font.SetFontSize(height / 4.0f); }
-    TextItem(const std::string& i, float w, float h) : Item(i, w, h), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) {}
+    explicit TextItem(const std::string& i) : Item(i), text(DecodeUtf8(i)), utf8Cache(i) { font.SetFontSize(height / 4.0f); }
+    TextItem(const std::string& i, float w, float h) : Item(i, w, h), text(DecodeUtf8(i)), utf8Cache(i) {}
 
-    float textMargin;                ///< distance from the item's edge to the text, on every side
-    bool expandsToTextAutomatically; ///< whether it expands its dimensions to the text's
-    bool truncates = true;           ///< whether text too long for the box is cut
+    float textMargin = 10.0f;               ///< distance from the item's edge to the text, on every side
+    bool expandsToTextAutomatically = true; ///< whether it expands its dimensions to the text's
+    bool truncates = true;                  ///< whether text too long for the box is cut
 
     /**
      *  @brief Rebuilds the UTF-8 copy of the text.
@@ -285,9 +285,9 @@ private:
         std::string shown;                ///< text as drawn, truncated or not
         Font::LayoutKey font;             ///< font it was measured with
         float x = 0.0f, y = 0.0f, width = 0.0f, height = 0.0f; ///< box
+        Vector2 position{};               ///< top-left of the line box, where DrawTextEx draws
         Alignment::Alignments alignment = Alignment::TOP_LEFT;
         bool truncates = false;
-        Vector2 position{};               ///< top-left of the line box, where DrawTextEx draws
         bool valid = false;
     };
     mutable TextLayout textLayout;

@@ -38,7 +38,7 @@ public:
     Font font{this, "font"};
 
 
-    List() : Item("List"), Padded(), vertical(true) { font.SetFontSize(height / 4); }
+    List() : Item("List") { font.SetFontSize(height / 4); }
 
     void AddItem(const T& item) {
         items.push_back(item);
@@ -196,7 +196,7 @@ private:
     std::vector<T> items; ///< objects in the list
     std::function<std::string(const T&)> displayMethod; ///< how an item is turned into text; if unset, see the class description
 
-    bool vertical; ///< whether the next item in the list will be next to or under the previous one
+    bool vertical = true; ///< whether the next item in the list will be next to or under the previous one
 };
 
 }

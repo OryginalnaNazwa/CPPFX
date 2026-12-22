@@ -39,12 +39,12 @@ public:
     Border showBorder{this, "showBorder"}; ///< border around the shown value
 
     Spinner()
-        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f) {
             font.SetFontSize(height / 2.0f);
             Initialise();
     }
     explicit Spinner(const std::string& /*fxID*/)
-        : Item("Spinner", 200.0f, 100.0f), valueMargin(10.0f), stepValue(1.0f), allowWrap(false) {
+        : Item("Spinner", 200.0f, 100.0f) {
             font.SetFontSize(height / 2.0f);
             Initialise();
     }
@@ -149,10 +149,10 @@ public:
     static std::string GetClassID();
 
 protected:
-    float valueMargin; ///< distance between value and border
+    float valueMargin = 10.0f; ///< distance between value and border
 
-    float stepValue; ///< single press increase/decrease
-    bool allowWrap; ///< causes overflow and underflow of values: max + step = min, min - step = max.
+    float stepValue = 1.0f; ///< single press increase/decrease
+    bool allowWrap = false; ///< causes overflow and underflow of values: max + step = min, min - step = max.
 
     void Initialise(); ///< Sets up buttons
     void Increment(); ///< Goes one step up the grid

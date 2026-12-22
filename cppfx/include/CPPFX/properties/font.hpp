@@ -61,7 +61,7 @@ public:
      *           LATIN_EXTENDED. Does not touch the GPU, so it is safe to
      *           construct before InitWindow.
      */
-    explicit Font(Item* owner = nullptr, const std::string& ID = "") : Property("Font", owner, ID), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
+    explicit Font(Item* owner = nullptr, const std::string& ID = "") : Property("Font", owner, ID) {
         AppendPreset(codepoints, Charset::LATIN_EXTENDED);
         NormaliseCharset(codepoints);
         colour.SetColour(BLACK);
@@ -541,10 +541,10 @@ public:
 private:
     std::shared_ptr<::Font> font;         ///< atlas; null means use the default font
     std::string filePath;                 ///< path stored for LoadFont
-    float fontSize;                       ///< em size; numerator of fontSize / baseSize
-    float spacing;                        ///< horizontal gap; negative means automatic
-    float lineSpacing;                    ///< extra vertical gap between lines
-    int loadSize;                         ///< atlas rasterisation size; 0 means match fontSize
+    float fontSize = 20.0f;               ///< em size; numerator of fontSize / baseSize
+    float spacing = -1.0f;                ///< horizontal gap; negative means automatic
+    float lineSpacing = 0.0f;             ///< extra vertical gap between lines
+    int loadSize = 0;                     ///< atlas rasterisation size; 0 means match fontSize
     std::vector<int> codepoints;          ///< charset baked into the atlas
     mutable std::set<int> warnedCodepoints; ///< deduplicates missing glyph warnings
     std::string loadedFrom;               ///< path the current atlas came from; empty if borrowed

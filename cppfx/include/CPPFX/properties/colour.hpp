@@ -29,7 +29,7 @@ public:
      *  @brief Default constructor.
      *  @details Sets colour as light grey.
      */
-    explicit Colour(Item* owner = nullptr, const std::string& ID = "") : Property("Colour", owner, ID), value(LIGHTGRAY) {}
+    explicit Colour(Item* owner = nullptr, const std::string& ID = "") : Property("Colour", owner, ID) {}
     /**
      *  @brief Constructor for setting the colour by name or literal.
      *  @param colour name of the colour, or a custom literal.
@@ -191,8 +191,8 @@ public:
     void SetAlpha(unsigned char value);
 
 private:
-    Color value;        ///< Raylib's colour
-    bool hex = false;   ///< whether custom literals are reported in hex or dec
+    Color value = LIGHTGRAY; ///< Raylib's colour
+    bool hex = false;        ///< whether custom literals are reported in hex or dec
 
     /// How the literal is laid out: digits per channel, and how many channels.
     struct ColourLayout;

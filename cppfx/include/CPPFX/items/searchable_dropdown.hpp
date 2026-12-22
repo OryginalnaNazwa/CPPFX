@@ -29,7 +29,7 @@ public:
 
     EmbeddedTextField searchArea{this, "searchArea"};
 
-    SearchableDropDown() : Item("SearchableDropDown"), DropDown<std::string>() {
+    SearchableDropDown() : Item("SearchableDropDown") {
         searchArea.ClearText();
         searchArea.SetPromptText("Search");
         searchArea.Hide();
@@ -111,15 +111,15 @@ public:
     static std::string GetClassID();
 
 private:
-     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach searchArea
      /**
       * @brief Decides whether the label (first argument) belongs in the list based on the value of TextField (second argument).
       * @see DefaultSearch
       */
      std::function<bool(const std::string&, const std::string&)> customSearch;
-     std::vector<size_t> filtered;   ///< indices into valuesInOrder
+     std::vector<size_t> filtered; ///< indices into valuesInOrder
      std::string lastQuery;
-     bool filterDirty = true;        ///< set this wherever valuesInOrder changes
+     bool filterDirty = true; ///< set this wherever valuesInOrder changes
+     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach searchArea
 
      void DrawList() const override;
      void DrawFrame() const override;

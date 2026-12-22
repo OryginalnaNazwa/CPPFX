@@ -28,7 +28,7 @@ public:
 
     EmbeddedTextField addArea{this, "addArea"};
 
-    ComboBox() : Item("ComboBox"), DropDown<std::string>() {
+    ComboBox() : Item("ComboBox") {
         addArea.ClearText();
         addArea.SetPromptText("Add new item");
         addArea.Hide();

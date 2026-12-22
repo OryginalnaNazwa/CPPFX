@@ -64,7 +64,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    explicit EmbeddedButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedButton"), Embedded(owner), Button() { ID = id; }
+    explicit EmbeddedButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedButton"), Embedded(owner) { ID = id; }
 };
 
 }

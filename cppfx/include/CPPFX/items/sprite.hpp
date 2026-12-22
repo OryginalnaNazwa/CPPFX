@@ -22,9 +22,7 @@ namespace CPPFX {
 class Sprite : public Item {
 public:
 
-    Sprite() : Item("Sprite"), texture{}, filePath(""),
-                rotation(0.0f), scale(1.0f), xShift(0.0f), yShift(0.0f),
-                textureHasBeenLoaded(false), ownsTexture(false), autoFits(true) {colour.SetColour(WHITE);}
+    Sprite() : Item("Sprite") {colour.SetColour(WHITE);}
 
     ~Sprite() {
         if (textureHasBeenLoaded && ownsTexture) {::UnloadTexture(texture);}
@@ -140,16 +138,16 @@ public:
     static std::string GetClassID();
 
 private:
-    Texture2D texture;
+    Texture2D texture{};
     std::string filePath;
-    float rotation;
-    float scale;
-    float xShift; ///< Texture is drawn at Sprite's (x,y) (top-left corner) - use this to shift the drawing point from there
-    float yShift;
+    float rotation = 0.0f;
+    float scale = 1.0f;
+    float xShift = 0.0f; ///< Texture is drawn at Sprite's (x,y) (top-left corner) - use this to shift the drawing point from there
+    float yShift = 0.0f;
 
-    bool textureHasBeenLoaded;
-    bool ownsTexture;
-    bool autoFits;
+    bool textureHasBeenLoaded = false;
+    bool ownsTexture = false;
+    bool autoFits = true;
 };
 
 }

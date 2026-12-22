@@ -45,7 +45,7 @@ public:
      *  @brief Default constructor
      *  @details Sets alignment to top left.
      */
-    explicit Alignment(Item* owner = nullptr, const std::string& ID = "") : Property("Alignment", owner, ID), alignment(TOP_LEFT) {}
+    explicit Alignment(Item* owner = nullptr, const std::string& ID = "") : Property("Alignment", owner, ID) {}
     /**
      *  @brief Makes Alignment(nullptr) pick the owner constructor rather than the string literal one.
      */
@@ -174,7 +174,7 @@ public:
     static Alignments StringToAlignment(const std::string& alignment);
 
 private:
-    Alignments alignment; ///< current alignment
+    Alignments alignment = TOP_LEFT; ///< current alignment
 };
 
 }

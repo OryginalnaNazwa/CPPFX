@@ -25,7 +25,7 @@ public:
     void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
 
 
-    PressedButton() : Item("PressedButton"), TextItem("PressedButton"), pressedText("Pressed Button") {}
+    PressedButton() : Item("PressedButton"), TextItem("PressedButton") {}
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override;
@@ -41,7 +41,7 @@ public:
     static std::string GetClassID();
 
 private:
-    std::string pressedText; ///< text shown while pressed
+    std::string pressedText = "Pressed Button"; ///< text shown while pressed
 };
 
 }

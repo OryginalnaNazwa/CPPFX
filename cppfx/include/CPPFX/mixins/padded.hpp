@@ -33,10 +33,10 @@ protected:
     /**
      *  @brief Default padding is 10.
      */
-    Padded() : Item(), padding(10.0f) {}
+    Padded() = default;
     ~Padded() = default;
 
-    float padding; ///< distance between children
+    float padding = 10.0f; ///< distance between children
 };
 
 }

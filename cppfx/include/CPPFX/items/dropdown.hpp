@@ -104,8 +104,8 @@ public:
         }
 
         private:
-            Header(Item* o, const std::string& i) : Property("Header", o, i), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
-            float headerDividerThickness;
+            Header(Item* o, const std::string& i) : Property("Header", o, i) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
+            float headerDividerThickness = 10.0f;
             float hoverBlendFactor = 0.5f;
     } header{this, "header"};
 
@@ -169,13 +169,13 @@ public:
         }
 
         private:
-            MenuList(Item* o, const std::string& i) : Property("MenuList", o, i), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
-            float dividerThickness; ///< seam between rows; none after the last one
+            MenuList(Item* o, const std::string& i) : Property("MenuList", o, i) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
+            float dividerThickness = 5.0f; ///< seam between rows; none after the last one
             float listItemHeight = 50.0f;   ///< row height, independent of the header's
             float hoverBlendFactor = 0.5f; ///< used for hover on labels. hoveredColour is treated as base for blend.
     } list{this, "list"};
 
-    DropDown() : Item("DropDown"), TextItem("DropDown"), order(insertion), currentLabel("") {
+    DropDown() : Item("DropDown"), TextItem("DropDown") {
         list.SetItemInListHeight(height);
     }
 
@@ -645,16 +645,16 @@ protected:
     std::unordered_map<std::string, T> values;      ///< source of truth: every label and the value it stands for
     std::vector<std::string> valuesInOrder;         ///< labels as drawn, top to bottom; rebuilt by Sort
     std::vector<std::string> insertionOrder;        ///< labels in the order they arrived, so insertion order survives sorting
-    ORDER order;                                    ///< how valuesInOrder is arranged
-    std::string currentLabel;                       ///< the pick shown in the header; empty means nothing picked yet
-    T currentValue;                                 ///< value behind currentLabel, kept alongside it to avoid a lookup per frame
-    bool dirty = false;                             ///< lazy sorting - set on insert or reorder, consumed by DoPassiveAction
-    std::function<bool(const std::string&, const std::string&)> customSort; ///< comparator for ORDER::custom
-    bool justOpened = false;                        ///< swallows the click that opened the list
     std::unordered_map<std::string, Colour> labelToColour; ///< per-row background overrides; labels absent from here use list.colour
-    bool highlightRows = true; ///< are rows highlighted under hover
+    std::function<bool(const std::string&, const std::string&)> customSort; ///< comparator for ORDER::custom
+    std::string currentLabel;                       ///< the pick shown in the header; empty means nothing picked yet
+    T currentValue{};                               ///< value behind currentLabel, kept alongside it to avoid a lookup per frame
+    ORDER order = insertion;                        ///< how valuesInOrder is arranged
     int hoveredRow = -1;
-    bool highlightHeader = true; ///< is the header highlighted under hover
+    bool dirty = false;                             ///< lazy sorting - set on insert or reorder, consumed by DoPassiveAction
+    bool justOpened = false;                        ///< swallows the click that opened the list
+    bool highlightRows = true;                      ///< are rows highlighted under hover
+    bool highlightHeader = true;                    ///< is the header highlighted under hover
     bool headerHovered = false;
 
     /** @brief Draws the header - background, current pick, and its border. */

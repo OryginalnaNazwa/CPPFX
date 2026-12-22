@@ -49,7 +49,7 @@ protected:
     /**
      *  @param owner composite this widget is part of
      */
-    explicit Embedded(Item* owner = nullptr) : Item(), owner(owner) {}
+    explicit Embedded(Item* owner = nullptr) : owner(owner) {}
     ~Embedded() = default;
 
     Item* owner; ///< composite this widget is part of

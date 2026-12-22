@@ -34,7 +34,7 @@ public:
     OverrideFont promptFont{this, "promptFont"}; ///< font of the prompt text (use if you want different fonts on prompt and text)
     Colour promptColour{this, "promptColour"}; ///< colour of the prompt text
 
-    TextField() : Item("TextField"), TextItem("TextField"), promptText("Text goes here...") {promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
+    TextField() : Item("TextField"), TextItem("TextField") {promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
 
     Callback onSubmit{this, "onSubmit"}; ///< Launches when enter is pressed
 
@@ -103,12 +103,12 @@ public:
     virtual std::string Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const override;
 
 protected:
-    std::string promptText; ///< string displayed when the text is empty
+    std::string promptText = "Text goes here..."; ///< string displayed when the text is empty
+    size_t caretPosition = 0;
+    size_t firstVisible = 0; ///< first character shown while focused - scrolls to keep the caret visible
     float caretShownTime = 0.5f; ///< in seconds
     float caretHiddenTime = 0.5f; ///< in seconds
     float caretSize = 1.0f;
-    size_t caretPosition = 0;
-    size_t firstVisible = 0; ///< first character shown while focused - scrolls to keep the caret visible
     int key_submit = KEY_ENTER; ///< the key that submits and defocuses the field. Default: KEY_ENTER
 
     void GetCallbacks(std::vector<Callback*>& out) override;
@@ -140,7 +140,7 @@ public:
     void DoFocusAction(float dt) override;
 
 protected:
-    explicit EmbeddedTextField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedTextField"), Embedded(owner), TextField() { ID = id; DoNotExpandToTextAutomatically(); }
+    explicit EmbeddedTextField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedTextField"), Embedded(owner) { ID = id; DoNotExpandToTextAutomatically(); }
 };
 
 }

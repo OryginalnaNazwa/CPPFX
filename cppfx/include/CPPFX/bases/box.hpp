@@ -41,8 +41,8 @@ public:
     static std::string GetClassID();
 
 protected:
-    explicit Box(const std::string& i) : Padded(), Container(i)  {}
-    Box(const std::string& i, float w, float h) : Padded(), Container(i, w, h)  {}
+    explicit Box(const std::string& i) : Container(i) {}
+    Box(const std::string& i, float w, float h) : Container(i, w, h) {}
 };
 
 }

@@ -23,7 +23,7 @@ namespace CPPFX {
 class PieChart : public Chart, virtual public Circular, public HasPercentages {
 public:
 
-    PieChart() : Item("PieChart"), Circular(), Chart("PieChart"), HasPercentages(false), showLabels(false) {}
+    PieChart() : Item("PieChart"), Chart("PieChart"), HasPercentages(false) {}
 
     void DoFocusAction(float dt) override;
     void DrawMyself() const override;
@@ -44,7 +44,7 @@ public:
     static std::string GetClassID();
 
 private:
-    bool showLabels;
+    bool showLabels = false;
 };
 
 }

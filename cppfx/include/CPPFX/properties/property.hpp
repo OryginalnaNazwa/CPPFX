@@ -28,7 +28,7 @@ public:
      */
     explicit Property(const std::string& i, Item* o = nullptr, const std::string& id = "") : fxID(i), ID(id), owner(o) {}
 
-    Property(const Property& other) : fxID(other.fxID), ID(other.ID), owner(nullptr) {} ///< copies the settings, without an owner
+    Property(const Property& other) : fxID(other.fxID), ID(other.ID) {} ///< copies the settings, without an owner
     Property& operator=(const Property&) { return *this; } ///< copies the settings, but keeps its own ID and owner
 
     virtual ~Property() = default;
@@ -67,7 +67,7 @@ public:
 protected:
     std::string fxID; ///< internal use ID
     std::string ID; ///< name in the item, for error messages
-    Item* owner; ///< item this property belongs to
+    Item* owner = nullptr; ///< item this property belongs to
 
     std::string Prefix() const; ///< "In ItemFxID itemID in PropertyFxID propertyID: "
     std::string MemberID(const std::string& name) const; ///< ID for a property held by this one, e.g. "font.colour"

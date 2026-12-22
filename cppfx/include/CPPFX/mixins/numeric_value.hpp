@@ -117,10 +117,10 @@ protected:
     /**
      *  @brief Value starts at 0.
      */
-    NumericValue() : value(0.0f) {}
+    NumericValue() = default;
     ~NumericValue() = default;
 
-    float value; ///< the held value, always finite
+    float value = 0.0f; ///< the held value, always finite
 };
 
 }

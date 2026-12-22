@@ -80,12 +80,12 @@ public:
     bool IsDisplayingValue() const;
 
 protected:
-    explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true), value(0.0f), indefinite(true) { font.SetFontSize(height / 4.0f); }
+    explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true) { font.SetFontSize(height / 4.0f); }
 
     int GetFilledCount(int total) const; ///< how many of total parts are filled, never counting one before it's reached
 
-    float value; ///< 0 - 1, kept while indefinite
-    bool indefinite;
+    float value = 0.0f; ///< 0 - 1, kept while indefinite
+    bool indefinite = true;
 
     /** @brief Draws the widget itself, without the percentage. */
     virtual void DrawProgress() const = 0;

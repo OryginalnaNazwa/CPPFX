@@ -59,7 +59,7 @@ public:
     /**
      *  @brief Default constructor for GUI.
      */
-    GUI() : screenBased(false) {}
+    GUI() = default;
 
     /**
      *  @brief Calls Close()
@@ -611,13 +611,17 @@ public:
     bool IsGlobalScreenBased() const;
 
 private:
-    bool screenBased; ///< global flag for whether the items are drawn in screen coordinates or their own
-
     std::unordered_map<std::string, std::unique_ptr<Item>> Items; ///< lookup map by ID
     std::vector<Item*> ItemsInDrawingOrder; ///< items in reverse priority order — back is the highest priority, so that the items with highest priority end up drawn on top
 
     std::unordered_map<std::string, size_t> ItemsCounter; ///< each newly created item increments its counter. Used for auto IDs.
 
+    std::vector<std::string> ArmedCallbacksIDs;
+    std::vector<std::unique_ptr<Item>> graveyard;
+    std::vector<Item*> hits;
+    std::vector<Item*> hovered;  // last frame's hits
+
+    bool screenBased = false; ///< global flag for whether the items are drawn in screen coordinates or their own
     bool needsSorting = false; ///< lazy sort
 
     void HandleNewItems(); ///< disarms their callbacks
@@ -651,11 +655,6 @@ private:
      *  @see GetAutomaticIDPrefix
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
-
-    std::vector<std::string> ArmedCallbacksIDs;
-    std::vector<std::unique_ptr<Item>> graveyard;
-    std::vector<Item*> hits;
-    std::vector<Item*> hovered;  // last frame's hits
 };
 
 }
