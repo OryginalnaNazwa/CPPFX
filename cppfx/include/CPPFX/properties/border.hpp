@@ -21,13 +21,13 @@ namespace CPPFX {
  */
 class Border : public Property {
 public:
-    Colour colour{owner, MemberID("colour")};
+    Colour colour{owner, MemberID("colour")}; ///< black by default
 
     /**
      *  @brief Default constructor.
      *  @details Sets colour to black and thickness to 0, turning off border by default in all items.
      */
-    explicit Border(Item* owner = nullptr, const std::string& ID = "") : Property("Border", owner, ID), thickness(0), drawMyself(nullptr) { colour.SetColour(BLACK); }
+    explicit Border(Item* owner = nullptr, const std::string& ID = "") : Property("Border", owner, ID) { colour.SetColour(BLACK); }
 
     /**
      * @brief Sets the thickness value.
@@ -40,10 +40,6 @@ public:
      *  @returns thickness value.
      */
     float GetThickness() const;
-
-    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
-
-    bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
 
     /**
      *  @brief Sets drawing method to one specified.
@@ -69,9 +65,13 @@ public:
      */
     void DrawMyself(float x, float y, float width, float height) const;
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
+
+    bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
+
 private:
-    float thickness; ///< thickness of the border, radiating outward
     std::function<void(const Border& border, float x, float y, float width, float height)> drawMyself; ///< drawing method
+    float thickness = 0.0f; ///< thickness of the border, radiating outward
 };
 
 }

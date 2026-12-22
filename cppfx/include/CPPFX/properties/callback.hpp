@@ -20,7 +20,29 @@ namespace CPPFX {
  */
 class Callback : public Property {
 public:
-    explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID), armed(false), slot(nullptr) {}
+    /**
+     *  @brief Default constructor. Starts unset.
+     *  @param owner item this callback belongs to
+     *  @param ID name of the callback, e.g. "onClick"
+     */
+    explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID) {}
+
+    /**
+     *  @brief Sets the callback.
+     *  @param func function that callback will call
+     */
+    void Set(const std::function<void()>& func);
+    /**
+     *  @brief Returns current callback
+     *  @returns Function it's calling, empty if unset.
+     */
+    std::function<void()> Get() const;
+    /**
+     *  @brief Checks whether callback's function is set
+     *  @returns true if set
+     */
+    bool IsSet() const;
+    void Clear(); ///< Unsets the callback, leaving it empty
 
     /**
      *  @brief Arms the callback, preparing it for execution later.
@@ -34,33 +56,17 @@ public:
      */
     bool IsArmed() const;
 
-    bool operator==(const Callback& other) const; ///< same slot, as far as Property::IsSameFunction can tell; being armed doesn't count
-
     /**
      *  @brief Tries to execute callback
-     *  @details Does nothing if it's not set or armed.
+     *  @details Disarms it first. Does nothing if it's not set or armed.
      */
     void Do();
-    void Clear(); ///< Unsets the callback, leaving it empty
-    /**
-     *  @brief Sets the callback.
-     *  @param func function that callback will call
-     */
-    void Set(const std::function<void()>& func);
-    /**
-     *  @brief Returns current callback
-     *  @returns Function its calling.
-     */
-    std::function<void()> Get() const;
-    /**
-     *  @brief Checks whether callback's function is set
-     *  @returns true if set
-     */
-    bool IsSet() const;
+
+    bool operator==(const Callback& other) const; ///< same slot, as far as Property::IsSameFunction can tell; being armed doesn't count
 
 private:
-    bool armed; ///< whether it should be called
     std::function<void()> slot; ///< what it will do
+    bool armed = false; ///< whether it should be called
 
     void Execute(); ///< helper for calling, copies the function for safety
 };

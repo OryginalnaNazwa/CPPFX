@@ -22,21 +22,7 @@ namespace CPPFX {
  */
 class TextItem : public virtual Item {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
-
-    Font font{this, "font"};
-
-    /**
-     *  @brief Expands the width and height to accommodate text.
-     *  @details Only grows. Includes the text margin on every side. Calls onResize if the dimensions changed.
-     */
-    virtual void ExpandToText();
-
-    /**
-     *  @brief Expands or shrinks width and height to the text dimensions.
-     *  @details Includes the text margin on every side. Calls onResize if the dimensions changed.
-     */
-    virtual void FitToText();
+    Font font{this, "font"}; ///< font of the text
 
     /**
      *  @brief Sets text
@@ -60,7 +46,59 @@ public:
     virtual bool IsTextEmpty() const;
 
     /**
-     *  @brief Sets the distance between border and text in x axis.
+     *  @brief Inserts a character at a position.
+     *  @details Positions count characters (codepoints), not bytes. Calls onChange.
+     *  @param i position to insert at; Length() appends
+     *  @param cp codepoint to insert
+     *  @throws std::out_of_range if i is greater than Length()
+     */
+    void InsertAt(size_t i, int cp);
+    /**
+     *  @brief Removes the character at a position.
+     *  @details Positions count characters (codepoints), not bytes. Calls onChange
+     *           if a character was removed. Does nothing if index is out of range,
+     *           so RemoveAt(Length() - 1) is safe on empty text.
+     *  @param index position of the character to remove
+     */
+    void RemoveAt(size_t index);
+    /**
+     *  @brief Appends a character to the end of the text.
+     *  @details Calls onChange.
+     *  @param codepoint codepoint to append, e.g. from GetCharPressed()
+     */
+    void AppendAtBack(int codepoint);
+    /**
+     *  @brief Returns the character at a position.
+     *  @param i position, counted in characters (codepoints)
+     *  @returns the codepoint at i
+     *  @throws std::out_of_range if i is not less than Length()
+     */
+    int CharacterAt(size_t i) const;
+    /**
+     *  @brief Returns the characters in [from, to) as UTF-8.
+     *  @details Positions count characters (codepoints), not bytes. to is clamped to Length().
+     *  @param from position of the first character
+     *  @param to one past the position of the last character
+     *  @returns the characters, empty if from is not less than to
+     */
+    std::string StringFromTo(size_t from, size_t to) const;
+    /**
+     *  @brief Returns the number of characters in the text.
+     *  @details Counts codepoints, not bytes - "ąćż" has a length of 3,
+     *           even though its UTF-8 form is 6 bytes.
+     *  @returns number of codepoints
+     */
+    size_t Length() const;
+
+    /**
+     *  @brief Decodes a UTF-8 string into codepoints.
+     *  @param utf8 UTF-8 encoded text
+     *  @returns one element per codepoint
+     */
+    static std::u32string DecodeUtf8(const std::string& utf8);
+
+    /**
+     *  @brief Sets the distance between the item's edge and the text, on every side.
      *  @details Expands the item if it expands to text automatically.
      *  @param margin new value
      *  @throws std::invalid_argument if margin is negative.
@@ -71,6 +109,17 @@ public:
      *  @returns text margin
      */
     virtual float GetTextMargin() const;
+
+    /**
+     *  @brief Expands the width and height to accommodate text.
+     *  @details Only grows. Includes the text margin on every side. Calls onResize if the dimensions changed.
+     */
+    virtual void ExpandToText();
+    /**
+     *  @brief Expands or shrinks width and height to the text dimensions.
+     *  @details Includes the text margin on every side. Calls onResize if the dimensions changed.
+     */
+    virtual void FitToText();
 
     /**
      *  @brief Makes the item grow to fit its text whenever the text or text margin changes.
@@ -92,63 +141,6 @@ public:
      *  @returns true if expanding automatically
      */
     bool IsExpandingToTextAutomatically() const;
-
-    /**
-     *  @brief Draws text aligned within an arbitrary box.
-     *  @details The raw version: everything is a parameter. Truncates first if
-     *           the item truncates, so what gets measured for placement is what
-     *           actually gets drawn. Use it for text outside the item's own
-     *           bounds, such as CheckBox labels.
-     *
-     *           Alignment is a parameter rather than a member because it means
-     *           different things in different widgets - within the box for a
-     *           Label, but which side of the box for a CheckBox.
-     *  @param alignment where to place the text within the box
-     *  @param text text to draw
-     *  @param font font to draw it with
-     *  @param x left edge of the box
-     *  @param y top edge of the box
-     *  @param width width of the box
-     *  @param height height of the box
-     *           The layout is kept between frames and only redone when the
-     *           text, font, box, alignment or truncation changes, so
-     *           Truncate overrides should depend only on their arguments.
-     *  @param tint colour of the text
-     *  @returns The string actually drawn, truncated or not. Valid until the
-     *           next DrawAlignedText call on this item.
-     *  @see Alignment::GetAlignedXY
-     *  @see Font::DrawTextAt
-     */
-    virtual const std::string& DrawAlignedText(const Alignment& alignment,
-                                               const std::string& text, const CPPFX::Font& font,
-                                               float x, float y, float width, float height, Color tint) const;
-    virtual const std::string& DrawAlignedText(const Alignment& alignment,
-                                               const std::string& text, const CPPFX::Font& font,
-                                               float x, float y, float width, float height) const;
-    /**
-     *  @brief Draws given text within this item's box.
-     *  @details For a second text and font, such as TextField's prompt.
-     *  @param alignment where to place the text within the box
-     *  @param text text to draw
-     *  @param font font to draw it with
-     *  @returns The string actually drawn, truncated or not.
-     */
-    virtual const std::string& DrawAlignedText(const Alignment& alignment,
-                                               const std::string& text, const CPPFX::Font& font) const;
-    /**
-     *  @overload
-     *  @brief Draws this item's text within an arbitrary box.
-     */
-    virtual const std::string& DrawAlignedText(const Alignment& alignment,
-                                               float x, float y, float width, float height) const;
-    /**
-     *  @brief Draws this item's text within its own box.
-     *  @details The usual one. Box is the item's anchors and dimensions, minus
-     *           text margin on every side.
-     *  @param alignment where to place the text within the box
-     *  @returns The string actually drawn, truncated or not.
-     */
-    virtual const std::string& DrawAlignedText(const Alignment& alignment) const;
 
     /**
      *  @brief Makes the item cut text too long for its box.
@@ -185,71 +177,93 @@ public:
     virtual std::string Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const;
     /**
      *  @brief Cuts text to fit this item's box.
+     *  @param text text to cut
      *  @param font font it will be drawn with
+     *  @returns The text, cut if it did not fit.
      */
     virtual std::string Truncate(const std::string& text, const CPPFX::Font& font) const;
     /**
      *  @brief Cuts text to fit a width, using this item's font.
+     *  @param text text to cut
      *  @param maxWidth width to fit into
+     *  @returns The text, cut if it did not fit.
      */
     virtual std::string Truncate(const std::string& text, float maxWidth) const;
     /**
      *  @brief Cuts text to fit this item's box, using this item's font.
+     *  @param text text to cut
+     *  @returns The text, cut if it did not fit.
      */
     virtual std::string Truncate(const std::string& text) const;
     /**
      *  @brief Cuts this item's own text to fit its own box.
+     *  @returns The text, cut if it did not fit.
      */
     virtual std::string Truncate() const; // optional overflow message?
 
     /**
-     *  @brief Inserts a character at a position.
-     *  @details Positions count characters (codepoints), not bytes. Calls onChange.
-     *  @param i position to insert at; Length() appends
-     *  @param cp codepoint to insert
-     *  @throws std::out_of_range if i is greater than Length()
+     *  @brief Draws text aligned within an arbitrary box.
+     *  @details The raw version: everything is a parameter. Truncates first if
+     *           the item truncates, so what gets measured for placement is what
+     *           actually gets drawn. Use it for text outside the item's own
+     *           bounds, such as CheckBox labels.
+     *
+     *           Alignment is a parameter rather than a member because it means
+     *           different things in different widgets - within the box for a
+     *           Label, but which side of the box for a CheckBox.
+     *
+     *           The layout is kept between frames and only redone when the
+     *           text, font, box, alignment or truncation changes, so
+     *           Truncate overrides should depend only on their arguments.
+     *  @param alignment where to place the text within the box
+     *  @param text text to draw
+     *  @param font font to draw it with
+     *  @param x left edge of the box
+     *  @param y top edge of the box
+     *  @param width width of the box
+     *  @param height height of the box
+     *  @param tint colour of the text
+     *  @returns The string actually drawn, truncated or not. Valid until the
+     *           next DrawAlignedText call on this item.
+     *  @see Alignment::GetAlignedXY
+     *  @see Font::DrawTextAt
      */
-    void InsertAt(size_t i, int cp);
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font,
+                                               float x, float y, float width, float height, Color tint) const;
     /**
-     *  @brief Removes the character at a position.
-     *  @details Positions count characters (codepoints), not bytes. Calls onChange
-     *           if a character was removed. Does nothing if index is out of range,
-     *           so RemoveAt(Length() - 1) is safe on empty text.
-     *  @param index position of the character to remove
+     *  @overload
+     *  @brief Draws text within an arbitrary box, in the font's colour.
      */
-    void RemoveAt(size_t index);
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font,
+                                               float x, float y, float width, float height) const;
     /**
-     *  @brief Returns the character at a position.
-     *  @param i position, counted in characters (codepoints)
-     *  @returns the codepoint at i
-     *  @throws std::out_of_range if i is not less than Length()
+     *  @brief Draws given text within this item's box.
+     *  @details For a second text and font, such as TextField's prompt.
+     *  @param alignment where to place the text within the box
+     *  @param text text to draw
+     *  @param font font to draw it with
+     *  @returns The string actually drawn, truncated or not.
      */
-    int CharacterAt(size_t i) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font) const;
     /**
-     *  @brief Returns the number of characters in the text.
-     *  @details Counts codepoints, not bytes - "ąćż" has a length of 3,
-     *           even though its UTF-8 form is 6 bytes.
-     *  @returns number of codepoints
+     *  @overload
+     *  @brief Draws this item's text within an arbitrary box.
      */
-    size_t Length() const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               float x, float y, float width, float height) const;
     /**
-     *  @brief Appends a character to the end of the text.
-     *  @details Calls onChange.
-     *  @param codepoint codepoint to append, e.g. from GetCharPressed()
+     *  @brief Draws this item's text within its own box.
+     *  @details The usual one. Box is the item's anchors and dimensions, minus
+     *           text margin on every side.
+     *  @param alignment where to place the text within the box
+     *  @returns The string actually drawn, truncated or not.
      */
-    void AppendAtBack(int codepoint);
-    /**
-     *  @brief Returns the characters in [from, to) as UTF-8.
-     *  @details Positions count characters (codepoints), not bytes. to is clamped to Length().
-     */
-    std::string StringFromTo(size_t from, size_t to) const;
+    virtual const std::string& DrawAlignedText(const Alignment& alignment) const;
 
-    /**
-     *  @brief Decodes a UTF-8 string into codepoints.
-     *  @param utf8 UTF-8 encoded text
-     *  @returns one element per codepoint
-     */
-    static std::u32string DecodeUtf8(const std::string& utf8);
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
 
     /**
      *  @see Item::GetClassID()
@@ -257,12 +271,23 @@ public:
     static std::string GetClassID();
 
 protected:
-    explicit TextItem(const std::string& i) : Item(i), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) { font.SetFontSize(height / 4.0f); }
-    TextItem(const std::string& i, float w, float h) : Item(i, w, h), textMargin(10.0f), expandsToTextAutomatically(true), text(DecodeUtf8(i)), utf8Cache(i) {}
+    /**
+     *  @brief Constructor for derived text widgets.
+     *  @details Sets font size to a quarter of the height.
+     *  @param i fxID of the new item, also its initial text
+     */
+    explicit TextItem(const std::string& i) : Item(i), text(DecodeUtf8(i)), utf8Cache(i) { font.SetFontSize(height / 4.0f); }
+    /**
+     *  @brief Constructor for derived text widgets with different dimensions than the default ones.
+     *  @param i fxID of the new item, also its initial text
+     *  @param w width
+     *  @param h height
+     */
+    TextItem(const std::string& i, float w, float h) : Item(i, w, h), text(DecodeUtf8(i)), utf8Cache(i) {}
 
-    float textMargin;                ///< distance from the item's edge to the text, on every side
-    bool expandsToTextAutomatically; ///< whether it expands its dimensions to the text's
-    bool truncates = true;           ///< whether text too long for the box is cut
+    float textMargin = 10.0f;               ///< distance from the item's edge to the text, on every side
+    bool expandsToTextAutomatically = true; ///< whether it expands its dimensions to the text's
+    bool truncates = true;                  ///< whether text too long for the box is cut
 
     /**
      *  @brief Rebuilds the UTF-8 copy of the text.
@@ -284,13 +309,13 @@ private:
         std::string text;                 ///< text as given
         std::string shown;                ///< text as drawn, truncated or not
         Font::LayoutKey font;             ///< font it was measured with
-        float x = 0.0f, y = 0.0f, width = 0.0f, height = 0.0f; ///< box
-        Alignment::Alignments alignment = Alignment::TOP_LEFT;
-        bool truncates = false;
+        float x = 0.0f, y = 0.0f, width = 0.0f, height = 0.0f; ///< box it was placed in
         Vector2 position{};               ///< top-left of the line box, where DrawTextEx draws
-        bool valid = false;
+        Alignment::Alignments alignment = Alignment::TOP_LEFT; ///< alignment it was placed with
+        bool truncates = false;           ///< whether it was allowed to cut the text
+        bool valid = false;               ///< false until something was laid out with a usable font
     };
-    mutable TextLayout textLayout;
+    mutable TextLayout textLayout; ///< kept between frames, see TextLayout
 };
 
 }

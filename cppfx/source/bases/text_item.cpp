@@ -6,39 +6,6 @@
 
 using namespace CPPFX;
 
-std::string TextItem::Truncate(const std::string& text, const Font& font,
-                               float maxWidth) const {
-    return font.Truncate(text, maxWidth); // customizable truncation mark?
-}
-
-std::string TextItem::Truncate(const std::string& text, const Font& font) const {
-    return Truncate(text, font, GetWidth() - (2.0f * textMargin));
-}
-
-std::string TextItem::Truncate(const std::string& text, float maxWidth) const {
-    return Truncate(text, font, maxWidth);
-}
-
-std::string TextItem::Truncate(const std::string& text) const {
-    return Truncate(text, font);
-}
-
-std::string TextItem::Truncate() const {
-    return Truncate(utf8Cache, font);
-}
-
-void TextItem::ExpandToText() {
-    const Vector2 ink = font.GetInkSize(utf8Cache);
-    if (ink.x + (2.0f * textMargin) > width) SetWidth(ink.x + (2.0f * textMargin));
-    if (ink.y + (2.0f * textMargin) > height) SetHeight(ink.y + (2.0f * textMargin));
-}
-
-void TextItem::FitToText() {
-    const Vector2 ink = font.GetInkSize(utf8Cache);
-    SetWidth(ink.x + (2.0f * textMargin));
-    SetHeight(ink.y + (2.0f * textMargin));
-}
-
 void TextItem::SetText(const std::string& utf8) {
     std::u32string decoded = DecodeUtf8(utf8);
     if (decoded != text) {
@@ -63,6 +30,51 @@ bool TextItem::IsTextEmpty() const {
     return text.empty();
 }
 
+void TextItem::InsertAt(size_t i, int cp)  {
+    text.insert(i, 1, (char32_t)cp);
+    SyncUtf8();
+    onChange.Arm();
+    if (expandsToTextAutomatically) ExpandToText();
+}
+
+void TextItem::RemoveAt(size_t index) {
+    if (index >= text.size()) return;
+    text.erase(index, 1);
+    SyncUtf8();
+    onChange.Arm();
+}
+
+void TextItem::AppendAtBack(int codepoint) {
+    text.push_back((char32_t)codepoint);
+    SyncUtf8();
+    onChange.Arm();
+    if (expandsToTextAutomatically) ExpandToText();
+}
+
+int TextItem::CharacterAt(size_t i) const {
+    return (int)text.at(i);
+}
+
+std::string TextItem::StringFromTo(size_t from, size_t to) const {
+    to = std::min(to, text.size());
+    std::string out;
+    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)text[i]);
+    return out;
+}
+
+size_t TextItem::Length() const { return text.size(); }  // codepoints, not bytes
+
+std::u32string TextItem::DecodeUtf8(const std::string& utf8) {
+    std::u32string decoded;
+    const char* p = utf8.c_str();
+    while (*p) {
+        int size = 0;
+        decoded.push_back((char32_t)GetCodepointNext(p, &size));
+        p += size;
+    }
+    return decoded;
+}
+
 void TextItem::SetTextMargin(float margin) {
     if (margin < 0.0f) {
         CPPFX_THROW(std::invalid_argument, "Negative text margin.");
@@ -72,6 +84,18 @@ void TextItem::SetTextMargin(float margin) {
 
 float TextItem::GetTextMargin() const {
     return textMargin;
+}
+
+void TextItem::ExpandToText() {
+    const Vector2 ink = font.GetInkSize(utf8Cache);
+    if (ink.x + (2.0f * textMargin) > width) SetWidth(ink.x + (2.0f * textMargin));
+    if (ink.y + (2.0f * textMargin) > height) SetHeight(ink.y + (2.0f * textMargin));
+}
+
+void TextItem::FitToText() {
+    const Vector2 ink = font.GetInkSize(utf8Cache);
+    SetWidth(ink.x + (2.0f * textMargin));
+    SetHeight(ink.y + (2.0f * textMargin));
 }
 
 void TextItem::ExpandToTextAutomatically() {
@@ -88,6 +112,43 @@ void TextItem::ShouldExpandToTextAutomatically(bool should) {
 
 bool TextItem::IsExpandingToTextAutomatically() const {
     return expandsToTextAutomatically;
+}
+
+void TextItem::DoTruncate() {
+    truncates = true;
+}
+
+void TextItem::DoNotTruncate() {
+    truncates = false;
+}
+
+void TextItem::DoTruncation(bool doTruncation) {
+    truncates = doTruncation;
+}
+
+bool TextItem::DoesTruncate() const {
+    return truncates;
+}
+
+std::string TextItem::Truncate(const std::string& text, const Font& font,
+                               float maxWidth) const {
+    return font.Truncate(text, maxWidth); // customizable truncation mark?
+}
+
+std::string TextItem::Truncate(const std::string& text, const Font& font) const {
+    return Truncate(text, font, GetWidth() - (2.0f * textMargin));
+}
+
+std::string TextItem::Truncate(const std::string& text, float maxWidth) const {
+    return Truncate(text, font, maxWidth);
+}
+
+std::string TextItem::Truncate(const std::string& text) const {
+    return Truncate(text, font);
+}
+
+std::string TextItem::Truncate() const {
+    return Truncate(utf8Cache, font);
 }
 
 const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
@@ -137,77 +198,16 @@ const std::string& TextItem::DrawAlignedText(const Alignment& alignment) const {
     return DrawAlignedText(alignment, utf8Cache, font);
 }
 
-void TextItem::DoTruncate() {
-    truncates = true;
-}
-
-void TextItem::DoNotTruncate() {
-    truncates = false;
-}
-
-void TextItem::DoTruncation(bool doTruncation) {
-    truncates = doTruncation;
-}
-
-bool TextItem::DoesTruncate() const {
-    return truncates;
+void TextItem::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&font});
 }
 
 std::string TextItem::GetClassID() {
     return "TextItem";
 }
 
-void TextItem::InsertAt(size_t i, int cp)  {
-    text.insert(i, 1, (char32_t)cp);
-    SyncUtf8();
-    onChange.Arm();
-    if (expandsToTextAutomatically) ExpandToText();
-}
-
-void TextItem::RemoveAt(size_t index) {
-    if (index >= text.size()) return;
-    text.erase(index, 1);
-    SyncUtf8();
-    onChange.Arm();
-}
-
-int TextItem::CharacterAt(size_t i) const {
-    return (int)text.at(i);
-}
-
-size_t TextItem::Length() const { return text.size(); }  // codepoints, not bytes
-
-void TextItem::AppendAtBack(int codepoint) {
-    text.push_back((char32_t)codepoint);
-    SyncUtf8();
-    onChange.Arm();
-    if (expandsToTextAutomatically) ExpandToText();
-}
-
-std::string TextItem::StringFromTo(size_t from, size_t to) const {
-    to = std::min(to, text.size());
-    std::string out;
-    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)text[i]);
-    return out;
-}
-
-std::u32string TextItem::DecodeUtf8(const std::string& utf8) {
-    std::u32string decoded;
-    const char* p = utf8.c_str();
-    while (*p) {
-        int size = 0;
-        decoded.push_back((char32_t)GetCodepointNext(p, &size));
-        p += size;
-    }
-    return decoded;
-}
-
 void TextItem::SyncUtf8() {
     utf8Cache.clear();
     for (char32_t cp : text) Font::AppendCodepoint(utf8Cache, cp);
-}
-
-void TextItem::GetProperties(std::vector<Property*>& out) {
-    Item::GetProperties(out);
-    out.insert(out.end(), {&font});
 }

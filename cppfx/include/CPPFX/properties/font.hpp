@@ -38,7 +38,7 @@ namespace CPPFX {
  */
 class Font : public Property {
 public:
-    Colour colour{owner, MemberID("colour")};
+    Colour colour{owner, MemberID("colour")}; ///< tint of the text, black by default
 
     /**
      *  @enum Charset
@@ -56,12 +56,26 @@ public:
     };
 
     /**
+     *  @brief Everything text measurement depends on.
+     *  @details Two fonts with equal keys measure any text the same, so a
+     *           widget can keep a layout until its font's key changes.
+     */
+    struct LayoutKey {
+        unsigned long long atlas = 0; ///< which atlas; 0 is raylib's default font
+        float size = 0.0f;            ///< font size
+        float spacing = 0.0f;         ///< resolved horizontal spacing
+        float lineSpacing = 0.0f;     ///< extra gap between lines
+        bool drawable = false;        ///< false before InitWindow, when measuring gives 0
+        bool operator==(const LayoutKey&) const = default;
+    };
+
+    /**
      *  @brief Default constructor.
      *  @details Sets font's size to 20, colour to black and charset to
      *           LATIN_EXTENDED. Does not touch the GPU, so it is safe to
      *           construct before InitWindow.
      */
-    explicit Font(Item* owner = nullptr, const std::string& ID = "") : Property("Font", owner, ID), fontSize(20.0f), spacing(-1.0f), lineSpacing(0.0f), loadSize(0) {
+    explicit Font(Item* owner = nullptr, const std::string& ID = "") : Property("Font", owner, ID) {
         AppendPreset(codepoints, Charset::LATIN_EXTENDED);
         NormaliseCharset(codepoints);
         colour.SetColour(BLACK);
@@ -146,6 +160,15 @@ public:
      */
     void UnloadFont();
     /**
+     *  @brief Gets the path the current atlas was loaded from.
+     *  @details Empty when the default font is in use or the atlas was
+     *           borrowed via SetFont. Unlike GetFilePath this reflects what
+     *           is loaded, not what would load next.
+     *  @returns path of the loaded file
+     */
+    const std::string& GetLoadedPath() const;
+
+    /**
      *  @brief Checks if a font has been loaded and is valid.
      *  @returns true if this Font holds a valid atlas. False means the default
      *           font is in use, which still draws.
@@ -163,6 +186,13 @@ public:
      *  @returns Reference count.
      */
     long GetShareCount() const;
+    /**
+     *  @brief Checks whether both fonts draw from the same atlas.
+     *  @details Two fonts using the default font share it too.
+     *  @param other the font to compare against
+     *  @returns true if they share an atlas
+     */
+    bool IsSharingAtlas(const Font& other) const;
 
     /**
      *  @brief Sets the font from an already loaded raylib font.
@@ -248,6 +278,10 @@ public:
      *         fontSize apart
      */
     void SetLineSpacing(float spacing);
+    /**
+     *  @brief Gets the extra vertical gap between lines.
+     *  @returns Extra pixels between lines.
+     */
     float GetLineSpacing() const;
 
     /**
@@ -256,11 +290,6 @@ public:
      *  @param preset the preset to use
      */
     void SetCharset(Charset preset);
-    /**
-     *  @brief Adds a preset to the current charset.
-     *  @details Reloads the font if one is already loaded from a path.
-     */
-    void AddCharset(Charset preset);
     /**
      *  @brief Sets the charset from a sample of text.
      *  @details Every distinct character in the sample is baked into the atlas,
@@ -280,8 +309,15 @@ public:
      */
     void SetCharset(const std::vector<int>& codepoints);
     /**
+     *  @brief Adds a preset to the current charset.
+     *  @details Reloads the font if one is already loaded from a path.
+     *  @param preset the preset to add
+     */
+    void AddCharset(Charset preset);
+    /**
      *  @brief Adds a sample of text to the current charset.
      *  @details Reloads the font if one is already loaded from a path.
+     *  @param sampleText text containing the characters to add
      *  @throws std::invalid_argument if sampleText is empty
      */
     void AddCharset(const std::string& sampleText);
@@ -369,21 +405,6 @@ public:
                      Vector2 origin, float rotation) const;
 
     /**
-     *  @brief Gets the height of the visible text.
-     *  @details Cap height for a single line; each further line adds a line box.
-     *  @param text text to measure
-     *  @returns Ink height in pixels.
-     */
-    float GetInkHeight(const std::string& text) const;
-    /**
-     *  @brief Gets the visible size of the text.
-     *  @details Width as measured, height from GetInkHeight rather than the
-     *           line box, so alignment centres what a reader actually sees.
-     *  @param text text to measure
-     *  @returns Ink width and height in pixels.
-     */
-    Vector2 GetInkSize(const std::string& text) const;
-    /**
      *  @brief Draws text anchored by the top-left of its visible ink.
      *  @details Unlike DrawText, which anchors the line box, this compensates
      *           for the empty space above the capitals. Pair it with
@@ -398,77 +419,6 @@ public:
      */
     void DrawTextAt(const std::string& text, Vector2 inkTopLeft,
                     Color tint) const;
-
-    /**
-     *  @brief Measures text with this font.
-     *  @details Wrapper over MeasureTextEx. Returns {0, 0} before InitWindow.
-     *  @param text text to measure
-     *  @returns Width and line box height in pixels.
-     *  @see ::MeasureTextEx
-     */
-    Vector2 MeasureText(const std::string& text) const;
-    /**
-     *  @brief Measures the width of the text.
-     *  @see MeasureText
-     */
-    float MeasureTextWidth(const std::string& text) const;
-    /**
-     *  @brief Measures the line box height of the text.
-     *  @details Equals font size for single line text, and grows by
-     *           fontSize + lineSpacing per newline.
-     */
-    float MeasureTextHeight(const std::string& text) const;
-    /**
-     *  @brief Cuts text to fit a width, ending it with an ellipsis.
-     *  @details Keeps whole codepoints, so multi-byte characters are never
-     *           split. Measures the same way as MeasureText, in one pass.
-     *  @param text text to cut
-     *  @param maxWidth width to fit into
-     *  @returns The text unchanged if it fits, otherwise the longest start of
-     *           it that fits with "..." after it. Just "..." if nothing does.
-     */
-    std::string Truncate(const std::string& text, float maxWidth) const;
-
-    /**
-     *  @brief Gets the ink height of a capital letter.
-     *  @details Unlike font size, this is what a reader actually sees. Font
-     *           size is the em box, which includes empty descender space.
-     *           Returns 0 before InitWindow.
-     *  @returns Height of 'H' in pixels at the current font size.
-     */
-    float GetCapHeight() const;
-    /**
-     *  @brief Gets the distance from the top of the line box down to the top
-     *         of a capital letter.
-     */
-    float GetCapOffset() const;
-    /**
-     *  @brief Gets the y offset that optically centres one line of text.
-     *  @details Centres the visible ink rather than the line box, so text does
-     *           not sit high once a real font is loaded. Use it as
-     *           font.DrawText(t, x, yAnchor + font.GetVerticalCentreOffset(height)).
-     *  @param boxHeight height of the box to centre within
-     *  @returns Offset from the top of the box.
-     */
-    float GetVerticalCentreOffset(float boxHeight) const;
-
-    /**
-     *  @brief Appends a Unicode codepoint to a UTF-8 string.
-     *  @details Wrapper over raylib's CodepointToUTF8. Use this instead of casting
-     *           to char - a cast truncates anything above U+007F, so 'ż' becomes
-     *           '|'.
-     *  @param text string to append to
-     *  @param codepoint Unicode codepoint, e.g. as returned by GetCharPressed
-     *  @see ::CodepointToUTF8
-     */
-    static void AppendCodepoint(std::string& text, int codepoint);
-
-    /**
-     *  @brief Removes the last whole character from a UTF-8 string.
-     *  @details Strips continuation bytes before the lead byte, so one call removes
-     *           one visible character rather than one byte. Safe on empty strings.
-     */
-    static void PopBackCodepoint(std::string& text);
 
     /**
      *  @brief Draws text aligned within a box.
@@ -493,44 +443,112 @@ public:
                      float x, float y, float width, float height,
                      Color tint) const;
 
-    /// True when this font can actually be measured and drawn.
-    static bool IsDrawable(const ::Font& f);
+    /**
+     *  @brief Measures text with this font.
+     *  @details Wrapper over MeasureTextEx. Returns {0, 0} before InitWindow.
+     *  @param text text to measure
+     *  @returns Width and line box height in pixels.
+     *  @see ::MeasureTextEx
+     */
+    Vector2 MeasureText(const std::string& text) const;
+    /**
+     *  @brief Measures the width of the text.
+     *  @param text text to measure
+     *  @returns Width in pixels.
+     *  @see MeasureText
+     */
+    float MeasureTextWidth(const std::string& text) const;
+    /**
+     *  @brief Measures the line box height of the text.
+     *  @details Equals font size for single line text, and grows by
+     *           fontSize + lineSpacing per newline.
+     *  @param text text to measure
+     *  @returns Height in pixels.
+     */
+    float MeasureTextHeight(const std::string& text) const;
 
     /**
-     *  @brief Everything text measurement depends on.
-     *  @details Two fonts with equal keys measure any text the same, so a
-     *           widget can keep a layout until its font's key changes.
+     *  @brief Gets the height of the visible text.
+     *  @details Cap height for a single line; each further line adds a line box.
+     *  @param text text to measure
+     *  @returns Ink height in pixels.
      */
-    struct LayoutKey {
-        unsigned long long atlas = 0; ///< which atlas; 0 is raylib's default font
-        float size = 0.0f;            ///< font size
-        float spacing = 0.0f;         ///< resolved horizontal spacing
-        float lineSpacing = 0.0f;     ///< extra gap between lines
-        bool drawable = false;        ///< false before InitWindow, when measuring gives 0
-        bool operator==(const LayoutKey&) const = default;
-    };
+    float GetInkHeight(const std::string& text) const;
+    /**
+     *  @brief Gets the visible size of the text.
+     *  @details Width as measured, height from GetInkHeight rather than the
+     *           line box, so alignment centres what a reader actually sees.
+     *  @param text text to measure
+     *  @returns Ink width and height in pixels.
+     */
+    Vector2 GetInkSize(const std::string& text) const;
+
+    /**
+     *  @brief Gets the ink height of a capital letter.
+     *  @details Unlike font size, this is what a reader actually sees. Font
+     *           size is the em box, which includes empty descender space.
+     *           Returns 0 before InitWindow.
+     *  @returns Height of 'H' in pixels at the current font size.
+     */
+    float GetCapHeight() const;
+    /**
+     *  @brief Gets the distance from the top of the line box down to the top
+     *         of a capital letter.
+     *  @returns Distance in pixels at the current font size, 0 before InitWindow.
+     */
+    float GetCapOffset() const;
+    /**
+     *  @brief Gets the y offset that optically centres one line of text.
+     *  @details Centres the visible ink rather than the line box, so text does
+     *           not sit high once a real font is loaded. Use it as
+     *           font.DrawText(t, x, yAnchor + font.GetVerticalCentreOffset(height)).
+     *  @param boxHeight height of the box to centre within
+     *  @returns Offset from the top of the box.
+     */
+    float GetVerticalCentreOffset(float boxHeight) const;
+
+    /**
+     *  @brief Cuts text to fit a width, ending it with an ellipsis.
+     *  @details Keeps whole codepoints, so multi-byte characters are never
+     *           split. Measures the same way as MeasureText, in one pass.
+     *  @param text text to cut
+     *  @param maxWidth width to fit into
+     *  @returns The text unchanged if it fits, otherwise the longest start of
+     *           it that fits with "..." after it. Just "..." if nothing does.
+     */
+    std::string Truncate(const std::string& text, float maxWidth) const;
+
     /**
      *  @brief Gets the current layout key.
+     *  @returns key of this font as it is now
      *  @see LayoutKey
      */
     LayoutKey GetLayoutKey() const;
 
-    /**
-     *  @brief Gets the path the current atlas was loaded from.
-     *  @details Empty when the default font is in use or the atlas was
-     *           borrowed via SetFont. Unlike GetFilePath this reflects what
-     *           is loaded, not what would load next.
-     */
-    const std::string& GetLoadedPath() const;
+    /// True when this font can actually be measured and drawn.
+    static bool IsDrawable(const ::Font& f);
 
     /**
-     *  @brief Checks whether both fonts draw from the same atlas.
-     *  @details Two fonts using the default font share it too.
-     *  @returns true if they share an atlas
+     *  @brief Appends a Unicode codepoint to a UTF-8 string.
+     *  @details Wrapper over raylib's CodepointToUTF8. Use this instead of casting
+     *           to char - a cast truncates anything above U+007F, so 'ż' becomes
+     *           '|'.
+     *  @param text string to append to
+     *  @param codepoint Unicode codepoint, e.g. as returned by GetCharPressed
+     *  @see ::CodepointToUTF8
      */
-    bool IsSharingAtlas(const Font& other) const;
+    static void AppendCodepoint(std::string& text, int codepoint);
+
+    /**
+     *  @brief Removes the last whole character from a UTF-8 string.
+     *  @details Strips continuation bytes before the lead byte, so one call removes
+     *           one visible character rather than one byte. Safe on empty strings.
+     *  @param text string to remove from
+     */
+    static void PopBackCodepoint(std::string& text);
 
     void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
+
     /**
      *  @brief Same settings, colour and loaded font.
      *  @details Fonts loaded from the same path are equal even with separate atlases. Borrowed fonts
@@ -541,10 +559,10 @@ public:
 private:
     std::shared_ptr<::Font> font;         ///< atlas; null means use the default font
     std::string filePath;                 ///< path stored for LoadFont
-    float fontSize;                       ///< em size; numerator of fontSize / baseSize
-    float spacing;                        ///< horizontal gap; negative means automatic
-    float lineSpacing;                    ///< extra vertical gap between lines
-    int loadSize;                         ///< atlas rasterisation size; 0 means match fontSize
+    float fontSize = 20.0f;               ///< em size; numerator of fontSize / baseSize
+    float spacing = -1.0f;                ///< horizontal gap; negative means automatic
+    float lineSpacing = 0.0f;             ///< extra vertical gap between lines
+    int loadSize = 0;                     ///< atlas rasterisation size; 0 means match fontSize
     std::vector<int> codepoints;          ///< charset baked into the atlas
     mutable std::set<int> warnedCodepoints; ///< deduplicates missing glyph warnings
     std::string loadedFrom;               ///< path the current atlas came from; empty if borrowed
@@ -570,6 +588,7 @@ private:
      *  @brief Reloads the atlas if this Font owns one loaded from a path.
      */
     void ReloadIfLoaded();
+
     /**
      *  @brief Appends the codepoints of a preset to a vector.
      */
@@ -593,28 +612,26 @@ private:
 /**
  *  @brief Non-default font
  *  @details Holds either a Font or nothing. When unset, the widget's default
- *           font applies. Every method other than SetFont(const Font&),
- *           IsOverridden and ClearOverride throws std::logic_error when no
- *           font is set - check IsOverridden() first.
+ *           font applies. Only methods that supply a font (SetFont, SetFilePath,
+ *           LoadFont(fileName)) set it. IsOverridden, ClearOverride, GetOr and
+ *           operator== work either way. Everything else throws std::logic_error
+ *           when no font is set - check IsOverridden() first.
  *  @see CPPFX::Font
  */
 class OverrideFont : public Property {
 public:
+    /**
+     *  @brief Default constructor. Starts unset.
+     */
     explicit OverrideFont(Item* owner = nullptr, const std::string& ID = "") : Property("OverrideFont", owner, ID) {}
-    OverrideFont(const OverrideFont&) = default;
+    OverrideFont(const OverrideFont&) = default; ///< copies the font, without an owner
     OverrideFont& operator=(const OverrideFont& other); ///< copies the font, keeping its own ID and owner
 
-    /**
-     *  @brief Sets the overriding font.
-     *  @param font font to use instead of the default one
-     */
-    void SetFont(const Font& font);
     /**
      *  @brief Checks whether a font is set.
      *  @return true if a font is set, false otherwise.
      */
     bool IsOverridden() const;
-    bool operator==(const OverrideFont& other) const; ///< both unset, or both set to equal fonts
     /**
      *  @brief Gets a copy of the overriding font.
      *  @return The font. Shares the atlas with the override.
@@ -628,9 +645,15 @@ public:
     /// The overriding font if set, otherwise the fallback.
     const CPPFX::Font& GetOr(const CPPFX::Font& fallback) const;
 
+    /**
+     *  @brief Sets the overriding font.
+     *  @param font font to use instead of the default one
+     */
+    void SetFont(const Font& font);
+
     /// @name Forwarded to Font
     /// Each behaves as the Font method of the same name.
-    /// @throws std::logic_error if no font is set
+    /// @throws std::logic_error if no font is set, except SetFont, SetFilePath and LoadFont, which don't need one
     ///@{
     void SetFilePath(const std::string& path);
     const std::string& GetFilePath() const;
@@ -639,6 +662,8 @@ public:
     void LoadFont();
     void LoadFont(const std::string& fileName);
     void UnloadFont();
+    const std::string& GetLoadedPath() const;
+
     bool IsFontValid() const;
     bool IsDefaultFont() const;
     long GetShareCount() const;
@@ -649,6 +674,7 @@ public:
 
     void SetFontSize(float size);
     float GetFontSize() const;
+
     void SetLoadSize(int size);
     int GetLoadSize() const;
     int GetBaseSize() const;
@@ -657,13 +683,14 @@ public:
     float GetSpacing() const;
     void SetAutoSpacing();
     bool IsAutoSpacing() const;
+
     void SetLineSpacing(float spacing);
     float GetLineSpacing() const;
 
     void SetCharset(Font::Charset preset);
-    void AddCharset(Font::Charset preset);
     void SetCharset(const std::string& sampleText);
     void SetCharset(const std::vector<int>& codepoints);
+    void AddCharset(Font::Charset preset);
     void AddCharset(const std::string& sampleText);
     std::vector<int> GetCharset() const;
     void ClearCharset();
@@ -681,20 +708,9 @@ public:
     void DrawTextPro(const std::string& text, Vector2 position,
                      Vector2 origin, float rotation) const;
 
-    float GetInkHeight(const std::string& text) const;
-    Vector2 GetInkSize(const std::string& text) const;
     void DrawTextAt(const std::string& text, Vector2 inkTopLeft) const;
     void DrawTextAt(const std::string& text, Vector2 inkTopLeft,
                     Color tint) const;
-
-    Vector2 MeasureText(const std::string& text) const;
-    float MeasureTextWidth(const std::string& text) const;
-    float MeasureTextHeight(const std::string& text) const;
-    std::string Truncate(const std::string& text, float maxWidth) const;
-
-    float GetCapHeight() const;
-    float GetCapOffset() const;
-    float GetVerticalCentreOffset(float boxHeight) const;
 
     void DrawAligned(const std::string& text, const Alignment& alignment,
                      float x, float y, float width, float height) const;
@@ -702,14 +718,27 @@ public:
                      float x, float y, float width, float height,
                      Color tint) const;
 
-    const std::string& GetLoadedPath() const;
+    Vector2 MeasureText(const std::string& text) const;
+    float MeasureTextWidth(const std::string& text) const;
+    float MeasureTextHeight(const std::string& text) const;
+
+    float GetInkHeight(const std::string& text) const;
+    Vector2 GetInkSize(const std::string& text) const;
+
+    float GetCapHeight() const;
+    float GetCapOffset() const;
+    float GetVerticalCentreOffset(float boxHeight) const;
+
+    std::string Truncate(const std::string& text, float maxWidth) const;
     ///@}
 
-private:
-    std::optional<Font> font = std::nullopt;
+    bool operator==(const OverrideFont& other) const; ///< both unset, or both set to equal fonts
 
-    Font& Checked(const char* func);
-    const Font& Checked(const char* func) const;
+private:
+    std::optional<Font> font = std::nullopt; ///< empty means unset
+
+    Font& Checked(const char* func); ///< the font; throws std::logic_error naming func if unset
+    const Font& Checked(const char* func) const; ///< the font; throws std::logic_error naming func if unset
 };
 
 }

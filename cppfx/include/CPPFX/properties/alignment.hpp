@@ -20,6 +20,9 @@ namespace CPPFX {
  */
 class Alignment : public Property {
 public:
+    /**
+     *  @brief Alignments matrix.
+     */
     enum Alignments {
         TOP_LEFT,       TOP_CENTRE,     TOP_RIGHT,
         CENTRE_LEFT,    CENTRE,         CENTRE_RIGHT,
@@ -39,13 +42,13 @@ public:
         CENTER = CENTRE,
         BOTTOM_CENTER = BOTTOM_CENTRE,
         CENTER_RIGHT = CENTRE_RIGHT
-    }; ///< alignments matrix
+    };
 
     /**
      *  @brief Default constructor
      *  @details Sets alignment to top left.
      */
-    explicit Alignment(Item* owner = nullptr, const std::string& ID = "") : Property("Alignment", owner, ID), alignment(TOP_LEFT) {}
+    explicit Alignment(Item* owner = nullptr, const std::string& ID = "") : Property("Alignment", owner, ID) {}
     /**
      *  @brief Makes Alignment(nullptr) pick the owner constructor rather than the string literal one.
      */
@@ -87,8 +90,6 @@ public:
      *  @returns A string corresponding to the current alignment.
      */
     std::string GetAlignmentString() const;
-
-    bool operator==(const Alignment& other) const; ///< same alignment
 
     /**
      *  @brief Checks whether the current alignment is X_RIGHT.
@@ -141,7 +142,6 @@ public:
      *  @throws std::invalid_argument if contentHeight or boxHeight is negative
      */
     float GetAlignedY(float boxY, float contentHeight, float boxHeight) const;
-
     /**
      *  @brief Places content within a box according to this alignment.
      *  @param boxX left edge of the box
@@ -173,8 +173,10 @@ public:
      */
     static Alignments StringToAlignment(const std::string& alignment);
 
+    bool operator==(const Alignment& other) const; ///< same alignment
+
 private:
-    Alignments alignment; ///< current alignment
+    Alignments alignment = TOP_LEFT; ///< current alignment
 };
 
 }

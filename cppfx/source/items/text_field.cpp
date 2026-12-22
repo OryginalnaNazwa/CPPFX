@@ -7,13 +7,6 @@
 
 using namespace CPPFX;
 
-void TextField::DrawCaret(const std::string& beforeCaret) const {
-    const float x = std::round(xAnchor + textMargin + font.MeasureTextWidth(beforeCaret));
-    const float h = font.GetFontSize();
-    const float y = std::round(yAnchor + (height - h) / 2.0f);
-    DrawRectangleRec({x, y, 1.0f, h}, font.colour.GetColour());
-}
-
 void TextField::DrawMyself() const {
     border.DrawMyself(xAnchor, yAnchor, width, height);
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
@@ -68,6 +61,18 @@ void TextField::Defocus() {
     timer = 0.0f;
 }
 
+void TextField::SetText(const std::string& text) {
+    TextItem::SetText(text);
+    caretPosition = Length();
+    UpdateScroll();
+}
+
+void TextField::ClearText() {
+    TextItem::ClearText();
+    caretPosition = 0;
+    firstVisible = 0;
+}
+
 void TextField::SetPromptText(const std::string& text) {
     promptText = text;
 }
@@ -86,64 +91,6 @@ bool TextField::IsPromptTextEmpty() const {
 
 void TextField::SetSubmitKey(int key)      { key_submit = key; }
 void TextField::RestoreSubmitKey()         { key_submit = KEY_ENTER; }
-
-void TextField::GetCallbacks(std::vector<Callback*>& out) {
-    TextItem::GetCallbacks(out);
-    out.push_back(&onSubmit);
-}
-
-std::string TextField::Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const {
-    return TextItem::Truncate(text, font, maxWidth - caretSize);
-}
-
-float TextField::GetEditWidth() const {
-    return width - (2.0f * textMargin) - caretSize;
-}
-
-std::string TextField::ShownFromTo(size_t from, size_t to) const {
-    return StringFromTo(from, to);
-}
-
-size_t TextField::VisibleEnd(size_t first) const {
-    const float available = GetEditWidth();
-    const std::string left = (first > 0) ? "..." : "";
-    if (font.MeasureTextWidth(left + ShownFromTo(first, Length())) <= available) return Length();
-    size_t last = first;
-    while (last < Length() &&
-           font.MeasureTextWidth(left + ShownFromTo(first, last + 1) + "...") <= available) {
-        ++last;
-    }
-    return last;
-}
-
-void TextField::UpdateScroll() {
-    // caret moved left out of view
-    if (firstVisible > caretPosition) firstVisible = caretPosition;
-    // caret moved right out of view
-    while (firstVisible < caretPosition && caretPosition > VisibleEnd(firstVisible)) {
-        ++firstVisible;
-    }
-    // text got shorter - slide back while everything to the end still fits
-    while (firstVisible > 0 && VisibleEnd(firstVisible - 1) == Length()) {
-        --firstVisible;
-    }
-}
-
-void TextField::SetText(const std::string& text) {
-    TextItem::SetText(text);
-    caretPosition = Length();
-    UpdateScroll();
-}
-
-void TextField::ClearText() {
-    TextItem::ClearText();
-    caretPosition = 0;
-    firstVisible = 0;
-}
-
-std::string TextField::GetClassID() {
-    return "TextField";
-}
 
 void TextField::SetCaretShownTime(float time) {
     if (!NumericValue::IsValidValue(time) || time <= 0.0f) {
@@ -176,11 +123,64 @@ float TextField::GetCaretSize() const {
     return caretSize;
 }
 
-void EmbeddedTextField::DoFocusAction(float dt) {
-    if (IsFocused()) TextField::DoFocusAction(dt);
+std::string TextField::Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const {
+    return TextItem::Truncate(text, font, maxWidth - caretSize);
 }
 
 void TextField::GetProperties(std::vector<Property*>& out) {
     TextItem::GetProperties(out);
     out.insert(out.end(), {&promptFont, &promptColour});
+}
+
+std::string TextField::GetClassID() {
+    return "TextField";
+}
+
+void TextField::DrawCaret(const std::string& beforeCaret) const {
+    const float x = std::round(xAnchor + textMargin + font.MeasureTextWidth(beforeCaret));
+    const float h = font.GetFontSize();
+    const float y = std::round(yAnchor + (height - h) / 2.0f);
+    DrawRectangleRec({x, y, caretSize, h}, font.colour.GetColour());
+}
+
+void TextField::UpdateScroll() {
+    // caret moved left out of view
+    if (firstVisible > caretPosition) firstVisible = caretPosition;
+    // caret moved right out of view
+    while (firstVisible < caretPosition && caretPosition > VisibleEnd(firstVisible)) {
+        ++firstVisible;
+    }
+    // text got shorter - slide back while everything to the end still fits
+    while (firstVisible > 0 && VisibleEnd(firstVisible - 1) == Length()) {
+        --firstVisible;
+    }
+}
+
+size_t TextField::VisibleEnd(size_t first) const {
+    const float available = GetEditWidth();
+    const std::string left = (first > 0) ? "..." : "";
+    if (font.MeasureTextWidth(left + ShownFromTo(first, Length())) <= available) return Length();
+    size_t last = first;
+    while (last < Length() &&
+           font.MeasureTextWidth(left + ShownFromTo(first, last + 1) + "...") <= available) {
+        ++last;
+    }
+    return last;
+}
+
+float TextField::GetEditWidth() const {
+    return width - (2.0f * textMargin) - caretSize;
+}
+
+std::string TextField::ShownFromTo(size_t from, size_t to) const {
+    return StringFromTo(from, to);
+}
+
+void TextField::GetCallbacks(std::vector<Callback*>& out) {
+    TextItem::GetCallbacks(out);
+    out.push_back(&onSubmit);
+}
+
+void EmbeddedTextField::DoFocusAction(float dt) {
+    if (IsFocused()) TextField::DoFocusAction(dt);
 }

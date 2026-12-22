@@ -4,7 +4,7 @@
 using namespace CPPFX;
 
 void CPPFX::Rectangle::DrawMyself() const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 

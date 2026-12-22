@@ -14,23 +14,6 @@ void ComboBox::DrawMyself() const {
     DrawFrame();
 }
 
-void ComboBox::CommitAddArea() {
-    std::string label = addArea.GetText();
-    if (label.empty()) return;
-    if (!IsLabelTaken(label)) {
-        try {
-            AddItem(label);
-        } catch (const std::invalid_argument&) {
-            addArea.ClearText();
-            return;
-        }
-    }
-    SetCurrent(label);
-    onCommit.Arm();
-    if (expandsToTextAutomatically) ExpandToText();
-    Defocus();
-}
-
 void ComboBox::DoFocusAction(float dt) {
     justOpened = false;
     if (!addArea.IsFocused()) return;
@@ -62,9 +45,17 @@ void ComboBox::DoFocusAction(float dt, Vector2 mousePosition) {
     }
 }
 
-void ComboBox::GetCallbacks(std::vector<Callback*>& out) {
-    DropDown<std::string>::GetCallbacks(out);
-    out.push_back(&onCommit);
+void ComboBox::Focus() {
+    if (opensOnSecondClick) justOpened = true;
+    DropDown<std::string>::Focus();
+    addArea.Show();
+}
+
+void ComboBox::Defocus() {
+    addArea.ClearText();
+    addArea.Defocus();
+    addArea.Hide();
+    DropDown<std::string>::Defocus();
 }
 
 void ComboBox::SetX(float x) {
@@ -127,19 +118,6 @@ void ComboBox::SetInactive(bool flag) {
     addArea.SetInactive(flag);
 }
 
-void ComboBox::Focus() {
-    if (opensOnSecondClick) justOpened = true;
-    DropDown<std::string>::Focus();
-    addArea.Show();
-}
-
-void ComboBox::Defocus() {
-    addArea.ClearText();
-    addArea.Defocus();
-    addArea.Hide();
-    DropDown<std::string>::Defocus();
-}
-
 void ComboBox::SetTextMargin(float margin) {
     TextItem::SetTextMargin(margin);
     addArea.SetTextMargin(margin);
@@ -161,11 +139,33 @@ bool ComboBox::DoesAddAreaFocusOnSecondClick() const {
     return opensOnSecondClick;
 }
 
+void ComboBox::GetParts(std::vector<Item*>& out) {
+    DropDown<std::string>::GetParts(out);
+    out.insert(out.end(), {&addArea});
+}
+
 std::string ComboBox::GetClassID() {
     return "ComboBox";
 }
 
-void ComboBox::GetParts(std::vector<Item*>& out) {
-    DropDown<std::string>::GetParts(out);
-    out.insert(out.end(), {&addArea});
+void ComboBox::CommitAddArea() {
+    std::string label = addArea.GetText();
+    if (label.empty()) return;
+    if (!IsLabelTaken(label)) {
+        try {
+            AddItem(label);
+        } catch (const std::invalid_argument&) {
+            addArea.ClearText();
+            return;
+        }
+    }
+    SetCurrent(label);
+    onCommit.Arm();
+    if (expandsToTextAutomatically) ExpandToText();
+    Defocus();
+}
+
+void ComboBox::GetCallbacks(std::vector<Callback*>& out) {
+    DropDown<std::string>::GetCallbacks(out);
+    out.push_back(&onCommit);
 }

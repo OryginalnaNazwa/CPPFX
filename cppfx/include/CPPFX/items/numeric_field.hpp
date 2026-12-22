@@ -27,15 +27,12 @@ namespace CPPFX {
  */
 class NumericField : public TextField, public virtual NumericBounds {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
-
+    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Starts at 0, shown as text.
      */
     NumericField() : Item("NumericField") { SetValue(value); SetPromptText("Number goes here..."); }
-
-    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Handles text input.
@@ -63,11 +60,13 @@ public:
     /**
      *  @brief Sets the value from text.
      *  @details The text is read and shown again with numberFormat, so "05" becomes "5".
-     *  @param text new text, a number
      *           Empty text isn't a number either - use ClearText to show the prompt.
+     *  @param text new text, a number
      *  @note Prints a warning if the text isn't a number, and keeps the previous value.
      */
     void SetText(const std::string& text) override;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
 
     /**
      *  @see Item::GetClassID()
@@ -92,10 +91,14 @@ class EmbeddedNumericField : public NumericField, public virtual Embedded {
 public:
     friend class EditableSpinner;
 
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< only when focused
 
 protected:
-    explicit EmbeddedNumericField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedNumericField"), Embedded(owner), NumericField() { ID = id; DoNotExpandToTextAutomatically(); }
+    /**
+     *  @param owner composite this widget is part of
+     *  @param id name of this part, used in error messages
+     */
+    explicit EmbeddedNumericField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedNumericField"), Embedded(owner) { ID = id; DoNotExpandToTextAutomatically(); }
 
     using NumericField::numberFormat;
     using NumericField::SetValue;

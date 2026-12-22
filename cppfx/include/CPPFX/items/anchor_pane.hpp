@@ -19,8 +19,7 @@ namespace CPPFX {
  */
 class AnchorPane : public Container {
 public:
-
-    AnchorPane() : Item("AnchorPane", 500.0f, 500.0f), Container("AnchorPane", 500.0f, 500.0f), previousX(0.0f), previousY(0.0f), previousWidth(500.0f), previousHeight(500.0f) {}
+    AnchorPane() : Item("AnchorPane", 500.0f, 500.0f), Container("AnchorPane", 500.0f, 500.0f) {}
 
     void SetPositionsOfItems() override;
 
@@ -52,10 +51,10 @@ public:
 
 private:
     // used for recalculating positions of children when pane moves or reshapes.
-    float previousX;
-    float previousY;
-    float previousWidth;
-    float previousHeight;
+    float previousX = 0.0f; ///< x the children were last arranged for
+    float previousY = 0.0f; ///< y the children were last arranged for
+    float previousWidth = 500.0f; ///< width before the last change
+    float previousHeight = 500.0f; ///< height before the last change
 };
 
 }

@@ -20,13 +20,12 @@ namespace CPPFX {
  */
 class HBox : public Box {
 public:
-
     HBox() : Item("HBox"), Box("HBox", 200.0f, 100.0f) {}
 
     void SetPositionsOfItems() override;
     /**
      *  @see Item::GetTotalWidth
-     *  @details Width, or the children's total width if that's greater.
+     *  @details Width, or the children's total width if that's greater. Doesn't count border.
      */
     float GetTotalWidth() const override;
 

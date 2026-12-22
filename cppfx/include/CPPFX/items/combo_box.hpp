@@ -24,21 +24,29 @@ namespace CPPFX {
  */
 class ComboBox : public DropDown<std::string> {
 public:
-    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus addArea
+    EmbeddedTextField addArea{this, "addArea"}; ///< where new labels are typed, shown instead of the header while open
 
-    EmbeddedTextField addArea{this, "addArea"};
+    Callback onCommit{this, "onCommit"}; ///< Launches when addArea's text is submitted, also if it was already a label
 
-    ComboBox() : Item("ComboBox"), DropDown<std::string>() {
+    ComboBox() : Item("ComboBox") {
         addArea.ClearText();
         addArea.SetPromptText("Add new item");
         addArea.Hide();
     }
 
-    Callback onCommit{this, "onCommit"}; ///< Called when add area's new label is submitted
-
-    void DrawMyself() const override;
+    void DrawMyself() const override; ///< draws addArea and the list while open, the header otherwise
+    /** @details Passes the input to addArea. Enter adds its text to the list. */
     void DoFocusAction(float dt) override;
+    /** @details Picks the clicked row, or focuses addArea. */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
+    /**
+     *  @see Item::Focus
+     *  @details Unrolls the dropdown and reveals addArea. Arms the click-swallowing flag,
+     *  unless the ComboBox is set to focus addArea immediately.
+     */
+    void Focus() override;
+    /** @see Item::Defocus @details Clears and defocuses addArea. */
+    void Defocus() override;
 
     /** @see DropDown::SetX @details Moves addArea. */
     void SetX(float x) override;
@@ -49,25 +57,18 @@ public:
     /** @see DropDown::SetHeight @details Resizes addArea. */
     void SetHeight(float value) override;
 
+    /// @name State
+    /// As in Item, and applies to addArea as well.
+    ///@{
     void SetToWorld() override;
     void SetToScreen() override;
-
     void MakeVisible() override;
     void MakeInvisible() override;
     void SetVisible(bool flag) override;
-
     void MakeActive() override;
     void MakeInactive() override;
     void SetInactive(bool flag) override;
-
-    /**
-     *  @see Item::Focus
-     *  @details Unrolls the dropdown and reveals addArea. Arms the click-swallowing flag,
-     *  unless the ComboBox is set to focus addArea immediately.
-     */
-    void Focus() override;
-    /** @see Item::Defocus @details Clears and defocuses addArea. */
-    void Defocus() override;
+    ///@}
 
     /** @brief Sets the text margin, addArea's included. */
     void SetTextMargin(float margin) override;
@@ -93,10 +94,12 @@ public:
      */
     void AddAreaShouldFocusOnSecondClick(bool should);
     /**
-     *  @brief Checks whether addArea takes focus as the dropdown unrolls.
-     *  @returns true if addArea focuses on open
+     *  @brief Checks whether the opening click only unrolls the dropdown.
+     *  @returns true if addArea needs a second click, false if it focuses on open
      */
     bool DoesAddAreaFocusOnSecondClick() const;
+
+    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus addArea
 
     /**
      *  @see Item::GetClassID()
@@ -104,11 +107,11 @@ public:
     static std::string GetClassID();
 
 private:
-    void CommitAddArea();
-
-    void GetCallbacks(std::vector<Callback*>& out) override;
-
     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach addArea
+
+    void CommitAddArea(); ///< adds addArea's text as an item if it's new, picks it and closes the dropdown
+
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< DropDown's, plus onCommit
 };
 
 }

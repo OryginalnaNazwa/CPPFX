@@ -20,13 +20,12 @@ namespace CPPFX {
  */
 class VBox : public Box {
 public:
-
     VBox() : Item("VBox"), Box("VBox", 100.0f, 200.0f) {}
 
     void SetPositionsOfItems() override;
     /**
      *  @see Item::GetTotalHeight
-     *  @details Height, or the children's total height if that's greater.
+     *  @details Height, or the children's total height if that's greater. Doesn't count border.
      */
     float GetTotalHeight() const override;
 

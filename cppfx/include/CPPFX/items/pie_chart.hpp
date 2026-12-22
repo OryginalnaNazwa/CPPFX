@@ -22,21 +22,20 @@ namespace CPPFX {
  */
 class PieChart : public Chart, virtual public Circular, public HasPercentages {
 public:
+    PieChart() : Item("PieChart"), Chart("PieChart"), HasPercentages(false) {}
 
-    PieChart() : Item("PieChart"), Circular(), Chart("PieChart"), HasPercentages(false), showLabels(false) {}
-
-    void DoFocusAction(float dt) override;
     void DrawMyself() const override;
+    void DoFocusAction(float dt) override; ///< does nothing
 
-    void DoShowLabels();
-    void DoNotShowLabels();
-    void SetShowingLabels(const bool& flag);
-    bool IsShowingLabels() const;
+    void DoShowLabels(); ///< shows the labels around the chart
+    void DoNotShowLabels(); ///< hides the labels. Default
+    void SetShowingLabels(const bool& flag); ///< true - shows the labels
+    bool IsShowingLabels() const; ///< true if labels are shown
 
-    void DoShowPercentage();
-    void DoNotShowPercentage();
-    void SetShowingPercentage(const bool& flag);
-    bool IsShowingPercentage() const;
+    void DoShowPercentage(); ///< shows percentages on the slices
+    void DoNotShowPercentage(); ///< hides the percentages. Default
+    void SetShowingPercentage(const bool& flag); ///< true - shows the percentages
+    bool IsShowingPercentage() const; ///< true if percentages are shown
 
     /**
      *  @see Item::GetClassID()
@@ -44,7 +43,7 @@ public:
     static std::string GetClassID();
 
 private:
-    bool showLabels;
+    bool showLabels = false; ///< whether labels are shown
 };
 
 }

@@ -21,8 +21,7 @@ namespace CPPFX {
  */
 class PasswordField : public TextField {
 public:
-
-    PasswordField() : Item("PasswordField"), TextField(), mask('*'), isPasswordVisible(false) {promptText = "Password"; ClearText();}
+    PasswordField() : Item("PasswordField") {promptText = "Password"; ClearText();}
 
     /**
      *  @brief Sets the character shown in place of each hidden character.
@@ -44,11 +43,11 @@ public:
      */
     char32_t GetMask() const;
 
-    void MakePasswordVisible();
-    void MakePasswordHidden();
-    void SetPasswordVisibility(bool visible);
-    void SwitchPasswordVisibility();
-    bool IsPasswordVisible() const;
+    void MakePasswordVisible(); ///< shows the text itself
+    void MakePasswordHidden(); ///< shows the mask instead of the text. Default
+    void SetPasswordVisibility(bool visible); ///< true - shows the text, false - shows the mask
+    void SwitchPasswordVisibility(); ///< shows the text if it was hidden, hides it otherwise
+    bool IsPasswordVisible() const; ///< true if the text itself is shown
 
     /**
      *  @see Item::GetClassID()
@@ -56,10 +55,10 @@ public:
     static std::string GetClassID();
 
 private:
-    char32_t mask; ///< a character displayed instead of the characters of the text
-    bool isPasswordVisible;
+    char32_t mask = U'*'; ///< a character displayed instead of the characters of the text
+    bool isPasswordVisible = false; ///< whether the text itself is shown
 
-    std::string ShownFromTo(size_t from, size_t to) const override;
+    std::string ShownFromTo(size_t from, size_t to) const override; ///< masks, unless the password is visible
 };
 
 }

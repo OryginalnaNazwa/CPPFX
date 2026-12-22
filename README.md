@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.44.0
+v0.45.0
 
 ## Based on raylib
 https://www.raylib.com/
@@ -112,9 +112,9 @@ New properties need to be hooked up by overriding `GetProperties(std::vector<Pro
 - Border
 - Font
 - Colour
-- Shape
 - Alignment
-- Callbacks
+- NumberFormat
+- Callback
 
 ## License
 CPPFX is licensed under zlib license, same as raylib. See raylib and LICENSE for more information.

@@ -1,14 +1,12 @@
 #include "../include/CPPFX/base_item.hpp"
 
-#include <stdexcept>  // for invalid_argument
-#include <utility>    // for swap
 #include <algorithm>  // for any_of
 #include <stdexcept>  // for invalid_argument
 #include <utility>    // for swap
 
 using namespace CPPFX;
 
-// --- Item ---
+// --- Actions ---
 
 bool Item::WasIClicked(Vector2 mousePosition) const {
     float xClick = mousePosition.x, yClick = mousePosition.y;
@@ -16,10 +14,6 @@ bool Item::WasIClicked(Vector2 mousePosition) const {
         return true;
     }
     return false;
-}
-
-void Item::DoFocusAction(float dt, Vector2 /*mousePosition*/) {
-    return DoFocusAction(dt);
 }
 
 void Item::DoPassiveAction(float /*dt*/) {
@@ -30,31 +24,26 @@ void Item::DoHoverAction(float /*dt*/, const Vector2 /*mousePosition*/) {
     return;
 }
 
-void Item::GetCallbacks(std::vector<Callback*>& out) {
-    out.insert(out.end(), {&onClick, &onMove, &onChange, &onFocus, &onResize, &onHover, &onDehover});
+void Item::DoFocusAction(float dt, Vector2 /*mousePosition*/) {
+    return DoFocusAction(dt);
 }
 
-const std::vector<Callback*>& Item::Callbacks() {
-    if (callbackCacheDirty) {
-        callbackCache.clear();
-        GetCallbacks(callbackCache);
-        callbackCacheDirty = false;
-    }
-    return callbackCache;
+// --- Focus ---
+
+void Item::Focus() {
+    if (!focused) onFocus.Arm();
+    focused = true;
 }
 
-bool Item::HasArmedCallbacks() {
-    return std::ranges::any_of(Callbacks(), [](const Callback* c) { return c->IsArmed(); });
+void Item::Defocus() {
+    focused = false;
 }
 
-void Item::DoCallbacks() {
-    const std::vector<Callback*> callbacks = Callbacks(); // copy: a callback may change the list
-    for (Callback* cb : callbacks) cb->Do();
+bool Item::IsFocused() const {
+    return focused;
 }
 
-void Item::DisarmCallbacks() {
-    for (Callback* cb : Callbacks()) cb->Disarm();
-}
+// --- Hover ---
 
 void Item::Hover() {
     if (!hovered) onHover.Arm();
@@ -70,8 +59,6 @@ bool Item::IsHovered() const {
     return hovered;
 }
 
-// --- Helpers ---
-
 void Item::SwapHoverColour() {
     std::swap(colour, hoveredColour);
 }
@@ -82,94 +69,7 @@ void Item::SetHoverCallbacksToSwap() {
     if (hovered) SwapHoverColour();
 }
 
-void Item::MoveUpPriority() {
-    if (priority > (size_t)(0)) {
-        priority--;
-    }
-}
-
-void Item::MoveDownPriority() {
-    priority++;
-}
-
-// --- Setters ---
-void Item::SetX(float x) {
-    if (xAnchor != x) onMove.Arm();
-    xAnchor = x;
-}
-void Item::SetY(float y) {
-    if (yAnchor != y) onMove.Arm();
-    yAnchor = y;
-}
-
-void Item::SetXY(float xy) {
-    SetX(xy);
-    SetY(xy);
-}
-
-void Item::SetXY(float x, float y) {
-    SetX(x);
-    SetY(y);
-}
-
-void Item::SetXY(Vector2 xy) {
-    SetX(xy.x);
-    SetY(xy.y);
-}
-
-void Item::SetHeight(float value) {
-    if (value < 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Negative height.");
-    }
-    if (value != height) onResize.Arm();
-    height = value;
-}
-
-void Item::SetWidth(float value) {
-    if (value < 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Negative width.");
-    }
-    if (value != width) onResize.Arm();
-    width = value;
-}
-
-void Item::SetDimensions(float width, float height) {
-    SetWidth(width);
-    SetHeight(height);
-}
-
-void Item::SetDimensions(Vector2 dimensions) {
-    SetWidth(dimensions.x);
-    SetHeight(dimensions.y);
-}
-
-void Item::SetDimensions(float value) {
-    SetWidth(value);
-    SetHeight(value);
-}
-
-void Item::SetPriority(int value) {
-    if (value < 0) {
-        CPPFX_THROW(std::invalid_argument, "Negative priority.");
-    }
-    priority = (size_t)(value);
-}
-
-void Item::SetID(const std::string& id) {
-    if (id.empty()) {
-        CPPFX_THROW(std::invalid_argument, "New ID would be empty.");
-    }
-    ID = id;
-}
-
-void Item::Focus() {
-    if (!focused) onFocus.Arm();
-    focused = true;
-}
-
-void Item::Defocus() {
-    focused = false;
-}
+// --- Activity and visibility ---
 
 void Item::MakeInactive() {
     inactive = true;
@@ -205,6 +105,8 @@ void Item::Show() {
     MakeVisible();
 }
 
+// --- Coordinate system ---
+
 void Item::SetToWorld() {
     screenBased = false;
 }
@@ -212,6 +114,8 @@ void Item::SetToWorld() {
 void Item::SetToScreen() {
     screenBased = true;
 }
+
+// --- Letting clicks through ---
 
 void Item::ConsumeClicks() {
     eatsClick = true;
@@ -221,11 +125,32 @@ void Item::LetClicksThrough() {
     eatsClick = false;
 }
 
-void Item::MakeOld() {
-    fresh = false;
+// --- Position ---
+
+void Item::SetX(float x) {
+    if (xAnchor != x) onMove.Arm();
+    xAnchor = x;
 }
 
-// --- Getters ---
+void Item::SetY(float y) {
+    if (yAnchor != y) onMove.Arm();
+    yAnchor = y;
+}
+
+void Item::SetXY(float xy) {
+    SetX(xy);
+    SetY(xy);
+}
+
+void Item::SetXY(float x, float y) {
+    SetX(x);
+    SetY(y);
+}
+
+void Item::SetXY(Vector2 xy) {
+    SetX(xy.x);
+    SetY(xy.y);
+}
 
 float Item::GetX() const {
     return xAnchor;
@@ -237,6 +162,39 @@ float Item::GetY() const {
 
 Vector2 Item::GetXY() const {
     return {GetX(), GetY()};
+}
+
+// --- Dimensions ---
+
+void Item::SetHeight(float value) {
+    if (value < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "Negative height.");
+    }
+    if (value != height) onResize.Arm();
+    height = value;
+}
+
+void Item::SetWidth(float value) {
+    if (value < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "Negative width.");
+    }
+    if (value != width) onResize.Arm();
+    width = value;
+}
+
+void Item::SetDimensions(float width, float height) {
+    SetWidth(width);
+    SetHeight(height);
+}
+
+void Item::SetDimensions(Vector2 dimensions) {
+    SetWidth(dimensions.x);
+    SetHeight(dimensions.y);
+}
+
+void Item::SetDimensions(float value) {
+    SetWidth(value);
+    SetHeight(value);
 }
 
 float Item::GetHeight() const {
@@ -255,6 +213,54 @@ float Item::GetTotalWidth() const {
     return width + (2.0f * border.GetThickness());
 }
 
+// --- Priority ---
+
+void Item::SetPriority(int value) {
+    if (value < 0) {
+        CPPFX_THROW(std::invalid_argument, "Negative priority.");
+    }
+    priority = (size_t)(value);
+}
+
+void Item::MoveUpPriority() {
+    if (priority > (size_t)(0)) {
+        priority--;
+    }
+}
+
+void Item::MoveDownPriority() {
+    priority++;
+}
+
+// --- Callbacks ---
+
+bool Item::HasArmedCallbacks() {
+    return std::ranges::any_of(Callbacks(), [](const Callback* c) { return c->IsArmed(); });
+}
+
+void Item::DoCallbacks() {
+    const std::vector<Callback*> callbacks = Callbacks(); // copy: a callback may change the list
+    for (Callback* cb : callbacks) cb->Do();
+}
+
+void Item::DisarmCallbacks() {
+    for (Callback* cb : Callbacks()) cb->Disarm();
+}
+
+// --- Properties and parts ---
+
+void Item::GetProperties(std::vector<Property*>& out) {
+    out.insert(out.end(), {&colour, &hoveredColour, &border});
+}
+
+void Item::GetParts(std::vector<Item*>& /*out*/) {}
+
+// --- Identification ---
+
+const std::string& Item::GetID() const {
+    return ID;
+}
+
 const std::string& Item::GetFxID() const {
     return fxID;
 }
@@ -263,6 +269,38 @@ std::string Item::GetClassID() {
     return "Item";
 }
 
+void Item::GetCallbacks(std::vector<Callback*>& out) {
+    out.insert(out.end(), {&onClick, &onMove, &onChange, &onFocus, &onResize, &onHover, &onDehover});
+}
+
+const std::vector<Callback*>& Item::Callbacks() {
+    if (callbackCacheDirty) {
+        callbackCache.clear();
+        GetCallbacks(callbackCache);
+        callbackCacheDirty = false;
+    }
+    return callbackCache;
+}
+
+void Item::SetID(const std::string& id) {
+    if (id.empty()) {
+        CPPFX_THROW(std::invalid_argument, "New ID would be empty.");
+    }
+    ID = id;
+}
+
+// --- First frame ---
+
+bool Item::IsFresh() const {
+    return fresh;
+}
+
+void Item::MakeOld() {
+    fresh = false;
+}
+
+// --- Error messages ---
+
 std::string Item::Describe() const {
     return fxID + (ID.empty() ? "" : " " + ID);
 }
@@ -270,21 +308,3 @@ std::string Item::Describe() const {
 std::string Item::Prefix() const {
     return "In " + Describe() + ": ";
 }
-
-const std::string& Item::GetID() const {
-    return ID;
-}
-
-bool Item::IsFocused() const {
-    return focused;
-}
-
-bool Item::IsFresh() const {
-    return fresh;
-}
-
-void Item::GetProperties(std::vector<Property*>& out) {
-    out.insert(out.end(), {&colour, &hoveredColour, &border});
-}
-
-void Item::GetParts(std::vector<Item*>& /*out*/) {}

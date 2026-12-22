@@ -17,22 +17,23 @@ namespace CPPFX {
  */
 class HasPercentages {
 public:
-    void DoShowPercentage();
-    void DoNotShowPercentage();
-    void SetShowingPercentage(bool flag);
-    bool IsShowingPercentage() const;
+    void DoShowPercentage(); ///< makes the widget show percentages
+    void DoNotShowPercentage(); ///< makes the widget not show percentages
+    void SetShowingPercentage(bool flag); ///< true - shows them
+    bool IsShowingPercentage() const; ///< true if percentages are shown
 
     /**
      *  @brief Formats a fraction as a percentage, rounded to one decimal place.
      *  @param fraction e.g. 0.425 gives "42.5%", 0.42 gives "42%"
+     *  @returns the percentage as text, with the % sign
      */
     static std::string FormatPercentage(float fraction);
 
 protected:
-    explicit HasPercentages(bool show) : showPercentage(show) {}
+    explicit HasPercentages(bool show) : showPercentage(show) {} ///< show is the default for the widget
     ~HasPercentages() = default;
 
-    bool showPercentage;
+    bool showPercentage; ///< whether percentages are shown
 };
 
 }

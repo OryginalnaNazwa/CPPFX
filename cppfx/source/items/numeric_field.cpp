@@ -22,11 +22,6 @@ void NumericField::Defocus() {
     SetValue(parsed.value_or(GetValue()));
 }
 
-void NumericField::GetCallbacks(std::vector<Callback*>& out) {
-    TextField::GetCallbacks(out);
-    out.push_back(&onInvalidInput);
-}
-
 void NumericField::SetValue(float value) {
     const bool wasArmed = onChange.IsArmed();
     const float oldValue = GetValue();
@@ -44,15 +39,20 @@ void NumericField::SetText(const std::string& text) {
     SetValue(parsed.value_or(GetValue()));
 }
 
+void NumericField::GetProperties(std::vector<Property*>& out) {
+    TextField::GetProperties(out);
+    out.insert(out.end(), {&numberFormat});
+}
+
 std::string NumericField::GetClassID() {
     return "NumericField";
 }
 
-void EmbeddedNumericField::DoFocusAction(float dt) {
-    if (IsFocused()) NumericField::DoFocusAction(dt);
+void NumericField::GetCallbacks(std::vector<Callback*>& out) {
+    TextField::GetCallbacks(out);
+    out.push_back(&onInvalidInput);
 }
 
-void NumericField::GetProperties(std::vector<Property*>& out) {
-    TextField::GetProperties(out);
-    out.insert(out.end(), {&numberFormat});
+void EmbeddedNumericField::DoFocusAction(float dt) {
+    if (IsFocused()) NumericField::DoFocusAction(dt);
 }

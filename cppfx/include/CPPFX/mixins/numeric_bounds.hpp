@@ -23,7 +23,8 @@ public:
      *  @brief Sets the upper bound and enables it.
      *  @param bound new upper bound
      *  @throws std::invalid_argument if the bound is NaN or infinite
-     *  @note Prints a warning if both bounds are enabled and the upper one is below the lower one.
+     *  @note Prints a warning if both bounds are enabled and the upper one is below the lower one, or if the bound
+     *        has more decimals than numberFormat's precision.
      */
     virtual void SetUpperBound(float bound);
     /**
@@ -35,7 +36,8 @@ public:
      *  @brief Sets the lower bound and enables it.
      *  @param bound new lower bound
      *  @throws std::invalid_argument if the bound is NaN or infinite
-     *  @note Prints a warning if both bounds are enabled and the lower one is above the upper one.
+     *  @note Prints a warning if both bounds are enabled and the lower one is above the upper one, or if the bound
+     *        has more decimals than numberFormat's precision.
      */
     virtual void SetLowerBound(float bound);
     /**
@@ -146,7 +148,8 @@ public:
      */
     float ClampValue(float value) const;
     /**
-     *  @brief Clamps current value.
+     *  @brief Clamps the current value to the enabled bounds.
+     *  @details Goes through SetValue.
      */
     void Clamp();
 
@@ -161,13 +164,13 @@ protected:
     /**
      *  @brief Both bounds disabled, upper at 100, lower at 0.
      */
-    NumericBounds() : upperBound(100.0f), lowerBound(0.0f), upperBoundEnabled(false), lowerBoundEnabled(false) {}
+    NumericBounds() = default;
     ~NumericBounds() = default;
 
-    float upperBound;       ///< upper bound, kept while disabled
-    float lowerBound;       ///< lower bound, kept while disabled
-    bool upperBoundEnabled; ///< whether the upper bound is in use
-    bool lowerBoundEnabled; ///< whether the lower bound is in use
+    float upperBound = 100.0f;      ///< upper bound, kept while disabled
+    float lowerBound = 0.0f;        ///< lower bound, kept while disabled
+    bool upperBoundEnabled = false; ///< whether the upper bound is in use
+    bool lowerBoundEnabled = false; ///< whether the lower bound is in use
 
 private:
     /**

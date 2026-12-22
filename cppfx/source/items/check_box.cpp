@@ -10,10 +10,10 @@ using namespace CPPFX;
 void CheckBox::DrawMyself() const {
     if (shape != CheckBox::RADIO) {
         if (!pressed) {
-            DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
-        } else DrawRectangle(xAnchor, yAnchor, width, height, pressedColour.GetColour());
+            DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
+        } else DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, pressedColour.GetColour());
     } else {
-        DrawCircle(xAnchor + (width / 2.0f), yAnchor + (height / 2.0f), width / 2.0f, colour.GetColour());
+        DrawCircleV(Vector2{xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, width / 2.0f, colour.GetColour());
     }
 
     const Layout layout = CalculateLayout();
@@ -34,9 +34,66 @@ void CheckBox::DrawMyself() const {
         } else if (shape == CheckBox::O) {
             DrawRing({xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, 0.8f * (width / 2.0f), 0.9f * width / 2.0f, 0.0f, 360.0f, 32, colour.GetColour());
         } else if (shape == CheckBox::RADIO) {
-            DrawCircle(xAnchor + (width / 2.0f), yAnchor + (height / 2.0f), width / 4.0f, pressedColour.GetColour());
+            DrawCircleV(Vector2{xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, width / 4.0f, pressedColour.GetColour());
         }
     }
+}
+
+void CheckBox::DoFocusAction(float /*dt*/) {
+   if (IsFocused()) {
+        SwitchPress();
+        Defocus();
+   }
+}
+
+void CheckBox::SetShape(const CheckBox::Shapes& shape) {
+    try {
+        ShapeToString(shape);
+    } catch (const std::invalid_argument&) {
+        CPPFX_THROW(std::invalid_argument, "Invalid shape - cannot set shape.");
+    }
+    this->shape = shape;
+}
+
+void CheckBox::SetShape(const std::string& shape) {
+    this->shape = StringToShape(shape);
+}
+
+CheckBox::Shapes CheckBox::GetShape() const {
+    return shape;
+}
+
+std::string CheckBox::GetShapeString() const {
+    return ShapeToString(shape);
+}
+
+void CheckBox::SetLabelMargin(float value) {
+    if (value >= 0.0f) {
+        labelMargin = value;
+    } else {
+        CPPFX_THROW(std::invalid_argument, "Negative label margin.");
+    }
+}
+
+float CheckBox::GetLabelMargin() const {
+    return labelMargin;
+}
+
+float CheckBox::GetTotalWidth() const {
+    return CalculateLayout().frame.width + (2.0f * border.GetThickness());
+}
+
+float CheckBox::GetTotalHeight() const {
+    return CalculateLayout().frame.height + (2.0f * border.GetThickness());
+}
+
+void CheckBox::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour, &clickBorder, &alignment});
+}
+
+std::string CheckBox::GetClassID() {
+    return "CheckBox";
 }
 
 CheckBox::Layout CheckBox::CalculateLayout() const {
@@ -78,46 +135,6 @@ CheckBox::Layout CheckBox::CalculateLayout() const {
     return l;
 }
 
-void CheckBox::DoFocusAction(float /*dt*/) {
-   if (IsFocused()) {
-        SwitchPress();
-        Defocus();
-   }
-}
-
-void CheckBox::SetLabelMargin(float value) {
-    if (value >= 0.0f) {
-        labelMargin = value;
-    } else {
-        CPPFX_THROW(std::invalid_argument, "Negative label margin.");
-    }
-}
-
-float CheckBox::GetLabelMargin() const {
-    return labelMargin;
-}
-
-float CheckBox::GetTotalWidth() const {
-    return CalculateLayout().frame.width + (2.0f * border.GetThickness());
-}
-
-float CheckBox::GetTotalHeight() const {
-    return CalculateLayout().frame.height + (2.0f * border.GetThickness());
-}
-
-std::string CheckBox::GetClassID() {
-    return "CheckBox";
-}
-
-void CheckBox::SetShape(const CheckBox::Shapes& shape) {
-    try {
-        ShapeToString(shape);
-    } catch (const std::invalid_argument&) {
-        CPPFX_THROW(std::invalid_argument, "Invalid shape - cannot set shape.");
-    }
-    this->shape = shape;
-}
-
 CheckBox::Shapes CheckBox::StringToShape(const std::string& shape) const {
     static const std::unordered_map<std::string, CheckBox::Shapes> stringMap = {
         {"X", CheckBox::Shapes::X}, {"CROSS", CheckBox::Shapes::X},
@@ -145,21 +162,4 @@ std::string CheckBox::ShapeToString(const CheckBox::Shapes& shape) const {
     auto it = shapeMap.find(shape);
     if (it != shapeMap.end()) return it->second;
     CPPFX_THROW(std::invalid_argument, "Invalid shape");
-}
-
-void CheckBox::SetShape(const std::string& shape) {
-    this->shape = StringToShape(shape);
-}
-
-CheckBox::Shapes CheckBox::GetShape() const {
-    return shape;
-}
-
-std::string CheckBox::GetShapeString() const {
-    return ShapeToString(shape);
-}
-
-void CheckBox::GetProperties(std::vector<Property*>& out) {
-    TextItem::GetProperties(out);
-    out.insert(out.end(), {&pressedColour, &clickBorder, &alignment});
 }

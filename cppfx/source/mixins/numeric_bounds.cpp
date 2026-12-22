@@ -33,18 +33,22 @@ float NumericBounds::GetLowerBound() const { return lowerBound; }
 
 void NumericBounds::EnableUpperBound() { SetUpperBoundEnabled(true); }
 void NumericBounds::DisableUpperBound() { SetUpperBoundEnabled(false); }
+
 void NumericBounds::SetUpperBoundEnabled(bool flag) {
     upperBoundEnabled = flag;
     WarnIfBoundsInverted();
 }
+
 bool NumericBounds::IsUpperBoundEnabled() const { return upperBoundEnabled; }
 
 void NumericBounds::EnableLowerBound() { SetLowerBoundEnabled(true); }
 void NumericBounds::DisableLowerBound() { SetLowerBoundEnabled(false); }
+
 void NumericBounds::SetLowerBoundEnabled(bool flag) {
     lowerBoundEnabled = flag;
     WarnIfBoundsInverted();
 }
+
 bool NumericBounds::IsLowerBoundEnabled() const { return lowerBoundEnabled; }
 
 bool NumericBounds::IsValueAtUpperBound(float value) const {

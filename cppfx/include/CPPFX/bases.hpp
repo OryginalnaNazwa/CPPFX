@@ -4,7 +4,7 @@
 /**
  *  @file
  *  @brief Contains base classes for other widgets.
- *  @details TextItem, Container, Box, Chart and Shape.
+ *  @details TextItem, Container, Box, ProgressItem, Chart and Shape.
  */
 
 #include "bases/text_item.hpp"

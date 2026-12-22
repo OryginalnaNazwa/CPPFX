@@ -38,12 +38,6 @@ namespace CPPFX {
 template <typename T>
 class DropDown : public TextItem {
 public:
-    /// TextItem's, plus header, list
-    void GetProperties(std::vector<Property*>& out) override {
-        TextItem::GetProperties(out);
-        out.insert(out.end(), {&header, &list});
-    }
-
     /**
      *  @brief Possible sorting/ordering methods
      */
@@ -61,32 +55,43 @@ public:
         custom
     };
 
+    /**
+     *  @brief Settings of the header, the part that is always shown.
+     *  @details colour and font follow the dropdown's own unless set.
+     */
     struct Header : public Property {
         public:
         friend DropDown;
 
-        OverrideColour colour{owner, MemberID("colour")};
-        Colour dividerColour{owner, MemberID("dividerColour")};
-        Border border{owner, MemberID("border")};
-        OverrideFont font{owner, MemberID("font")};
-        Colour hoveredColour{owner, MemberID("hoveredColour")};
+        OverrideColour colour{owner, MemberID("colour")}; ///< background
+        Colour dividerColour{owner, MemberID("dividerColour")}; ///< divider between the header and the list, black by default
+        Border border{owner, MemberID("border")}; ///< border around the header only
+        OverrideFont font{owner, MemberID("font")}; ///< font of the current pick
+        Colour hoveredColour{owner, MemberID("hoveredColour")}; ///< what the background blends towards under the cursor
 
         /**
          *  @brief Sets the thickness of the divider between the header and the list.
          *  @details Drawn in dividerColour, full width. 0 turns it off.
+         *  @param thickness default 10
          *  @throws std::invalid_argument if thickness is negative
          */
         void SetDividerThickness(float thickness) {
             if (thickness < 0.0f) CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot set header divider thickness: cannot be negative.");
             headerDividerThickness = thickness;
         }
+        /// Thickness of the divider
         float GetDividerThickness() const {
             return headerDividerThickness;
         }
 
+        /**
+         *  @brief Sets how much will hover blend the colour towards hoveredColour.
+         *  @param value 0 leaves the colour unchanged, 1 makes it hoveredColour. Default 0.5
+         */
         void SetHoverBlendFactor(float value) {
             hoverBlendFactor = value;
         }
+        /// How much hover blends the colour towards hoveredColour
         float GetHoverBlendFactor() const {
             return hoverBlendFactor;
         }
@@ -97,6 +102,7 @@ public:
             out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
         }
 
+        /// Same settings
         bool operator==(const Header& other) const {
             return colour == other.colour && dividerColour == other.dividerColour && border == other.border && font == other.font
                 && hoveredColour == other.hoveredColour && headerDividerThickness == other.headerDividerThickness
@@ -104,36 +110,44 @@ public:
         }
 
         private:
-            Header(Item* o, const std::string& i) : Property("Header", o, i), headerDividerThickness(10.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
-            float headerDividerThickness;
-            float hoverBlendFactor = 0.5f;
-    } header{this, "header"};
+            /// o is the owner, i the ID
+            Header(Item* o, const std::string& i) : Property("Header", o, i) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
+            float headerDividerThickness = 10.0f; ///< divider between the header and the list
+            float hoverBlendFactor = 0.5f; ///< 0 - 1, how far towards hoveredColour
+    } header{this, "header"}; ///< settings of the header
 
+    /**
+     *  @brief Settings of the unrolled list.
+     *  @details colour and font follow the dropdown's own unless set.
+     */
     struct MenuList : public Property {
         public:
         friend DropDown;
 
-        OverrideColour colour{owner, MemberID("colour")};
-        Border border{owner, MemberID("border")};
-        OverrideFont font{owner, MemberID("font")};
-        Colour dividerColour{owner, MemberID("dividerColour")};
-        Colour hoveredColour{owner, MemberID("hoveredColour")};
+        OverrideColour colour{owner, MemberID("colour")}; ///< background of the rows
+        Border border{owner, MemberID("border")}; ///< border around the list only
+        OverrideFont font{owner, MemberID("font")}; ///< font of the rows
+        Colour dividerColour{owner, MemberID("dividerColour")}; ///< dividers between the rows, black by default
+        Colour hoveredColour{owner, MemberID("hoveredColour")}; ///< what the row under the cursor blends towards
 
         /**
          *  @brief Sets the thickness of the dividers between list items.
          *  @details Only between items - none after the last one.
+         *  @param thickness default 5
          *  @throws std::invalid_argument if thickness is negative
          */
         void SetDividerThickness(float thickness) {
             if (thickness < 0.0f) CPPFX_THROW_PROPERTY(std::invalid_argument, "Cannot set list divider thickness: cannot be negative.");
             dividerThickness = thickness;
         }
+        /// Thickness of the divider
         float GetDividerThickness() const {
             return dividerThickness;
         }
         /**
          *  @brief Sets the height of a row in the unrolled list.
          *  @details Independent of the header's height.
+         *  @param height new height of every row
          *  @throws std::invalid_argument if height is negative
          *  @note Prints a warning if height is below the list font's size (only when list.font is overridden).
          */
@@ -142,16 +156,19 @@ public:
             if (font.IsOverridden() && height < font.GetFontSize()) CPPFX_WARN(Prefix() + "Height of the item in the list is smaller than the font's size.");
             listItemHeight = height;
         }
+        /// Height of a row in the unrolled list
         float GetItemInListHeight() const {
             return listItemHeight;
         }
 
         /**
-         *  @brief Sets how much will hover blend the colour towards hoveredColour
+         *  @brief Sets how much will hover blend the colour towards hoveredColour.
+         *  @param value 0 leaves the colour unchanged, 1 makes it hoveredColour. Default 0.5
          */
         void SetHoverBlendFactor(float value) {
             hoverBlendFactor = value;
         }
+        /// How much hover blends the colour towards hoveredColour
         float GetHoverBlendFactor() const {
             return hoverBlendFactor;
         }
@@ -162,6 +179,7 @@ public:
             out.insert(out.end(), {&colour, &dividerColour, &border, &font, &hoveredColour});
         }
 
+        /// Same settings
         bool operator==(const MenuList& other) const {
             return colour == other.colour && border == other.border && font == other.font && dividerColour == other.dividerColour
                 && hoveredColour == other.hoveredColour && dividerThickness == other.dividerThickness
@@ -169,26 +187,25 @@ public:
         }
 
         private:
-            MenuList(Item* o, const std::string& i) : Property("MenuList", o, i), dividerThickness(5.0f) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f);}
-            float dividerThickness; ///< seam between rows; none after the last one
+            /// o is the owner, i the ID
+            MenuList(Item* o, const std::string& i) : Property("MenuList", o, i) { dividerColour.SetColour(BLACK); hoveredColour.BlendTo(GREY, 0.25f); }
+            float dividerThickness = 5.0f; ///< seam between rows; none after the last one
             float listItemHeight = 50.0f;   ///< row height, independent of the header's
-            float hoverBlendFactor = 0.5f; ///< used for hover on labels. hoveredColour is treated as base for blend.
-    } list{this, "list"};
+            float hoverBlendFactor = 0.5f; ///< 0 - 1, how far towards hoveredColour
+    } list{this, "list"}; ///< settings of the unrolled list
 
-    DropDown() : Item("DropDown"), TextItem("DropDown"), order(insertion), currentLabel("") {
+    DropDown() : Item("DropDown"), TextItem("DropDown") {
         list.SetItemInListHeight(height);
     }
 
+    /// Draws the header, and the list while open
     void DrawMyself() const override {
         DrawHeader();
         if (focused) DrawList();
         DrawFrame();
     }
 
-    void DoFocusAction(float /*dt*/) override {
-        return;
-    }
-
+    /// Sorts if needed. Picks the first label if nothing is picked yet, without calling onChange
     void DoPassiveAction(float /*dt*/) override {
         if (dirty) {
             Sort();
@@ -201,42 +218,18 @@ public:
         }
     }
 
+    /// Finds what to highlight, the header or a row
     void DoHoverAction(float /*dt*/, const Vector2 mousePosition) override {
         hoveredRow = (IsFocused() && AreRowsHighlighted()) ? GetIndexAt(mousePosition.y) : -1;
         headerHovered = IsHeaderHighlighted() && mousePosition.y < GetListTop();
     }
 
-    void Dehover() override {
-        TextItem::Dehover();
-        hoveredRow = -1;
-        headerHovered = false;
+    /// Does nothing
+    void DoFocusAction(float /*dt*/) override {
+        return;
     }
 
-    void DoHighlightHeader() {
-        highlightHeader = true;
-    }
-    void DoNotHighlightHeader() {
-        highlightHeader = false;
-    }
-    void SetHighlightingHeader(bool highlight) {
-        highlightHeader = highlight;
-    }
-    bool IsHeaderHighlighted() const {
-        return highlightHeader;
-    }
-
-    bool WasIClicked(Vector2 mousePosition) const override {
-        if (!focused) return Item::WasIClicked(mousePosition);
-        return mousePosition.x >= xAnchor && mousePosition.x <= xAnchor + width
-            && mousePosition.y >= yAnchor
-            && mousePosition.y <= GetListTop() + GetListContentHeight();
-    }
-
-    void Focus() override {
-        TextItem::Focus();
-        justOpened = true;
-    }
-
+    /// Picks the clicked row and closes the list. Clicking the header or outside only closes it
     void DoFocusAction(float /*dt*/, Vector2 mousePosition) override {
         if (justOpened) { justOpened = false; return; }
         if (!WasIClicked(mousePosition)) { Defocus(); return; }
@@ -249,6 +242,27 @@ public:
         } else if (values.empty()) {
             Defocus();
         }
+    }
+
+    /// Opens the list
+    void Focus() override {
+        TextItem::Focus();
+        justOpened = true;
+    }
+
+    /// Also stops highlighting
+    void Dehover() override {
+        TextItem::Dehover();
+        hoveredRow = -1;
+        headerHovered = false;
+    }
+
+    /// Counts the list too while open
+    bool WasIClicked(Vector2 mousePosition) const override {
+        if (!focused) return Item::WasIClicked(mousePosition);
+        return mousePosition.x >= xAnchor && mousePosition.x <= xAnchor + width
+            && mousePosition.y >= yAnchor
+            && mousePosition.y <= GetListTop() + GetListContentHeight();
     }
 
     /**
@@ -269,14 +283,15 @@ public:
         values.insert({label,value});
         valuesInOrder.push_back(label);
         insertionOrder.push_back(label);
-        if (order != insertion) dirty = true;
+        HandleChangedLabels();
     }
 
-   /**
-    *  @brief Inserts a value that is its own label.
-    *  @note Only available for DropDown<std::string>.
-    *  @see AddItem(const std::string&, const T&)
-    */
+    /**
+     *  @brief Inserts a value that is its own label.
+     *  @param label the new value and its label
+     *  @note Only available for DropDown<std::string>.
+     *  @see AddItem(const std::string&, const T&)
+     */
     void AddItem(const std::string& label) requires std::same_as<T, std::string> {
         AddItem(label, label);
     }
@@ -296,6 +311,7 @@ public:
                 currentLabel = "";
                 currentValue = T{};
             }
+            HandleChangedLabels();
         } else CPPFX_THROW(std::out_of_range, "No value with label " + label + " found - couldn't remove.");
     }
 
@@ -305,7 +321,7 @@ public:
      *  @param oldLabel label to be replaced
      *  @param newLabel new label on that spot
      *  @throws std::out_of_range if there's no oldLabel.
-     *  @throws std::invalid_argument if newLabel already exists.
+     *  @throws std::invalid_argument if newLabel already exists or is empty.
      */
     void ChangeLabel(const std::string& oldLabel, const std::string& newLabel) {
         if (!IsLabelTaken(oldLabel)) {
@@ -340,7 +356,7 @@ public:
         }
         if (currentLabel == oldLabel) currentLabel = newLabel;
         if (expandsToTextAutomatically) ExpandToText();
-        dirty = true;
+        HandleChangedLabels();
     }
 
     /**
@@ -356,12 +372,27 @@ public:
     }
 
     /**
-    *  @brief Changes a value that is its own label.
-    *  @note Only available for DropDown<std::string>.
-    *  @see ChangeValue(std::string, T)
-    */
+     *  @brief Changes a value back to its own label.
+     *  @param label the key, and the new value
+     *  @note Only available for DropDown<std::string>.
+     *  @see ChangeValue(const std::string&, const T&)
+     */
     void ChangeValue(const std::string& label) requires std::same_as<T, std::string> {
         ChangeValue(label, label);
+    }
+
+    /**
+     *  @brief Checks whether the label already exists.
+     *  @param label label which existence will be checked
+     *  @returns true if label is already in the dropdown
+     */
+    bool IsLabelTaken(const std::string& label) const {
+        return values.contains(label);
+    }
+
+    /** @brief Number of items. The header shows one of them rather than being one. */
+    size_t GetNumberOfItems() const {
+        return values.size();
     }
 
     /**
@@ -374,6 +405,21 @@ public:
         if (IsLabelTaken(label)) {
             return values.at(label);
         } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
+    }
+
+    /**
+     *  @brief Sets current label and value to another item based on label.
+     *  @details Calls onChange if a new label was selected.
+     *  @param label name of the item to be set to.
+     *  @throws std::out_of_range if no label found
+     */
+    void SetCurrent(const std::string& label) {
+        if (IsLabelTaken(label)) {
+            if (currentLabel != label) onChange.Arm();
+            currentLabel = label;
+            currentValue = values.at(currentLabel);
+        } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
+        if (expandsToTextAutomatically) ExpandToText();
     }
 
     /**
@@ -410,60 +456,15 @@ public:
     }
 
     /**
-     *   @brief Returns the current pick.
-     *   @details Same as GetCurrentLabel(). Label and value are the same when
-     *            added with AddItem(label).
-     *   @note Only available for DropDown<std::string>.
-     *   @throws std::runtime_error if there is no current pick.
-     *   @see GetCurrentChoice
+     *  @brief Returns the current pick.
+     *  @details Same as GetCurrentLabel(). Label and value are the same when
+     *           added with AddItem(label).
+     *  @note Only available for DropDown<std::string>.
+     *  @throws std::runtime_error if there is no current pick.
+     *  @see GetCurrentChoice
      */
     const std::string& GetCurrent() const requires std::same_as<T, std::string> {
         return GetCurrentLabel();
-    }
-
-    /**
-     *  @brief Sets current label and value to another item based on label.
-     *  @details Calls onChange if a new label was selected.
-     *  @param label name of the item to be set to.
-     *  @throws std::out_of_range if no label found
-     */
-    void SetCurrent(const std::string& label) {
-        if (IsLabelTaken(label)) {
-            if (currentLabel != label) onChange.Arm();
-            currentLabel = label;
-            currentValue = values.at(currentLabel);
-        } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
-        if (expandsToTextAutomatically) ExpandToText();
-    }
-
-    /**
-     *  @brief Checks whether the label already exists.
-     *  @param label label which existence will be checked
-     *  @returns true if label is already in the dropdown
-     */
-    bool IsLabelTaken(const std::string& label) const {
-        return values.contains(label);
-    }
-
-    /**
-     *  @brief Header height, plus the list while open.
-     *  @see Item::GetTotalHeight
-     */
-    float GetTotalHeight() const override {
-        if (!IsFocused()) return Item::GetTotalHeight();
-        return Item::GetTotalHeight() + GetTotalListHeight();
-    }
-    /**
-     *  @brief Width plus the thicker of the header and list borders, on both sides.
-     *  @see Item::GetTotalWidth
-     */
-    float GetTotalWidth() const override {
-        return Item::GetTotalWidth() + (2.0f * (header.border.GetThickness() > list.border.GetThickness() ? header.border.GetThickness() : list.border.GetThickness()));
-    }
-
-    /** @brief Labels in the order they are drawn. */
-    std::vector<std::string> GetLabelsInOrder() const {
-        return valuesInOrder;
     }
 
     /**
@@ -476,6 +477,7 @@ public:
             valuesInOrder = insertionOrder;
             if (order == ORDER::reverseInsertion)
                 std::reverse(valuesInOrder.begin(), valuesInOrder.end());
+            HandleChangedLabels();
             return;
         }
 
@@ -497,21 +499,106 @@ public:
 
         std::stable_sort(valuesInOrder.begin(), valuesInOrder.end(), cmp);
         if (rev) std::reverse(valuesInOrder.begin(), valuesInOrder.end());
+        HandleChangedLabels();
     }
 
-    /** @brief Sets the sorting order. Applied on the next frame. */
+    /**
+     *  @brief Sets the sorting order.
+     *  @details Applied on the next frame.
+     *  @param orderType new order
+     */
     void SetOrder(DropDown::ORDER orderType) {
         order = orderType;
         dirty = true;
     }
-
+    /** @brief Current sorting order. */
     DropDown::ORDER GetOrder() const {
         return order;
     }
 
-    /** @brief Sets the comparator used by ORDER::custom. */
-    void SetCustomSort(const std::function<bool(const std::string&, const std::string&)>& custom) {
-        customSort = custom;
+    /**
+     *  @brief Sets the comparator used by ORDER::custom.
+     *  @details Doesn't switch to it, use SetOrder for that. If it's already in use, applied on the next frame.
+     *  @param comparator returns true if the first label goes before the second
+     */
+    void SetCustomSort(const std::function<bool(const std::string&, const std::string&)>& comparator) {
+        customSort = comparator;
+        if (order == ORDER::custom) dirty = true;
+    }
+
+    /** @brief Labels in the order they are drawn. */
+    std::vector<std::string> GetLabelsInOrder() const {
+        return valuesInOrder;
+    }
+
+    /**
+     *  @brief Gives one label its own background colour, overriding list.colour.
+     *  @param label label of the row
+     *  @param colour its new background colour
+     *  @note Prints a warning if the label isn't in the dropdown. The colour is
+     *        still stored and applies if the label is added later.
+     */
+    void SetColourToLabel(const std::string& label, const Colour& colour) {
+        if (!IsLabelTaken(label)) CPPFX_WARN("Label " + label + " is not in the " + GetFxID() + " " + GetID());
+        if (labelToColour.contains(label)) {
+            labelToColour.at(label) = colour;
+        } else {
+            labelToColour.insert({label, colour});
+        }
+    }
+    /**
+     *  @brief Drops a label's colour, returning that row to list.colour.
+     *  @param label label of the row
+     *  @note Prints a warning if the label had no colour set.
+     */
+    void RemoveColourFromLabel(const std::string& label) {
+        if (labelToColour.contains(label)) {
+            labelToColour.erase(label);
+        } else {
+            CPPFX_WARN("No colour was set to this label: " + label + " in the " + GetFxID() + " " + GetID());
+        }
+    }
+    /** @brief Drops every per-label colour. Labels themselves are untouched. */
+    void ClearColoursFromLabels() {
+        labelToColour.clear();
+    }
+    /** @brief Labels' own colours. @details Labels with no colour of their own are absent from the map. */
+    const std::unordered_map<std::string, Colour>& GetColoursToLabels() const {
+        return labelToColour;
+    }
+
+    /// Highlights the header under the cursor. Default
+    void DoHighlightHeader() {
+        highlightHeader = true;
+    }
+    /// Leaves the header as it is under the cursor
+    void DoNotHighlightHeader() {
+        highlightHeader = false;
+    }
+    /// true - highlights the header under the cursor
+    void SetHighlightingHeader(bool highlight) {
+        highlightHeader = highlight;
+    }
+    /// true if the header gets highlighted under the cursor, not whether it is right now
+    bool IsHeaderHighlighted() const {
+        return highlightHeader;
+    }
+
+    /// Highlights the row under the cursor. Default
+    void DoHighlightRows() {
+        highlightRows = true;
+    }
+    /// Leaves rows as they are under the cursor
+    void DoNotHighlightRows() {
+        highlightRows = false;
+    }
+    /// true - highlights the row under the cursor
+    void SetHighlightingRows(bool highlight) {
+        highlightRows = highlight;
+    }
+    /// true if rows get highlighted under the cursor
+    bool AreRowsHighlighted() const {
+        return highlightRows;
     }
 
     /**
@@ -542,66 +629,19 @@ public:
     }
 
     /**
-     *  @see Item::GetClassID()
+     *  @brief Header height, plus the list while open.
+     *  @see Item::GetTotalHeight
      */
-    static std::string GetClassID() {
-        return "DropDown";
-    }
-
-    /**
-     *  @brief Gives one label its own background colour, overriding list.colour.
-     *  @note Prints a warning if the label isn't in the dropdown. The colour is
-     *        still stored and applies if the label is added later.
-     */
-    void SetColourToLabel(const std::string& label, const Colour& colour) {
-        if (!IsLabelTaken(label)) CPPFX_WARN("Label " + label + " is not in the " + GetFxID() + " " + GetID());
-        if (labelToColour.contains(label)) {
-            labelToColour.at(label) = colour;
-        } else {
-            labelToColour.insert({label, colour});
-        }
+    float GetTotalHeight() const override {
+        if (!IsFocused()) return Item::GetTotalHeight();
+        return Item::GetTotalHeight() + GetTotalListHeight();
     }
     /**
-     *  @brief Drops a label's colour, returning that row to list.colour.
-     *  @note Prints a warning if the label had no colour set.
+     *  @brief Width plus the thicker of the header and list borders, on both sides.
+     *  @see Item::GetTotalWidth
      */
-    void RemoveColourFromLabel(const std::string& label) {
-        if (labelToColour.contains(label)) {
-            labelToColour.erase(label);
-        } else {
-            CPPFX_WARN("No colour was set to this label: " + label + " in the " + GetFxID() + " " + GetID());
-        }
-    }
-    /** @brief Drops every per-label colour. Labels themselves are untouched. */
-    void ClearColoursFromLabels() {
-        labelToColour.clear();
-    }
-    /** @details Labels with no colour of their own are absent from the map. */
-    const std::unordered_map<std::string, Colour>& GetColoursToLabels() const {
-        return labelToColour;
-    }
-
-    /** @brief Combined height of the rows alone - no dividers, no borders. */
-    float GetRowsHeight() const {
-        return (float)(GetNumberOfItems()) * list.GetItemInListHeight();
-    }
-    /** @brief Number of items. The header shows one of them rather than being one. */
-    size_t GetNumberOfItems() const {
-        return values.size();
-    }
-    /** @brief Content height plus the list border on both sides. */
-    float GetTotalListHeight() const {
-        return GetListContentHeight() + (2.0f * list.border.GetThickness());
-    }
-    /**
-     *  @brief Height of everything inside the list border.
-     *  @details Header divider, rows, and the dividers between them. An empty
-     *           dropdown still measures the header divider, so opening one
-     *           shows a stub.
-     */
-    virtual float GetListContentHeight() const {
-        if (values.empty()) return header.GetDividerThickness();
-        return header.GetDividerThickness() + (float)valuesInOrder.size() * list.GetItemInListHeight() + (float)(values.size() - 1) * list.GetDividerThickness();
+    float GetTotalWidth() const override {
+        return Item::GetTotalWidth() + (2.0f * (header.border.GetThickness() > list.border.GetThickness() ? header.border.GetThickness() : list.border.GetThickness()));
     }
 
     /** @brief Top of the list, where the header divider starts. */
@@ -628,40 +668,68 @@ public:
         return index;
     }
 
-    void DoHighlightRows() {
-        highlightRows = true;
+    /** @brief Combined height of the rows alone - no dividers, no borders. */
+    float GetRowsHeight() const {
+        return (float)(GetNumberOfItems()) * list.GetItemInListHeight();
     }
-    void DoNotHighlightRows() {
-        highlightRows = false;
+    /**
+     *  @brief Height of everything inside the list border.
+     *  @details Header divider, rows, and the dividers between them. An empty
+     *           dropdown still measures the header divider, so opening one
+     *           shows a stub.
+     */
+    virtual float GetListContentHeight() const {
+        if (values.empty()) return header.GetDividerThickness();
+        return header.GetDividerThickness() + (float)valuesInOrder.size() * list.GetItemInListHeight() + (float)(values.size() - 1) * list.GetDividerThickness();
     }
-    void SetHighlightingRows(bool highlight) {
-        highlightRows = highlight;
+    /** @brief Content height plus the list border on both sides. */
+    float GetTotalListHeight() const {
+        return GetListContentHeight() + (2.0f * list.border.GetThickness());
     }
-    bool AreRowsHighlighted() const {
-        return highlightRows;
+
+    /// TextItem's, plus header, list
+    void GetProperties(std::vector<Property*>& out) override {
+        TextItem::GetProperties(out);
+        out.insert(out.end(), {&header, &list});
+    }
+
+    /**
+     *  @see Item::GetClassID()
+     */
+    static std::string GetClassID() {
+        return "DropDown";
     }
 
 protected:
     std::unordered_map<std::string, T> values;      ///< source of truth: every label and the value it stands for
     std::vector<std::string> valuesInOrder;         ///< labels as drawn, top to bottom; rebuilt by Sort
     std::vector<std::string> insertionOrder;        ///< labels in the order they arrived, so insertion order survives sorting
-    ORDER order;                                    ///< how valuesInOrder is arranged
-    std::string currentLabel;                       ///< the pick shown in the header; empty means nothing picked yet
-    T currentValue;                                 ///< value behind currentLabel, kept alongside it to avoid a lookup per frame
-    bool dirty = false;                             ///< lazy sorting - set on insert or reorder, consumed by DoPassiveAction
-    std::function<bool(const std::string&, const std::string&)> customSort; ///< comparator for ORDER::custom
-    bool justOpened = false;                        ///< swallows the click that opened the list
     std::unordered_map<std::string, Colour> labelToColour; ///< per-row background overrides; labels absent from here use list.colour
-    bool highlightRows = true; ///< are rows highlighted under hover
-    int hoveredRow = -1;
-    bool highlightHeader = true; ///< is the header highlighted under hover
-    bool headerHovered = false;
+    std::function<bool(const std::string&, const std::string&)> customSort; ///< comparator for ORDER::custom
+    std::string currentLabel;                       ///< the pick shown in the header; empty means nothing picked yet
+    T currentValue{};                               ///< value behind currentLabel, kept alongside it to avoid a lookup per frame
+    ORDER order = insertion;                        ///< how valuesInOrder is arranged
+    int hoveredRow = -1;                            ///< row to highlight, -1 if none
+    bool dirty = false;                             ///< lazy sorting - set on insert or reorder, consumed by DoPassiveAction
+    bool justOpened = false;                        ///< swallows the click that opened the list
+    bool highlightRows = true;                      ///< are rows highlighted under hover
+    bool highlightHeader = true;                    ///< is the header highlighted under hover
+    bool headerHovered = false;                     ///< whether to highlight the header
+
+    /**
+     *  @brief Marks everything made from the labels as outdated.
+     *  @details Called after labels are added, removed, renamed or sorted. For derived: call base, then
+     *           handle whatever else depends on valuesInOrder.
+     */
+    virtual void HandleChangedLabels() {
+        if (order != insertion) dirty = true;
+    }
 
     /** @brief Draws the header - background, current pick, and its border. */
     virtual void DrawHeader() const {
         Colour c = header.colour.IsOverridden() ? header.colour.GetOverride() : colour;
         if (headerHovered) c.BlendTo(header.hoveredColour, header.GetHoverBlendFactor());
-        DrawRectangle(xAnchor, yAnchor, width, height, c.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, c.GetColour());
         if (!currentLabel.empty()) {
             if (header.font.IsOverridden()) DrawAlignedText(Alignment::CENTRE, currentLabel, header.font.GetOverride());
             else DrawAlignedText(Alignment::CENTRE, currentLabel, font);
@@ -681,7 +749,7 @@ protected:
         CPPFX::Font drawFont = font;
         if (list.font.IsOverridden()) drawFont = list.font.GetOverride();
 
-        DrawRectangle(xAnchor, yCurrent, width, header.GetDividerThickness(), header.dividerColour.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, header.GetDividerThickness()}, header.dividerColour.GetColour());
         yCurrent += header.GetDividerThickness();
 
         for (size_t i = 0; i < valuesInOrder.size(); ++i) {
@@ -693,15 +761,14 @@ protected:
                 rowColour = Colour::Blend(rowColour, list.hoveredColour.GetColour(), list.GetHoverBlendFactor());
             }
 
-            DrawRectangle(xAnchor, yCurrent, width, list.GetItemInListHeight(), rowColour);
+            DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, list.GetItemInListHeight()}, rowColour);
             DrawAlignedText(Alignment::CENTRE, label, drawFont,
                             xAnchor + textMargin, yCurrent + textMargin,
                             width - (2.0f * textMargin),
                             list.GetItemInListHeight() - (2.0f * textMargin));
 
             if (i + 1 < valuesInOrder.size()) {
-                DrawRectangle(xAnchor, yCurrent + list.GetItemInListHeight(), width,
-                              list.GetDividerThickness(), list.dividerColour.GetColour());
+                DrawRectangleRec(::Rectangle{xAnchor, yCurrent + list.GetItemInListHeight(), width, list.GetDividerThickness()}, list.dividerColour.GetColour());
             }
             yCurrent += GetRowPitch();
         }
@@ -753,14 +820,17 @@ protected:
         return (a.size() - i) < (b.size() - j);
     }
 
+    /// item9 before item10
     static bool NaturalLess(const std::string& a, const std::string& b) {
         return NaturalLessBy(a, b, [](unsigned char c) { return c; });
     }
 
+    /// Same, ignoring capitalisation
     static bool NaturalLessCaseInsensitive(const std::string& a, const std::string& b) {
         return NaturalLessBy(a, b, [](unsigned char c) { return std::tolower(c); });
     }
 
+    /// Alphabetic, ignoring capitalisation
     static bool CaseInsensitiveLess(const std::string& a, const std::string& b) {
         return std::lexicographical_compare(
             a.begin(), a.end(), b.begin(), b.end(),

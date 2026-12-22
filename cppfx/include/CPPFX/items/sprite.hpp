@@ -21,10 +21,7 @@ namespace CPPFX {
  */
 class Sprite : public Item {
 public:
-
-    Sprite() : Item("Sprite"), texture{}, filePath(""),
-                rotation(0.0f), scale(1.0f), xShift(0.0f), yShift(0.0f),
-                textureHasBeenLoaded(false), ownsTexture(false), autoFits(true) {colour.SetColour(WHITE);}
+    Sprite() : Item("Sprite") {colour.SetColour(WHITE);}
 
     ~Sprite() {
         if (textureHasBeenLoaded && ownsTexture) {::UnloadTexture(texture);}
@@ -36,7 +33,7 @@ public:
      *  @see ::DrawTextureEx
      */
     void DrawMyself() const override;
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< does nothing
 
     /**
      *  @brief Sets the file path for later loading.
@@ -44,8 +41,8 @@ public:
      *  @throws std::invalid_argument if path is empty
      */
     void SetFilePath(const std::string& path);
-    const std::string& GetFilePath() const;
-    void ClearFilePath();
+    const std::string& GetFilePath() const; ///< path LoadTexture() will load from, empty if none is set
+    void ClearFilePath(); ///< clears the stored path, doesn't unload the texture
 
     /**
      *  @brief Loads the texture from the stored path.
@@ -78,17 +75,6 @@ public:
      */
     bool IsTextureValid() const;
 
-    void SetRotation(float rotation); ///< in degrees
-    float GetRotation() const;
-
-    /**
-     *  @brief Sets the scale of the texture (shrinks or enlarges it).
-     *  @param scale new scale
-     *  @throws std::invalid_argument if scale is 0
-     */
-    void SetScale(float scale);
-    float GetScale() const;
-
     /**
      *  @brief Sets the texture by another texture.
      *  @details Assumes the texture is stored elsewhere. Unload it there.
@@ -96,8 +82,8 @@ public:
      *  @throws std::invalid_argument if the new texture has not loaded properly.
      */
     void SetTexture(const Texture2D& texture);
-    Texture2D GetTexture() const;
-    void ClearTexture();
+    Texture2D GetTexture() const; ///< raylib's texture in use
+    void ClearTexture(); ///< drops the texture, unloading it if this Sprite owns it. Does nothing if there's none
 
     /**
      *  @brief Changes dimensions to fit with those of the texture.
@@ -126,13 +112,34 @@ public:
      */
     bool IsAutoFitting() const;
 
+    void SetRotation(float rotation); ///< in degrees
+    float GetRotation() const; ///< in degrees
+
+    /**
+     *  @brief Sets the scale of the texture (shrinks or enlarges it).
+     *  @param scale new scale
+     *  @throws std::invalid_argument if scale is 0
+     */
+    void SetScale(float scale);
+    float GetScale() const; ///< 1 is the original size
+
+    /**
+     *  @brief Moves the texture horizontally from the Sprite's x.
+     *  @details Only the drawing moves, the Sprite itself stays.
+     *  @param shift in pixels, positive goes right
+     */
     void    SetXShift(float shift);
-    float   GetXShift() const;
+    float   GetXShift() const; ///< in pixels
+    /**
+     *  @brief Moves the texture vertically from the Sprite's y.
+     *  @details Only the drawing moves, the Sprite itself stays.
+     *  @param shift in pixels, positive goes down
+     */
     void    SetYShift(float shift);
-    float   GetYShift() const;
-    void    SetXYShift(float shift);
-    void    SetXYShift(Vector2 xyShift);
-    Vector2 GetXYShift() const;
+    float   GetYShift() const; ///< in pixels
+    void    SetXYShift(float shift); ///< sets both shifts to the same value
+    void    SetXYShift(Vector2 xyShift); ///< sets both shifts
+    Vector2 GetXYShift() const; ///< both shifts
 
     /**
      *  @see Item::GetClassID()
@@ -140,16 +147,16 @@ public:
     static std::string GetClassID();
 
 private:
-    Texture2D texture;
-    std::string filePath;
-    float rotation;
-    float scale;
-    float xShift; ///< Texture is drawn at Sprite's (x,y) (top-left corner) - use this to shift the drawing point from there
-    float yShift;
+    Texture2D texture{}; ///< zeroed if there's none
+    std::string filePath; ///< path stored for LoadTexture
+    float rotation = 0.0f; ///< in degrees
+    float scale = 1.0f; ///< 1 is the original size
+    float xShift = 0.0f; ///< Texture is drawn at Sprite's (x,y) (top-left corner) - use this to shift the drawing point from there
+    float yShift = 0.0f; ///< same, vertically
 
-    bool textureHasBeenLoaded;
-    bool ownsTexture;
-    bool autoFits;
+    bool textureHasBeenLoaded = false; ///< whether there's a texture to draw
+    bool ownsTexture = false; ///< whether this Sprite has to unload the texture
+    bool autoFits = true; ///< whether dimensions follow the texture's
 };
 
 }
