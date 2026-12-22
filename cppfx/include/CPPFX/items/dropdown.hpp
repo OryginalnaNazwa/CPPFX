@@ -283,7 +283,7 @@ public:
         values.insert({label,value});
         valuesInOrder.push_back(label);
         insertionOrder.push_back(label);
-        if (order != insertion) dirty = true;
+        HandleChangedLabels();
     }
 
     /**
@@ -311,6 +311,7 @@ public:
                 currentLabel = "";
                 currentValue = T{};
             }
+            HandleChangedLabels();
         } else CPPFX_THROW(std::out_of_range, "No value with label " + label + " found - couldn't remove.");
     }
 
@@ -355,7 +356,7 @@ public:
         }
         if (currentLabel == oldLabel) currentLabel = newLabel;
         if (expandsToTextAutomatically) ExpandToText();
-        dirty = true;
+        HandleChangedLabels();
     }
 
     /**
@@ -476,6 +477,7 @@ public:
             valuesInOrder = insertionOrder;
             if (order == ORDER::reverseInsertion)
                 std::reverse(valuesInOrder.begin(), valuesInOrder.end());
+            HandleChangedLabels();
             return;
         }
 
@@ -497,6 +499,7 @@ public:
 
         std::stable_sort(valuesInOrder.begin(), valuesInOrder.end(), cmp);
         if (rev) std::reverse(valuesInOrder.begin(), valuesInOrder.end());
+        HandleChangedLabels();
     }
 
     /**
@@ -711,6 +714,15 @@ protected:
     bool highlightRows = true;                      ///< are rows highlighted under hover
     bool highlightHeader = true;                    ///< is the header highlighted under hover
     bool headerHovered = false;                     ///< whether to highlight the header
+
+    /**
+     *  @brief Marks everything made from the labels as outdated.
+     *  @details Called after labels are added, removed, renamed or sorted. For derived: call base, then
+     *           handle whatever else depends on valuesInOrder.
+     */
+    virtual void HandleChangedLabels() {
+        if (order != insertion) dirty = true;
+    }
 
     /** @brief Draws the header - background, current pick, and its border. */
     virtual void DrawHeader() const {

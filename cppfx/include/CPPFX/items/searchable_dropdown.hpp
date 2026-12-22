@@ -129,13 +129,15 @@ private:
     std::function<bool(const std::string&, const std::string&)> customSearch;
     std::vector<size_t> filtered; ///< indices into valuesInOrder
     std::string lastQuery; ///< query filtered was made for
-    bool filterDirty = true; ///< set this wherever valuesInOrder changes
+    bool filterDirty = true; ///< whether filtered has to be refilled, set by HandleChangedLabels
     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach searchArea
+
+    void HandleChangedLabels() override; ///< DropDown's, plus filtering, right away if open
 
     void DrawList() const override; ///< DropDown's, but only the filtered rows
     void DrawFrame() const override; ///< DropDown's, but sized to the filtered rows
 
-    void FilterList(); ///< refills filtered if the query changed
+    void FilterList(); ///< refills filtered if the query or the labels changed
     bool DefaultSearch(const std::string& label, const std::string& query) const; ///< simple filter, checks whether the label begins with the query
 };
 

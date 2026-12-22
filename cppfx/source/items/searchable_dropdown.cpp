@@ -51,6 +51,7 @@ void SearchableDropDown::DoFocusAction(float dt, Vector2 mousePosition) {
 void SearchableDropDown::Focus() {
     if (opensOnSecondClick) justOpened = true;
     DropDown<std::string>::Focus();
+    FilterList(); // the opening frame is drawn before DoFocusAction gets to it
     searchArea.Show();
 }
 
@@ -163,6 +164,12 @@ void SearchableDropDown::GetParts(std::vector<Item*>& out) {
 
 std::string SearchableDropDown::GetClassID() {
     return "SearchableDropDown";
+}
+
+void SearchableDropDown::HandleChangedLabels() {
+    DropDown<std::string>::HandleChangedLabels();
+    filterDirty = true;
+    if (focused) FilterList(); // filtered holds indices, a removed label would leave them past the end
 }
 
 void SearchableDropDown::DrawList() const {
