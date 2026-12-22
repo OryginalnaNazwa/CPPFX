@@ -43,14 +43,14 @@ public:
      *  @note Uses width internally.
      */
     void SetLength(float length);
-    float GetLength() const;
+    float GetLength() const; ///< length used when drawing by length and angle
     /**
      *  @brief Sets the width of the line.
      *  @details In angle and length mode, sets the length directly.
      *  In point to point mode, moves the end point horizontally,
      *  setting the horizontal leg of the right triangle formed by the line.
      *  @param value new value
-     *  @throws std::invalid_argument if value is negative
+     *  @throws std::invalid_argument if value is negative, only in angle and length mode
      *  @see SetLength
      *  @see SetEndPoint
      */
@@ -62,7 +62,7 @@ public:
      *  In point to point mode, moves the end point vertically,
      *  setting the vertical leg of the right triangle formed by the line.
      *  @param value new value
-     *  @throws std::invalid_argument if value is negative
+     *  @throws std::invalid_argument if value is negative, only in angle and length mode
      *  @see SetLength
      *  @see SetEndPoint
      */
@@ -87,6 +87,7 @@ public:
     /**
      *  @brief Returns the total height of the line's bounding box.
      *  @details GetHeight plus thickness, accounting for the physical space the line occupies.
+     *  @returns Height with thickness.
      *  @see GetHeight
      */
     float GetTotalHeight() const override;
@@ -94,6 +95,7 @@ public:
     /**
      *  @brief Returns the total width of the line's bounding box.
      *  @details GetWidth plus thickness, accounting for the physical space the line occupies.
+     *  @returns Width with thickness.
      *  @see GetWidth
      */
     float GetTotalWidth() const override;
@@ -101,7 +103,7 @@ public:
     /**
      *  @brief Sets the angle at which the line is drawn.
      *  @details Used only when drawing by length and angle.
-     *  @param angle in degrees
+     *  @param angle in degrees, clockwise from the X axis
      *  @throws std::out_of_range if the angle is beyond the 0 - 360 range.
      */
     void SetAngle(float angle);
@@ -111,11 +113,11 @@ public:
      *  @param change how much the angle will move.
      */
     void IncreaseAngle(float change);
-    float GetAngle() const;
+    float GetAngle() const; ///< in degrees
 
     /**
      *  @brief Sets the end of the line.
-     *  @details Used only when the drawing method is set to pointToPoint.
+     *  @details Used only when the drawing method is set to pointToPoint. Updates the length too.
      *  @param x x coordinate of the end
      *  @param y y coordinate of the end
      *  @note Prints a warning if the end point is the same as the starting point.
@@ -123,14 +125,14 @@ public:
     void SetEndPoint(float x, float y);
     /**
      *  @brief Sets the end of the line.
-     *  @details Used only when the drawing method is set to pointToPoint.
+     *  @details Used only when the drawing method is set to pointToPoint. Updates the length too.
      *  @param coordinates the end point
      *  @note Prints a warning if the end point is the same as the starting point.
      */
     void SetEndPoint(Vector2 coordinates);
-    float GetEndX() const;
-    float GetEndY() const;
-    Vector2 GetEndPoint() const;
+    float GetEndX() const; ///< x of the end, as set by SetEndPoint
+    float GetEndY() const; ///< y of the end, as set by SetEndPoint
+    Vector2 GetEndPoint() const; ///< the end, as set by SetEndPoint
 
     /**
      *  @brief Sets the thickness of the line.
@@ -138,7 +140,7 @@ public:
      *  @throws std::invalid_argument if the thickness is negative.
      */
     void SetThickness(float thickness);
-    float GetThickness() const;
+    float GetThickness() const; ///< thickness of the line
 
     /**
      *  @brief Sets the drawing mode to from point to point.
@@ -168,12 +170,12 @@ public:
 
 private:
     float thickness = 10.0f; ///< thickness of the line
-    float angle = 0.0f; ///< angle at which the line will be drawn (from X axis counterclockwise).
-    float xEnd = xAnchor + width; ///< in point to point method: point at which the line should end.
-    float yEnd = yAnchor; ///< in point to point method: point at which the line should end.
+    float angle = 0.0f; ///< angle at which the line will be drawn in degrees (from X axis clockwise, as y points down).
+    float xEnd = xAnchor + width; ///< in point to point method: x of the point at which the line should end.
+    float yEnd = yAnchor; ///< in point to point method: y of the point at which the line should end.
     bool pointToPoint = true; ///< method of drawing. False is based on angle and length (width)
 
-    void CalculateLength(); // sets length (width)
+    void CalculateLength(); ///< sets length (width) to the distance between the start and the end
 };
 
 }

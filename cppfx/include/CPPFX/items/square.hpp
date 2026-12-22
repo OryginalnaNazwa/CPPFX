@@ -30,7 +30,7 @@ public:
     void SetWidth(float value) override; ///< also sets height
     void SetHeight(float value) override; ///< sets width, and height with it
     float GetHeight() const override; ///< returns width
-    float GetTotalHeight() const override;
+    float GetTotalHeight() const override; ///< returns total width
 
     /**
      *  @see Item::GetClassID()

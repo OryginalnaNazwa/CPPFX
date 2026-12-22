@@ -116,7 +116,7 @@ public:
      */
     bool operator!=(const Colour& other) const;
 
-    operator Color() const { return value; }
+    operator Color() const { return value; } ///< lets it be passed straight to raylib
 
     /**
      *  @brief Reduces this colour's opacity.
@@ -181,14 +181,14 @@ public:
      */
     static unsigned char Lerp(unsigned char value, unsigned char target, float factor);
 
-    static Color SetGreen(unsigned char value, Color colour);
-    void SetGreen(unsigned char value);
-    static Color SetRed(unsigned char value, Color colour);
-    void SetRed(unsigned char value);
-    static Color SetBlue(unsigned char value, Color colour);
-    void SetBlue(unsigned char value);
-    static Color SetAlpha(unsigned char value, Color colour);
-    void SetAlpha(unsigned char value);
+    void SetRed(unsigned char value); ///< sets the red channel, leaves the others
+    static Color SetRed(unsigned char value, Color colour); ///< given colour with its red channel replaced
+    void SetGreen(unsigned char value); ///< sets the green channel, leaves the others
+    static Color SetGreen(unsigned char value, Color colour); ///< given colour with its green channel replaced
+    void SetBlue(unsigned char value); ///< sets the blue channel, leaves the others
+    static Color SetBlue(unsigned char value, Color colour); ///< given colour with its blue channel replaced
+    void SetAlpha(unsigned char value); ///< sets the alpha channel, leaves the others
+    static Color SetAlpha(unsigned char value, Color colour); ///< given colour with its alpha channel replaced
 
 private:
     Color value = LIGHTGRAY; ///< Raylib's colour
@@ -214,8 +214,8 @@ private:
     std::string ColourToString(Color c) const;
     /// Normalises a potential colour name for further validity check.
     static std::string Normalise(const std::string& str);
-    static ColourLayout DetectLayout(const std::string& s);
-    static Color ParseLiteral(const std::string& s);
+    static ColourLayout DetectLayout(const std::string& s); ///< works out a literal's form; throws std::invalid_argument if there's none that fits
+    static Color ParseLiteral(const std::string& s); ///< reads a literal; throws std::invalid_argument if it's malformed
 };
 
 /**
@@ -228,13 +228,16 @@ private:
  */
 class OverrideColour : public Property {
 public:
+    /**
+     *  @brief Default constructor. Starts unset.
+     */
     explicit OverrideColour(Item* owner = nullptr, const std::string& ID = "") : Property("OverrideColour", owner, ID) {}
-    OverrideColour(const OverrideColour&) = default;
+    OverrideColour(const OverrideColour&) = default; ///< copies the colour, without an owner
     OverrideColour& operator=(const OverrideColour& other); ///< copies the colour, keeping its own ID and owner
 
     /**
      *  @brief Sets colour using its name or a custom literal.
-     *  @param colour colour's name, or #RrrGggBbb[Aaa] / #RrrrGgggBbbb[Aaaa]
+     *  @param colour colour's name, or a custom literal, in any form Colour::SetColour takes
      *  @details Ignores capitalisation. Both GRAY and GREY work.
      *  @throws std::invalid_argument if the input is empty or the literal is malformed
      *  @throws std::out_of_range if the name isn't a known colour
@@ -263,7 +266,7 @@ public:
     /**
      *  @brief Sets custom colour literals to be reported in hexadecimal.
      *  @details Affects GetColourString only, and only for colours with no
-     *           name - #R1EG90BFF rather than #R030G144B255. Both forms are
+     *           name - #1E90FF rather than #030144255. Both forms are
      *           always accepted on input.
      *  @throws std::logic_error if no colour is set
      *  @see SetLiteralBase
@@ -272,7 +275,7 @@ public:
     /**
      *  @brief Sets custom colour literals to be reported in decimal.
      *  @details Affects GetColourString only, and only for colours with no
-     *           name - #R030G144B255 rather than #R1EG90BFF. Both forms are
+     *           name - #030144255 rather than #1E90FF. Both forms are
      *           always accepted on input.
      *  @throws std::logic_error if no colour is set
      *  @see SetLiteralBase
@@ -301,7 +304,7 @@ public:
      *  @return true if both are unset, or both are set and RGBA match.
      *          false if only one is set.
      *  @details Names are ignored - a colour built from "GRAY" equals one
-     *           built from "#R82G82B82".
+     *           built from "#828282".
      */
     bool operator==(const OverrideColour& other) const;
     /**
@@ -320,23 +323,25 @@ public:
     /**
      *  @brief Blends this colour towards another.
      *  @param target colour to blend towards
-     *  @param t 0.0 leaves the colour unchanged, 1.0 makes it the target
-     *  @details Clamps t. Blends all four channels, alpha included.
+     *  @param factor 0.0 leaves the colour unchanged, 1.0 makes it the target
+     *  @details Clamps factor. Blends all four channels, alpha included.
      *  @throws std::logic_error if no colour is set
      */
-    void BlendTo(Color target, float t);
+    void BlendTo(Color target, float factor);
     /**
      *  @overload
      */
-    void BlendTo(const Colour& target, float t);
+    void BlendTo(const Colour& target, float factor);
     /**
-     *  @brief Linearly interpolates a single channel from a to b.
-     *  @param channel channel to modify {'r', 'g', 'b'}
-     *  @param b target value
-     *  @param t must be within [0, 1] - not clamped, unlike Blend
-     *  @returns The interpolated channel, rounded.
+     *  @brief Linearly interpolates one of the colour's channels towards a target value.
+     *  @param channel channel to modify {'r', 'g', 'b', 'a'}, case-insensitive
+     *  @param target value to interpolate towards
+     *  @param factor 0.0 leaves the channel unchanged, 1.0 makes it the target
+     *  @details Clamps factor. The result is rounded.
+     *  @throws std::logic_error if no colour is set
+     *  @throws std::invalid_argument if channel isn't one of r, g, b, a
      */
-    void LerpTo(char channel, unsigned char b, float t);
+    void LerpTo(char channel, unsigned char target, float factor);
 
     /**
      *  @brief Checks whether a colour is set.
@@ -355,10 +360,10 @@ public:
     void ClearOverride();
 
 private:
-    std::optional<Colour> colour = std::nullopt;
+    std::optional<Colour> colour = std::nullopt; ///< empty means unset
 
-    Colour& Checked(const char* func);
-    const Colour& Checked(const char* func) const;
+    Colour& Checked(const char* func); ///< the colour; throws std::logic_error naming func if unset
+    const Colour& Checked(const char* func) const; ///< the colour; throws std::logic_error naming func if unset
 };
 
 }

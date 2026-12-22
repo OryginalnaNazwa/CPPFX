@@ -26,7 +26,7 @@ class ComboBox : public DropDown<std::string> {
 public:
     void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus addArea
 
-    EmbeddedTextField addArea{this, "addArea"};
+    EmbeddedTextField addArea{this, "addArea"}; ///< where new labels are typed, shown instead of the header while open
 
     ComboBox() : Item("ComboBox") {
         addArea.ClearText();
@@ -34,10 +34,12 @@ public:
         addArea.Hide();
     }
 
-    Callback onCommit{this, "onCommit"}; ///< Called when add area's new label is submitted
+    Callback onCommit{this, "onCommit"}; ///< Launches when addArea's text is submitted, also if it was already a label
 
-    void DrawMyself() const override;
+    void DrawMyself() const override; ///< draws addArea and the list while open, the header otherwise
+    /** @details Passes the input to addArea. Enter adds its text to the list. */
     void DoFocusAction(float dt) override;
+    /** @details Picks the clicked row, or focuses addArea. */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
 
     /** @see DropDown::SetX @details Moves addArea. */
@@ -49,6 +51,9 @@ public:
     /** @see DropDown::SetHeight @details Resizes addArea. */
     void SetHeight(float value) override;
 
+    /// @name State
+    /// As in Item, and applies to addArea as well.
+    ///@{
     void SetToWorld() override;
     void SetToScreen() override;
 
@@ -59,6 +64,7 @@ public:
     void MakeActive() override;
     void MakeInactive() override;
     void SetInactive(bool flag) override;
+    ///@}
 
     /**
      *  @see Item::Focus
@@ -93,8 +99,8 @@ public:
      */
     void AddAreaShouldFocusOnSecondClick(bool should);
     /**
-     *  @brief Checks whether addArea takes focus as the dropdown unrolls.
-     *  @returns true if addArea focuses on open
+     *  @brief Checks whether the opening click only unrolls the dropdown.
+     *  @returns true if addArea needs a second click, false if it focuses on open
      */
     bool DoesAddAreaFocusOnSecondClick() const;
 
@@ -104,9 +110,9 @@ public:
     static std::string GetClassID();
 
 private:
-    void CommitAddArea();
+    void CommitAddArea(); ///< adds addArea's text as an item if it's new, picks it and closes the dropdown
 
-    void GetCallbacks(std::vector<Callback*>& out) override;
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< DropDown's, plus onCommit
 
     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach addArea
 };

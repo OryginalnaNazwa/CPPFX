@@ -52,10 +52,10 @@ public:
 
 private:
     // used for recalculating positions of children when pane moves or reshapes.
-    float previousX = 0.0f;
-    float previousY = 0.0f;
-    float previousWidth = 500.0f;
-    float previousHeight = 500.0f;
+    float previousX = 0.0f; ///< x the children were last arranged for
+    float previousY = 0.0f; ///< y the children were last arranged for
+    float previousWidth = 500.0f; ///< width before the last change
+    float previousHeight = 500.0f; ///< height before the last change
 };
 
 }

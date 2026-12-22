@@ -44,11 +44,11 @@ public:
      */
     char32_t GetMask() const;
 
-    void MakePasswordVisible();
-    void MakePasswordHidden();
-    void SetPasswordVisibility(bool visible);
-    void SwitchPasswordVisibility();
-    bool IsPasswordVisible() const;
+    void MakePasswordVisible(); ///< shows the text itself
+    void MakePasswordHidden(); ///< shows the mask instead of the text. Default
+    void SetPasswordVisibility(bool visible); ///< true - shows the text, false - shows the mask
+    void SwitchPasswordVisibility(); ///< shows the text if it was hidden, hides it otherwise
+    bool IsPasswordVisible() const; ///< true if the text itself is shown
 
     /**
      *  @see Item::GetClassID()
@@ -57,9 +57,9 @@ public:
 
 private:
     char32_t mask = U'*'; ///< a character displayed instead of the characters of the text
-    bool isPasswordVisible = false;
+    bool isPasswordVisible = false; ///< whether the text itself is shown
 
-    std::string ShownFromTo(size_t from, size_t to) const override;
+    std::string ShownFromTo(size_t from, size_t to) const override; ///< masks, unless the password is visible
 };
 
 }

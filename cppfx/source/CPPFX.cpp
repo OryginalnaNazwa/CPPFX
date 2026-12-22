@@ -1,10 +1,9 @@
 #include "../include/CPPFX/CPPFX.hpp"
-#include <algorithm>   // for remove_if, sort
+#include <algorithm>   // for find, stable_sort
 #include <compare>     // for operator<
 #include <functional>  // for function
 #include <utility>     // for pair, move
 #include "../include/CPPFX/bases.hpp" // for Container
-//#include "items.h"     // for widgets
 
 using namespace CPPFX;
 
@@ -47,7 +46,7 @@ void GUI::UpdateUI(Camera2D camera) {
 }
 
 void GUI::DrawUI(Camera2D camera) const {
-    bool inScreen = false; // DoUI is called inside BeginMode2D
+    bool inScreen = false; // called inside BeginMode2D
     for (const Item* item : ItemsInDrawingOrder) {
         if (!item->IsVisible()) continue;
         const bool wantScreen = screenBased || item->IsScreenBased();

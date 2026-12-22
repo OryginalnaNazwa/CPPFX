@@ -29,7 +29,7 @@ class EditableSpinner : virtual public Item, public Spinner {
 public:
     void GetParts(std::vector<Item*>& out) override; ///< Spinner's, plus editArea
 
-    EmbeddedNumericField editArea{this, "editArea"};
+    EmbeddedNumericField editArea{this, "editArea"}; ///< shows the value and lets you type a new one
 
     EditableSpinner() : Item("EditableSpinner"), Spinner("EditableSpinner") {
         editArea.SetX(xAnchor);
@@ -44,7 +44,7 @@ public:
 
     /**
      *  @see Item::GetCallbacks
-     *  @details Adds editArea's callbacks, onInvalidInput included.
+     *  @details Adds editArea's onHover, onDehover, onSubmit and onInvalidInput.
      */
     void GetCallbacks(std::vector<Callback*>& out) override;
 
@@ -55,7 +55,13 @@ public:
      *  @see SyncEditArea
      */
     void DoPassiveAction(float dt) override;
+    /**
+     *  @brief Updates the buttons and editArea, and takes its value once it's submitted.
+     */
     void DoFocusAction(float dt) override;
+    /**
+     *  @brief Focuses the clicked part. Clicking outside editArea reads its text.
+     */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
     /**
      *  @brief Defocuses and reads the text, if it was being edited.

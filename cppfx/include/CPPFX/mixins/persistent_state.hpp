@@ -54,6 +54,12 @@ protected:
      *  @brief Sets pressed colour to GRAY (as darker default colour)
      */
     PersistentState() { pressedColour.SetColour(GRAY); }
+    /**
+     *  @brief Same, for items with different dimensions than the default ones.
+     *  @param id fxID of the new item
+     *  @param w width
+     *  @param h height
+     */
     PersistentState(const std::string& id, float w, float h) : Item(id, w, h) { pressedColour.SetColour(GRAY); }
     ~PersistentState() = default;
 

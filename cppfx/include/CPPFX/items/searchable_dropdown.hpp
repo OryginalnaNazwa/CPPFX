@@ -21,13 +21,13 @@ namespace CPPFX {
 /**
  *  @class SearchableDropDown
  *  @brief DropDown<std::string> with a search field.
- *  @details Typing into searchArea filters the list. By default a label stays if it starts with the typed text.
+ *  @details Typing into searchArea filters the list. A label stays if it starts with the typed text.
  */
 class SearchableDropDown : public DropDown<std::string> {
 public:
     void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus searchArea
 
-    EmbeddedTextField searchArea{this, "searchArea"};
+    EmbeddedTextField searchArea{this, "searchArea"}; ///< where the query is typed, shown instead of the header while open
 
     SearchableDropDown() : Item("SearchableDropDown") {
         searchArea.ClearText();
@@ -35,8 +35,10 @@ public:
         searchArea.Hide();
     }
 
-    void DrawMyself() const override;
+    void DrawMyself() const override; ///< draws searchArea and the list while open, the header otherwise
+    /** @details Filters the list and passes the input to searchArea. */
     void DoFocusAction(float dt) override;
+    /** @details Picks the clicked row, or focuses searchArea. */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
 
     /** @see DropDown::SetX @details Moves searchArea. */
@@ -48,6 +50,9 @@ public:
     /** @see DropDown::SetHeight @details Resizes searchArea. */
     void SetHeight(float value) override;
 
+    /// @name State
+    /// As in Item, and applies to searchArea as well.
+    ///@{
     void SetToWorld() override;
     void SetToScreen() override;
 
@@ -58,6 +63,7 @@ public:
     void MakeActive() override;
     void MakeInactive() override;
     void SetInactive(bool flag) override;
+    ///@}
 
     /**
      *  @see Item::Focus
@@ -90,8 +96,8 @@ public:
      */
     void SearchAreaShouldFocusOnSecondClick(bool should);
     /**
-     *  @brief Checks whether searchArea takes focus as the dropdown unrolls.
-     *  @returns true if searchArea focuses on open
+     *  @brief Checks whether the opening click only unrolls the dropdown.
+     *  @returns true if searchArea needs a second click, false if it focuses on open
      */
     bool DoesSearchAreaFocusOnSecondClick() const;
 
@@ -102,6 +108,7 @@ public:
      *           dropdown still measures the header divider, so opening one
      *           shows a stub.
      *  @param number number of items in the list
+     *  @returns height of the list
      */
     float GetListContentHeight(size_t number) const;
 
@@ -111,20 +118,20 @@ public:
     static std::string GetClassID();
 
 private:
-     /**
-      * @brief Decides whether the label (first argument) belongs in the list based on the value of TextField (second argument).
-      * @see DefaultSearch
-      */
-     std::function<bool(const std::string&, const std::string&)> customSearch;
-     std::vector<size_t> filtered; ///< indices into valuesInOrder
-     std::string lastQuery;
-     bool filterDirty = true; ///< set this wherever valuesInOrder changes
-     bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach searchArea
+    /**
+     * @brief Decides whether the label (first argument) belongs in the list based on the value of TextField (second argument).
+     * @see DefaultSearch
+     */
+    std::function<bool(const std::string&, const std::string&)> customSearch;
+    std::vector<size_t> filtered; ///< indices into valuesInOrder
+    std::string lastQuery; ///< query filtered was made for
+    bool filterDirty = true; ///< set this wherever valuesInOrder changes
+    bool opensOnSecondClick = true; ///< if true, the click that unrolls the dropdown doesn't reach searchArea
 
-     void DrawList() const override;
-     void DrawFrame() const override;
-     void FilterList();
-     bool DefaultSearch(const std::string& label, const std::string& query) const; ///< simple filter, checks whether the label begins with the text in searchArea
+    void DrawList() const override; ///< DropDown's, but only the filtered rows
+    void DrawFrame() const override; ///< DropDown's, but sized to the filtered rows
+    void FilterList(); ///< refills filtered if the query changed
+    bool DefaultSearch(const std::string& label, const std::string& query) const; ///< simple filter, checks whether the label begins with the query
 };
 
 }

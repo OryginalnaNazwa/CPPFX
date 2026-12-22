@@ -1,7 +1,5 @@
 #include "../include/CPPFX/base_item.hpp"
 
-#include <stdexcept>  // for invalid_argument
-#include <utility>    // for swap
 #include <algorithm>  // for any_of
 #include <stdexcept>  // for invalid_argument
 #include <utility>    // for swap

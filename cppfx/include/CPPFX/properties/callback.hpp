@@ -20,6 +20,11 @@ namespace CPPFX {
  */
 class Callback : public Property {
 public:
+    /**
+     *  @brief Default constructor. Starts unset.
+     *  @param owner item this callback belongs to
+     *  @param ID name of the callback, e.g. "onClick"
+     */
     explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID) {}
 
     /**
@@ -38,7 +43,7 @@ public:
 
     /**
      *  @brief Tries to execute callback
-     *  @details Does nothing if it's not set or armed.
+     *  @details Disarms it first. Does nothing if it's not set or armed.
      */
     void Do();
     void Clear(); ///< Unsets the callback, leaving it empty
@@ -49,7 +54,7 @@ public:
     void Set(const std::function<void()>& func);
     /**
      *  @brief Returns current callback
-     *  @returns Function its calling.
+     *  @returns Function it's calling, empty if unset.
      */
     std::function<void()> Get() const;
     /**

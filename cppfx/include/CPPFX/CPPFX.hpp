@@ -46,7 +46,7 @@
 
 namespace CPPFX {
 
-extern const char* const CPPFX_VERSION_STRING;
+extern const char* const CPPFX_VERSION_STRING; ///< e.g. "@(#)CPPFX 1.23.4". The start makes it findable in a binary with what(1)
 
 /**
  * @class GUI
@@ -254,7 +254,7 @@ public:
      *  @brief Removes an item.
      *  @details Also removes from any containers that hold it.
      *  @param item pointer to the item to be deleted.
-     *  @throws std::invalid_argument if the item doesn't exist.
+     *  @throws std::invalid_argument if the pointer is null
      *  @throws std::out_of_range if there's no such item in this GUI
      *  @warning Makes any pointer to the item invalid after successful removal.
      */
@@ -454,10 +454,10 @@ public:
      *  @param colour colour to be set
      */
     void SetGlobalPrimaryColour(Colour colour);
-    /// @copydoc SetGlobalPrimaryColour(const Colour&)
+    /// @copydoc SetGlobalPrimaryColour(Colour)
     void SetGlobalPrimaryColour(Color colour);
     /**
-     *  @copydoc SetGlobalPrimaryColour(const Colour&)
+     *  @copydoc SetGlobalPrimaryColour(Colour)
      *  @throws std::invalid_argument if the input is empty or the literal is malformed
      *  @throws std::out_of_range if the name isn't a known colour
      */
@@ -584,6 +584,7 @@ public:
     /**
      *  @brief Checks whether the given ID has been generated automatically.
      *  @details Checks if it starts with the prefix.
+     *  @param ID string to be checked
      *  @see GetAutomaticIDPrefix
      *  @returns true if yes.
      */
@@ -594,9 +595,10 @@ public:
      */
     void SetGlobalScreenBased();
     /**
-     *  @brief Turns of the override so every item works in its own coordinate system.
+     *  @brief Turns off the override so every item works in its own coordinate system.
      *  @see SetGlobalScreenBased
-     *  @see Item::SetScreenBased
+     *  @see Item::SetToScreen
+     *  @see Item::SetToWorld
      */
     void SetGlobalWorldBased();
     /**
@@ -616,25 +618,25 @@ private:
 
     std::unordered_map<std::string, size_t> ItemsCounter; ///< each newly created item increments its counter. Used for auto IDs.
 
-    std::vector<std::string> ArmedCallbacksIDs;
-    std::vector<std::unique_ptr<Item>> graveyard;
-    std::vector<Item*> hits;
-    std::vector<Item*> hovered;  // last frame's hits
+    std::vector<std::string> ArmedCallbacksIDs; ///< items whose callbacks will run this frame
+    std::vector<std::unique_ptr<Item>> graveyard; ///< removed items, kept alive until this frame's callbacks are done
+    std::vector<Item*> hits; ///< items under the cursor, topmost first
+    std::vector<Item*> hovered; ///< last frame's hits
 
     bool screenBased = false; ///< global flag for whether the items are drawn in screen coordinates or their own
-    bool needsSorting = false; ///< lazy sort
+    bool needsSorting = false; ///< whether ItemsInDrawingOrder has to be sorted
 
-    void HandleNewItems(); ///< disarms their callbacks
-    void CollectHits(Vector2 screenMouse, Vector2 worldMouse);
+    void HandleNewItems(); ///< disarms callbacks armed before the item's first frame
+    void CollectHits(Vector2 screenMouse, Vector2 worldMouse); ///< finds active items under the cursor, down to the first one that eats clicks
     void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
-    void HandleClick(); ///< defocuses and arms onClick
-    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does focused and passive actions
-    void GrabArmedWidgets(); ///< collects a list of IDs with armed widgets
-    void DoCallbacks(); ///< executes the callbacks.
+    void HandleClick(); ///< moves focus to the hit items and arms their onClick
+    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does passive, hover and focus actions
+    void GrabArmedWidgets(); ///< collects IDs of items with armed callbacks
+    void DoCallbacks(); ///< executes the callbacks and destroys removed items
 
-    void DefocusItems(); ///< defocuses all items after a click.
+    void DefocusItems(); ///< defocuses all items
 
-    Container* GetContainer(const std::string& ID) const; ///< returns a polymorphic pointer to Container
+    Container* GetContainer(const std::string& ID) const; ///< the item as a Container; throws like GetItem
 
     std::vector<Callback*> FindCallbacks(const std::string& ID) const; ///< callbacks of the given ID from all items, without the ones from their parts
     std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties

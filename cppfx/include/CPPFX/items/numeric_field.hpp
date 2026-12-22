@@ -63,8 +63,8 @@ public:
     /**
      *  @brief Sets the value from text.
      *  @details The text is read and shown again with numberFormat, so "05" becomes "5".
-     *  @param text new text, a number
      *           Empty text isn't a number either - use ClearText to show the prompt.
+     *  @param text new text, a number
      *  @note Prints a warning if the text isn't a number, and keeps the previous value.
      */
     void SetText(const std::string& text) override;
@@ -92,9 +92,13 @@ class EmbeddedNumericField : public NumericField, public virtual Embedded {
 public:
     friend class EditableSpinner;
 
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< only when focused
 
 protected:
+    /**
+     *  @param owner composite this widget is part of
+     *  @param id name of this part, used in error messages
+     */
     explicit EmbeddedNumericField(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedNumericField"), Embedded(owner) { ID = id; DoNotExpandToTextAutomatically(); }
 
     using NumericField::numberFormat;

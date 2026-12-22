@@ -28,12 +28,16 @@ public:
     Colour pressedColour{this, "pressedColour"}; ///< colour shown right after a click
 
     Button() : Item("Button"), TextItem("Button") { pressedColour.SetColour(GRAY); }
-    explicit Button(const std::string& id) : Item("Button"), TextItem(id) { pressedColour.SetColour(GRAY); }
+    /**
+     *  @brief Constructor with initial text.
+     *  @param text text shown on the button
+     */
+    explicit Button(const std::string& text) : Item("Button"), TextItem(text) { pressedColour.SetColour(GRAY); }
 
     void DrawMyself() const override;
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< defocuses after the pressed time
 
-    void Defocus() override;
+    void Defocus() override; ///< also stops showing pressedColour
 
     /**
      *  @brief Sets how long pressedColour is shown after a click.
@@ -41,7 +45,7 @@ public:
      *  @throws std::invalid_argument if time is negative, NaN or infinite
      */
     void SetPressedTime(float time);
-    float GetPressedTime() const;
+    float GetPressedTime() const; ///< in seconds
 
     /**
      *  @see Item::GetClassID()
@@ -49,7 +53,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    float pressedTime = 0.1f; ///< in seconds
+    float pressedTime = 0.1f; ///< how long pressedColour is shown after a click, in seconds
 };
 
 /**
@@ -61,9 +65,13 @@ class EmbeddedButton : public Button, public virtual Embedded {
 public:
     friend class Spinner;
 
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< only when focused
 
 protected:
+    /**
+     *  @param owner composite this widget is part of
+     *  @param id name of this part, used in error messages
+     */
     explicit EmbeddedButton(Item* owner = nullptr, const std::string& id = "") : Item("EmbeddedButton"), Embedded(owner) { ID = id; }
 };
 

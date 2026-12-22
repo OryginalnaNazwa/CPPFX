@@ -24,13 +24,13 @@ class ProgressItem : public virtual Item, public HasPercentages {
 public:
     void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
 
-    Font font{this, "font"};
+    Font font{this, "font"}; ///< font of the percentage
 
     /**
      *  @brief Draws the progress, then the percentage if definite and displaying the value.
      */
     void DrawMyself() const override;
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< does nothing
 
     /**
      *  @brief Sets progress value.
@@ -52,10 +52,12 @@ public:
      */
     void DecreaseProgress(float change);
     /**
+     *  @brief Gets the progress value.
      *  @returns value between 0 and 1. While indefinite, the last value.
      */
     float GetProgress() const;
     /**
+     *  @brief Gets the progress value in percents, rounded down.
      *  @returns whole number between 0 and 100. While indefinite, the last value.
      */
     int GetProgressPercentage() const;
@@ -64,8 +66,8 @@ public:
     void MakeIndefinite();
     /** @brief Shows the value again. */
     void MakeDefinite();
-    void SetIndefinite(bool flag);
-    bool IsIndefinite() const;
+    void SetIndefinite(bool flag); ///< true - indefinite
+    bool IsIndefinite() const; ///< true if indefinite
 
     /** @returns true if definite and at 100% */
     bool IsComplete() const;
@@ -76,16 +78,21 @@ public:
     void DoDisplayValue();
     /** @brief Doesn't display the value in percents. */
     void DoNotDisplayValue();
-    void SetDisplayValue(bool flag);
-    bool IsDisplayingValue() const;
+    void SetDisplayValue(bool flag); ///< true - displays the value
+    bool IsDisplayingValue() const; ///< true if the value is displayed while definite
 
 protected:
+    /**
+     *  @brief Constructor for derived progress widgets.
+     *  @details Sets font size to a quarter of the height.
+     *  @param i fxID of the new item
+     */
     explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true) { font.SetFontSize(height / 4.0f); }
 
     int GetFilledCount(int total) const; ///< how many of total parts are filled, never counting one before it's reached
 
     float value = 0.0f; ///< 0 - 1, kept while indefinite
-    bool indefinite = true;
+    bool indefinite = true; ///< whether it's ongoing without a value
 
     /** @brief Draws the widget itself, without the percentage. */
     virtual void DrawProgress() const = 0;

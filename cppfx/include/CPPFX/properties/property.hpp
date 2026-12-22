@@ -22,6 +22,7 @@ class Property {
 public:
 
     /**
+     *  @brief Constructor for derived properties.
      *  @param i property type
      *  @param o item this property belongs to, nullptr if none
      *  @param id name of this property in the item, used in error messages
@@ -42,6 +43,7 @@ public:
     /**
      *  @brief Sets the property's name.
      *  @details Only used in error messages.
+     *  @param ID new name
      */
     void SetID(const std::string& ID);
     /**
@@ -76,6 +78,7 @@ protected:
      *  @brief Compares two std::functions as far as it can be done.
      *  @details Equal if both are empty, or hold the same plain function, or hold callables of the same type.
      *           Two copies of one lambda count as equal - their captures can't be compared.
+     *  @returns true if equal
      */
     template <typename R, typename... Args>
     static bool IsSameFunction(const std::function<R(Args...)>& a, const std::function<R(Args...)>& b) {

@@ -4,7 +4,7 @@
 /**
  *  @file
  *  @brief Contains properties composed into widgets and some helpers.
- *  @details Colour, Font and their Override versions, Border and Alignment. Also British spelling hacks and THROW and WARN macros.
+ *  @details Colour, Font and their Override versions, Border, Alignment, Callback, NumberFormat and their base, Property. Also British spelling hacks and THROW and WARN macros.
  */
 
 #include "macros.hpp"

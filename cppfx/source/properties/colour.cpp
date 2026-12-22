@@ -376,15 +376,15 @@ bool OverrideColour::operator!=(const OverrideColour& other) const {
     return !(*this == other);
 }
 
-void OverrideColour::SetHex()                         { Checked(__func__).SetHex(); }
-void OverrideColour::SetDec()                         { Checked(__func__).SetDec(); }
-void OverrideColour::SetLiteralBase(bool hex)         { Checked(__func__).SetLiteralBase(hex); }
-void OverrideColour::FadeTo(float factor)               { Checked(__func__).FadeTo(factor); }
-void OverrideColour::BlendTo(Color target, float t)  { Checked(__func__).BlendTo(target, t); }
-void OverrideColour::BlendTo(const Colour& target, float t) { Checked(__func__).BlendTo(target, t); }
-void OverrideColour::LerpTo(char channel, unsigned char b, float t) { Checked(__func__).LerpTo(channel, b, t); }
+void OverrideColour::SetHex()                  { Checked(__func__).SetHex(); }
+void OverrideColour::SetDec()                  { Checked(__func__).SetDec(); }
+void OverrideColour::SetLiteralBase(bool hex)  { Checked(__func__).SetLiteralBase(hex); }
+void OverrideColour::FadeTo(float factor)      { Checked(__func__).FadeTo(factor); }
+void OverrideColour::BlendTo(Color target, float factor) { Checked(__func__).BlendTo(target, factor); }
+void OverrideColour::BlendTo(const Colour& target, float factor) { Checked(__func__).BlendTo(target, factor); }
+void OverrideColour::LerpTo(char channel, unsigned char target, float factor) { Checked(__func__).LerpTo(channel, target, factor); }
 Color OverrideColour::GetColour() const { return Checked(__func__).GetColour(); }
-bool  OverrideColour::IsHex() const     { return Checked(__func__).IsHex(); }
+bool OverrideColour::IsHex() const             { return Checked(__func__).IsHex(); }
 
 bool OverrideColour::IsOverridden() const {
     return colour.has_value();

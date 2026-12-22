@@ -21,10 +21,11 @@ namespace CPPFX {
  */
 class NumericValue : public virtual Item {
 public:
-    NumberFormat numberFormat{this, "numberFormat"};
+    NumberFormat numberFormat{this, "numberFormat"}; ///< how the value is shown
 
     /**
      *  @brief Sets the value.
+     *  @details Calls onChange if the value changed.
      *  @param value new value
      *  @throws std::invalid_argument if the value is NaN or infinite
      */
@@ -33,12 +34,13 @@ public:
      *  @brief Sets the value, or does nothing if it's NaN or infinite.
      *  @details Goes through SetValue, so overrides still apply.
      *  @param value new value
-     *  @return true if value was changed
+     *  @returns true if the value was valid, false if it was ignored
      *  @see SetValue
      */
     bool SetValueSafe(float value);
     /**
      *  @brief Sets value based on a string
+     *  @param stringValue text to be read as a number
      *  @throws std::invalid_argument if the text isn't a finite number
      *  @see SetValue
      *  @see StringToFloat
@@ -56,6 +58,7 @@ public:
      *  @param value value to be rounded
      *  @param step value of each step
      *  @param origin starting point
+     *  @returns rounded value
      *  @throws std::invalid_argument if step is 0, or any argument is NaN or infinite
      */
     static float Round(float value, float step, float origin);

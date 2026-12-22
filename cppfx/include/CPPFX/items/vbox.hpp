@@ -26,7 +26,7 @@ public:
     void SetPositionsOfItems() override;
     /**
      *  @see Item::GetTotalHeight
-     *  @details Height, or the children's total height if that's greater.
+     *  @details Height, or the children's total height if that's greater. Doesn't count border.
      */
     float GetTotalHeight() const override;
 

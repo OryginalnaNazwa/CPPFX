@@ -35,7 +35,7 @@ public:
     EmbeddedButton incrementButton{this, "incrementButton"}; ///< its onClick calls Increment by default, can be replaced
     EmbeddedButton decrementButton{this, "decrementButton"}; ///< its onClick calls Decrement by default, can be replaced
 
-    Font font{this, "font"};
+    Font font{this, "font"}; ///< font of the shown value
     Border showBorder{this, "showBorder"}; ///< border around the shown value
 
     Spinner()
@@ -43,6 +43,10 @@ public:
             font.SetFontSize(height / 2.0f);
             Initialise();
     }
+    /**
+     *  @brief Constructor for derived spinners.
+     *  @details Same as the default one - the parameter is unused, the most derived class sets the fxID.
+     */
     explicit Spinner(const std::string& /*fxID*/)
         : Item("Spinner", 200.0f, 100.0f) {
             font.SetFontSize(height / 2.0f);
@@ -50,20 +54,20 @@ public:
     }
 
     void DrawMyself() const override;
-    void DoFocusAction(float dt) override;
+    void DoFocusAction(float dt) override; ///< updates the buttons
     /**
-     *  @brief Checks whether the buttons were clicked and calls their callback.
+     *  @brief Focuses the clicked button and arms its onClick.
      */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
-    void DoHoverAction(float dt, const Vector2 mousePosition) override;
-    void Dehover() override;
+    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< hovers the button under the cursor
+    void Dehover() override; ///< also dehovers the buttons
     /**
      *  @see Item::WasIClicked
      *  @details Reaches the buttons' right edge, past width by showBorder's thickness.
      */
     bool WasIClicked(Vector2 mousePosition) const override;
 
-    void GetCallbacks(std::vector<Callback*>& out) override;
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< Item's, plus onClick, onHover and onDehover of the buttons
 
     void SetToScreen() override;
     void SetToWorld() override;
@@ -85,23 +89,23 @@ public:
      *  @note Prints a warning if the step is bigger than the range between the enabled bounds.
      */
     void SetStep(float step);
-    float GetStep() const;
+    float GetStep() const; ///< by how much one button press changes the value
     /**
      *  @brief Makes the value wrap around between the bounds.
      *  @details Going past the upper bound gives the lower one and the other way round. Needs both bounds enabled.
      */
     void AllowWrap();
-    void StopWrapping();
-    void SetWrap(const bool flag);
-    bool IsWrapAllowed() const;
+    void StopWrapping(); ///< makes the value stop at the bounds. Default
+    void SetWrap(const bool flag); ///< true - wraps around
+    bool IsWrapAllowed() const; ///< true if the value wraps around
 
     /**
-     *  @brief Sets the distance between limits and the value display.
+     *  @brief Sets the distance between the edge and the shown value.
      *  @param margin the new value
      *  @throws std::invalid_argument if the margin is negative
      */
     virtual void SetValueMargin(float margin);
-    virtual float GetValueMargin() const;
+    virtual float GetValueMargin() const; ///< distance between the edge and the shown value
 
     /**
      *  @see Item::SetX
@@ -149,7 +153,7 @@ public:
     static std::string GetClassID();
 
 protected:
-    float valueMargin = 10.0f; ///< distance between value and border
+    float valueMargin = 10.0f; ///< distance between the edge and the shown value
 
     float stepValue = 1.0f; ///< single press increase/decrease
     bool allowWrap = false; ///< causes overflow and underflow of values: max + step = min, min - step = max.

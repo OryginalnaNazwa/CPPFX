@@ -20,6 +20,9 @@ namespace CPPFX {
  */
 class Alignment : public Property {
 public:
+    /**
+     *  @brief Alignments matrix.
+     */
     enum Alignments {
         TOP_LEFT,       TOP_CENTRE,     TOP_RIGHT,
         CENTRE_LEFT,    CENTRE,         CENTRE_RIGHT,
@@ -39,7 +42,7 @@ public:
         CENTER = CENTRE,
         BOTTOM_CENTER = BOTTOM_CENTRE,
         CENTER_RIGHT = CENTRE_RIGHT
-    }; ///< alignments matrix
+    };
 
     /**
      *  @brief Default constructor

@@ -33,6 +33,10 @@ public:
     static std::string GetClassID();
 
 protected:
+    /**
+     *  @brief Constructor for derived shapes.
+     *  @param i fxID of the new item
+     */
     explicit Shape(const std::string& i) : Item(i) {}
 };
 

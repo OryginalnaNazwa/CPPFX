@@ -24,7 +24,7 @@ class Chart : public virtual Item {
 public:
     void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
 
-    Font font{this, "font"};
+    Font font{this, "font"}; ///< font of the labels and values
 
     /**
      *  @brief Adds a labelled value.
@@ -99,6 +99,11 @@ public:
     static std::string GetClassID();
 
 protected:
+    /**
+     *  @brief Constructor for derived charts.
+     *  @details Sets font size to a quarter of the height.
+     *  @param i fxID of the new item
+     */
     explicit Chart(const std::string& i) : Item(i) { font.SetFontSize(height / 4.0f); }
 
     std::vector<std::string> labels; ///< labels, index-matched with values

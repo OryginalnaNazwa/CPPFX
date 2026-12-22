@@ -47,6 +47,7 @@ public:
 protected:
 
     /**
+     *  @brief Constructor for embedded versions of widgets.
      *  @param owner composite this widget is part of
      */
     explicit Embedded(Item* owner = nullptr) : owner(owner) {}
@@ -56,6 +57,7 @@ protected:
 
     std::string Describe() const override; ///< "ownerFxID ownerID in fxID ID"
 
+    // hidden from users, only forward to Item
     void SetX(float x) override { Item::SetX(x); }
     void SetY(float y) override { Item::SetY(y); }
     void SetXY(float x, float y) override { Item::SetXY(x, y); }
@@ -70,12 +72,12 @@ protected:
     void SetToWorld() override { Item::SetToWorld(); }
     void ConsumeClicks() override { Item::ConsumeClicks(); }
     void LetClicksThrough() override { Item::LetClicksThrough(); }
-    bool DoesEatClicks() const { return Item::DoesEatClicks(); }
+    bool DoesEatClicks() const { return Item::DoesEatClicks(); } ///< as in Item
     const std::string& GetID() const override { return Item::GetID(); }
     void SetPriority(int value) override { Item::SetPriority(value); }
     void MoveUpPriority() override { Item::MoveUpPriority(); }
     void MoveDownPriority() override { Item::MoveDownPriority(); }
-    size_t GetPriority() const { return Item::GetPriority(); }
+    size_t GetPriority() const { return Item::GetPriority(); } ///< as in Item
 };
 
 inline std::string Embedded::Describe() const {

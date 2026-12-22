@@ -21,7 +21,7 @@ namespace CPPFX {
  */
 class Border : public Property {
 public:
-    Colour colour{owner, MemberID("colour")};
+    Colour colour{owner, MemberID("colour")}; ///< black by default
 
     /**
      *  @brief Default constructor.

@@ -112,9 +112,9 @@ New properties need to be hooked up by overriding `GetProperties(std::vector<Pro
 - Border
 - Font
 - Colour
-- Shape
 - Alignment
-- Callbacks
+- NumberFormat
+- Callback
 
 ## License
 CPPFX is licensed under zlib license, same as raylib. See raylib and LICENSE for more information.

@@ -28,12 +28,16 @@ public:
     PressedButton() : Item("PressedButton"), TextItem("PressedButton") {}
 
     void DrawMyself() const override;
-    void DoFocusAction(float dt) override;
-    void DoFocusAction(float dt, Vector2 mousePosition) override;
+    void DoFocusAction(float dt) override; ///< does nothing
+    void DoFocusAction(float dt, Vector2 mousePosition) override; ///< switches the press
 
+    /**
+     *  @brief Sets the text shown while pressed.
+     *  @param value new text
+     */
     void SetPressedText(const std::string& value);
-    void ClearPressedText();
-    const std::string& GetPressedText() const;
+    void ClearPressedText(); ///< empties the text shown while pressed
+    const std::string& GetPressedText() const; ///< text shown while pressed
 
     /**
      *  @see Item::GetClassID()

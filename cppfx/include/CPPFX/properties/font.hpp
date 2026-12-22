@@ -38,7 +38,7 @@ namespace CPPFX {
  */
 class Font : public Property {
 public:
-    Colour colour{owner, MemberID("colour")};
+    Colour colour{owner, MemberID("colour")}; ///< tint of the text, black by default
 
     /**
      *  @enum Charset
@@ -248,6 +248,10 @@ public:
      *         fontSize apart
      */
     void SetLineSpacing(float spacing);
+    /**
+     *  @brief Gets the extra vertical gap between lines.
+     *  @returns Extra pixels between lines.
+     */
     float GetLineSpacing() const;
 
     /**
@@ -259,6 +263,7 @@ public:
     /**
      *  @brief Adds a preset to the current charset.
      *  @details Reloads the font if one is already loaded from a path.
+     *  @param preset the preset to add
      */
     void AddCharset(Charset preset);
     /**
@@ -282,6 +287,7 @@ public:
     /**
      *  @brief Adds a sample of text to the current charset.
      *  @details Reloads the font if one is already loaded from a path.
+     *  @param sampleText text containing the characters to add
      *  @throws std::invalid_argument if sampleText is empty
      */
     void AddCharset(const std::string& sampleText);
@@ -409,6 +415,8 @@ public:
     Vector2 MeasureText(const std::string& text) const;
     /**
      *  @brief Measures the width of the text.
+     *  @param text text to measure
+     *  @returns Width in pixels.
      *  @see MeasureText
      */
     float MeasureTextWidth(const std::string& text) const;
@@ -416,6 +424,8 @@ public:
      *  @brief Measures the line box height of the text.
      *  @details Equals font size for single line text, and grows by
      *           fontSize + lineSpacing per newline.
+     *  @param text text to measure
+     *  @returns Height in pixels.
      */
     float MeasureTextHeight(const std::string& text) const;
     /**
@@ -440,6 +450,7 @@ public:
     /**
      *  @brief Gets the distance from the top of the line box down to the top
      *         of a capital letter.
+     *  @returns Distance in pixels at the current font size, 0 before InitWindow.
      */
     float GetCapOffset() const;
     /**
@@ -467,6 +478,7 @@ public:
      *  @brief Removes the last whole character from a UTF-8 string.
      *  @details Strips continuation bytes before the lead byte, so one call removes
      *           one visible character rather than one byte. Safe on empty strings.
+     *  @param text string to remove from
      */
     static void PopBackCodepoint(std::string& text);
 
@@ -511,6 +523,7 @@ public:
     };
     /**
      *  @brief Gets the current layout key.
+     *  @returns key of this font as it is now
      *  @see LayoutKey
      */
     LayoutKey GetLayoutKey() const;
@@ -520,12 +533,14 @@ public:
      *  @details Empty when the default font is in use or the atlas was
      *           borrowed via SetFont. Unlike GetFilePath this reflects what
      *           is loaded, not what would load next.
+     *  @returns path of the loaded file
      */
     const std::string& GetLoadedPath() const;
 
     /**
      *  @brief Checks whether both fonts draw from the same atlas.
      *  @details Two fonts using the default font share it too.
+     *  @param other the font to compare against
      *  @returns true if they share an atlas
      */
     bool IsSharingAtlas(const Font& other) const;
@@ -593,15 +608,19 @@ private:
 /**
  *  @brief Non-default font
  *  @details Holds either a Font or nothing. When unset, the widget's default
- *           font applies. Every method other than SetFont(const Font&),
- *           IsOverridden and ClearOverride throws std::logic_error when no
- *           font is set - check IsOverridden() first.
+ *           font applies. Only methods that supply a font (SetFont, SetFilePath,
+ *           LoadFont(fileName)) set it. IsOverridden, ClearOverride, GetOr and
+ *           operator== work either way. Everything else throws std::logic_error
+ *           when no font is set - check IsOverridden() first.
  *  @see CPPFX::Font
  */
 class OverrideFont : public Property {
 public:
+    /**
+     *  @brief Default constructor. Starts unset.
+     */
     explicit OverrideFont(Item* owner = nullptr, const std::string& ID = "") : Property("OverrideFont", owner, ID) {}
-    OverrideFont(const OverrideFont&) = default;
+    OverrideFont(const OverrideFont&) = default; ///< copies the font, without an owner
     OverrideFont& operator=(const OverrideFont& other); ///< copies the font, keeping its own ID and owner
 
     /**
@@ -630,7 +649,7 @@ public:
 
     /// @name Forwarded to Font
     /// Each behaves as the Font method of the same name.
-    /// @throws std::logic_error if no font is set
+    /// @throws std::logic_error if no font is set, except SetFont, SetFilePath and LoadFont, which don't need one
     ///@{
     void SetFilePath(const std::string& path);
     const std::string& GetFilePath() const;
@@ -706,10 +725,10 @@ public:
     ///@}
 
 private:
-    std::optional<Font> font = std::nullopt;
+    std::optional<Font> font = std::nullopt; ///< empty means unset
 
-    Font& Checked(const char* func);
-    const Font& Checked(const char* func) const;
+    Font& Checked(const char* func); ///< the font; throws std::logic_error naming func if unset
+    const Font& Checked(const char* func) const; ///< the font; throws std::logic_error naming func if unset
 };
 
 }

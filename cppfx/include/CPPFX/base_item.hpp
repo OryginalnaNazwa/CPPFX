@@ -34,7 +34,7 @@ public:
 
     Item() = default; ///< for vectors and stuff, don't use normally
     /**
-     *  @brief Constructor with the default size (200 x 100).
+     *  @brief Constructor with the default size (width 200, height 100).
      *  @param i fxID of the new item.
      */
     Item(const std::string& i) : Item(i, 200.0f, 100.0f) {}
@@ -69,9 +69,9 @@ public:
     virtual void DoPassiveAction(float dt);
     /**
      *  @brief Action done on frames when the widget is hovered.
-     *  @param dt time since the last frame, in seconds
-     *  @param mousePosition cursor's position
      *  @details Does nothing by default.
+     *  @param dt time since the last frame, in seconds
+     *  @param mousePosition cursor's position, in the item's own coordinate system (screen or world)
      */
     virtual void DoHoverAction(float dt, const Vector2 mousePosition);
     /**
@@ -81,7 +81,7 @@ public:
     virtual void DoFocusAction(float dt) = 0;
     /**
      *  @brief Action done while the item is focused and it depends on mouse click.
-     *  @details Defaults to the previous DoFocusAction().
+     *  @details Defaults to DoFocusAction(float).
      *  @param dt time since the last frame, in seconds
      *  @param mousePosition mouse's x and y during the recent click, in the item's
      *         own coordinate system (screen or world).
@@ -229,8 +229,20 @@ public:
      */
     void DisarmCallbacks();
 
+    /**
+     *  @brief Marks the item as being under the cursor.
+     *  @details Called by the GUI every frame while it is. Calls onHover only when the cursor has just entered.
+     */
     virtual void Hover();
+    /**
+     *  @brief Marks the item as not being under the cursor.
+     *  @details Called by the GUI once the cursor leaves. Calls onDehover if the item was hovered.
+     */
     virtual void Dehover();
+    /**
+     *  @brief Checks whether the item is under the cursor.
+     *  @returns true if hovered
+     */
     bool IsHovered() const;
 
     /**
@@ -246,13 +258,13 @@ public:
 
     /**
      *  @brief Sets the x coordinate of the item.
-     *  @brief Calls onMove if x has changed.
+     *  @details Calls onMove if x has changed.
      *  @param x new value to be set
      */
     virtual void SetX(float x);
     /**
      *  @brief Sets the y coordinate of the item.
-     *  @brief Calls onMove if y has changed.
+     *  @details Calls onMove if y has changed.
      *  @param y new value to be set
      */
     virtual void SetY(float y);
@@ -429,7 +441,7 @@ protected:
 
     const std::string fxID; ///< ID for the library.
     std::string ID; ///< ID used by the user, variable.
-    std::vector<Callback*> callbackCache;
+    std::vector<Callback*> callbackCache; ///< what GetCallbacks listed last
     size_t priority = 3; ///< drawing order; @see SetPriority.
 
     float xAnchor = 0.0f; ///< top left x coordinate.
@@ -445,17 +457,18 @@ protected:
     bool hovered = false; ///< is widget under cursor
     bool screenBased = false; ///< if true, item stays fixed on screen and ignores the camera.
     bool fresh = true; ///< whether the item was just created
-    bool callbackCacheDirty = true;
+    bool callbackCacheDirty = true; ///< set it after adding or removing a callback at runtime
 
     /**
      *  @brief Gets the list of the callbacks in the widget
-     *  @details By default lists onClick, onMove, onResize, onFocus and onChange. For derived: call base, then push their own
+     *  @details By default lists onClick, onMove, onChange, onFocus, onResize, onHover and onDehover. For derived: call base, then push their own
      *  @param out this will be the list
      */
     virtual void GetCallbacks(std::vector<Callback*>& out);
     /**
      *  @brief Returns cached callbacks
      *  @details Gets them if dirty.
+     *  @returns the item's callbacks
      *  @see GetCallbacks
      */
     const std::vector<Callback*>& Callbacks();

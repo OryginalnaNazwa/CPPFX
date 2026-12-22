@@ -26,7 +26,7 @@ public:
     void SetPositionsOfItems() override;
     /**
      *  @see Item::GetTotalWidth
-     *  @details Width, or the children's total width if that's greater.
+     *  @details Width, or the children's total width if that's greater. Doesn't count border.
      */
     float GetTotalWidth() const override;
 
