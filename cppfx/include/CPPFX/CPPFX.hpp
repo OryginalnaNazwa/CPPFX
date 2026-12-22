@@ -453,15 +453,14 @@ public:
      *  @details Primary is the Item::colour field. Sets ALL and only currently existing items.
      *  @param colour colour to be set
      */
-    void SetGlobalPrimaryColour(Colour colour); //TODO make them actually useful
+    void SetGlobalPrimaryColour(Colour colour);
     /// @copydoc SetGlobalPrimaryColour(const Colour&)
     void SetGlobalPrimaryColour(Color colour);
     /**
      *  @copydoc SetGlobalPrimaryColour(const Colour&)
      *  @throws std::invalid_argument if colour is empty
-     *  @throws std::out_of_range if colour is not one of known colours
      */
-    void SetGlobalPrimaryColour(const std::string& colour); //TODO colours are handled now, fix
+    void SetGlobalPrimaryColour(const std::string& colour);
 
     /**
      *  @brief Sets every font in all items, including ones in embedded parts.
@@ -503,6 +502,28 @@ public:
      */
     void SetGlobalBorder(float thickness, const Colour& colour,
                          const std::function<void(const Border& border, float x, float y, float width, float height)>& drawingMethod);
+
+    /**
+     *  @brief Sets number format of all items that have one.
+     *  @details Sets ALL and only currently existing items. NumericField shows the new format after its next SetValue.
+     *  @param format format to be set
+     */
+    void SetGlobalNumberFormat(const NumberFormat& format);
+
+    /**
+     *  @brief Sets the given callback in all items that have it.
+     *  @details Replaces callbacks set before. Sets ALL and only currently existing items.
+     *           Callbacks of embedded parts (e.g. Spinner's buttons) stay as they were.
+     *  @param ID name of the callback, e.g. "onClick"
+     *  @param func function that callbacks will call, empty to clear them
+     *  @note Prints a warning if no item has such a callback.
+     */
+    void SetGlobalCallback(const std::string& ID, const std::function<void()>& func);
+    /**
+     *  @overload
+     *  @param func function that callbacks will call, gets the item the callback belongs to. Empty to clear them
+     */
+    void SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func);
 
     /**
      * @brief Checks how many widgets of this type were created in total since creation or last Close.
@@ -602,6 +623,7 @@ private:
 
     Container* GetContainer(const std::string& ID) const; ///< returns a polymorphic pointer to Container
 
+    std::vector<Callback*> FindCallbacks(const std::string& ID) const; ///< callbacks of the given ID from all items, without the ones from their parts
     std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties
 
     /**

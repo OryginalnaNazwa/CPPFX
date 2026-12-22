@@ -791,6 +791,72 @@ TEST(gui_global_border_rejects_negative_thickness) {
     CHECK(label->border.colour == fx::Colour(BLACK));
 }
 
+TEST(gui_sets_every_number_format) {
+    GUI gui;
+    auto* field = gui.AddNumericField("field");
+    auto* spinner = gui.AddSpinner("spinner");
+    auto* editable = gui.AddEditableSpinner("editable");
+    editable->SetValue(1.23f);
+
+    const fx::NumberFormat format(1);
+    gui.SetGlobalNumberFormat(format);
+
+    CHECK(field->numberFormat == format);
+    CHECK(spinner->numberFormat == format);
+    CHECK(editable->numberFormat == format);
+    editable->DoPassiveAction(0.0f);
+    CHECK_EQ(editable->editArea.GetText(), std::string("1.2")); // noticed the change and refreshed its text
+}
+
+TEST(gui_sets_a_callback_everywhere) {
+    GUI gui;
+    auto* a = gui.AddItem<MockWidget>("a");
+    auto* field = gui.AddTextField("field");
+    std::vector<fx::Item*> clicked;
+    int submitted = 0;
+
+    gui.SetGlobalCallback("onClick", [&clicked](fx::Item* item) { clicked.push_back(item); });
+    gui.SetGlobalCallback("onSubmit", [&submitted]() { submitted++; });
+
+    a->onClick.Arm();
+    a->onClick.Do();
+    field->onClick.Arm();
+    field->onClick.Do();
+    field->onSubmit.Arm();
+    field->onSubmit.Do();
+    CHECK(clicked == std::vector<fx::Item*>({a, field}));
+    CHECK_EQ(submitted, 1);
+    CHECK(!a->onChange.IsSet()); // other callbacks stay as they were
+
+    gui.SetGlobalCallback("onClick", std::function<void(fx::Item*)>());
+    CHECK(!a->onClick.IsSet());
+    gui.SetGlobalCallback("onSubmit", std::function<void()>());
+    CHECK(!field->onSubmit.IsSet());
+}
+
+TEST(gui_global_callback_leaves_parts_alone) {
+    GUI gui;
+    auto* spinner = gui.AddSpinner("spinner");
+    int clicks = 0;
+    gui.SetGlobalCallback("onClick", [&clicks]() { clicks++; });
+
+    const float before = spinner->GetValue();
+    spinner->incrementButton.onClick.Arm();
+    spinner->incrementButton.onClick.Do();
+    CHECK(spinner->GetValue() > before); // still increments
+    CHECK_EQ(clicks, 0);
+    spinner->onClick.Arm();
+    spinner->onClick.Do();
+    CHECK_EQ(clicks, 1);
+}
+
+TEST(gui_global_callback_with_unknown_name_sets_nothing) {
+    GUI gui;
+    auto* a = gui.AddItem<MockWidget>("a");
+    gui.SetGlobalCallback("onClck", []() {});
+    CHECK(!a->onClick.IsSet());
+}
+
 TEST(gui_global_coordinate_base_flag) {
     GUI gui;
     auto* a = gui.AddItem<MockWidget>("a");

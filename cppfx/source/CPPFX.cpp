@@ -616,6 +616,42 @@ void GUI::SetGlobalBorder(float thickness, const Colour& colour,
     }
 }
 
+void GUI::SetGlobalNumberFormat(const NumberFormat& format) {
+    for (auto& [key, item] : Items) {
+        // without parts on purpose: EditableSpinner refreshes its text when its format differs from the edit area's
+        std::vector<Property*> properties;
+        item->GetProperties(properties);
+        for (Property* property : properties) {
+            if (auto numberFormat = dynamic_cast<NumberFormat*>(property)) *numberFormat = format;
+        }
+    }
+}
+
+std::vector<Callback*> GUI::FindCallbacks(const std::string& ID) const {
+    std::vector<Callback*> found;
+    for (auto& [key, item] : Items) {
+        for (Callback* callback : item->Callbacks()) {
+            // composites list some of their parts' callbacks too, e.g. onClick of Spinner's buttons
+            if (callback->GetOwner() == item.get() && callback->GetID() == ID) found.push_back(callback);
+        }
+    }
+    if (found.empty()) CPPFX_WARN("No item has a callback named " + ID + ". Nothing was set.");
+    return found;
+}
+
+void GUI::SetGlobalCallback(const std::string& ID, const std::function<void()>& func) {
+    for (Callback* callback : FindCallbacks(ID)) {
+        callback->Set(func);
+    }
+}
+
+void GUI::SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func) {
+    for (Callback* callback : FindCallbacks(ID)) {
+        if (func) callback->Set([func, item = callback->GetOwner()]() { func(item); });
+        else callback->Clear();
+    }
+}
+
 void GUI::SetGlobalScreenBased() {
     screenBased = true;
 }
