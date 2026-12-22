@@ -24,7 +24,6 @@ namespace CPPFX {
  */
 class Colour : public Property {
 public:
-
     /**
      *  @brief Default constructor.
      *  @details Sets colour as light grey.
@@ -236,6 +235,22 @@ public:
     OverrideColour& operator=(const OverrideColour& other); ///< copies the colour, keeping its own ID and owner
 
     /**
+     *  @brief Checks whether a colour is set.
+     *  @return true if a colour is set, false otherwise.
+     */
+    bool IsOverridden() const;
+    /**
+     *  @brief Gets a copy of the overriding colour.
+     *  @return The colour.
+     *  @throws std::logic_error if no colour is set
+     */
+    Colour GetOverride() const;
+    /**
+     *  @brief Removes the colour, making the override unset.
+     */
+    void ClearOverride();
+
+    /**
      *  @brief Sets colour using its name or a custom literal.
      *  @param colour colour's name, or a custom literal, in any form Colour::SetColour takes
      *  @details Ignores capitalisation. Both GRAY and GREY work.
@@ -299,20 +314,6 @@ public:
     bool IsHex() const;
 
     /**
-     *  @brief Compares two overrides by value.
-     *  @param other the override to compare against
-     *  @return true if both are unset, or both are set and RGBA match.
-     *          false if only one is set.
-     *  @details Names are ignored - a colour built from "GRAY" equals one
-     *           built from "#828282".
-     */
-    bool operator==(const OverrideColour& other) const;
-    /**
-     *  @brief Negation of operator==.
-     */
-    bool operator!=(const OverrideColour& other) const;
-
-    /**
      *  @brief Reduces the colour's opacity.
      *  @param factor 0.0 fully transparent, 1.0 unchanged
      *  @details Clamps the factor.
@@ -344,20 +345,18 @@ public:
     void LerpTo(char channel, unsigned char target, float factor);
 
     /**
-     *  @brief Checks whether a colour is set.
-     *  @return true if a colour is set, false otherwise.
+     *  @brief Compares two overrides by value.
+     *  @param other the override to compare against
+     *  @return true if both are unset, or both are set and RGBA match.
+     *          false if only one is set.
+     *  @details Names are ignored - a colour built from "GRAY" equals one
+     *           built from "#828282".
      */
-    bool IsOverridden() const;
+    bool operator==(const OverrideColour& other) const;
     /**
-     *  @brief Gets a copy of the overriding colour.
-     *  @return The colour.
-     *  @throws std::logic_error if no colour is set
+     *  @brief Negation of operator==.
      */
-    Colour GetOverride() const;
-    /**
-     *  @brief Removes the colour, making the override unset.
-     */
-    void ClearOverride();
+    bool operator!=(const OverrideColour& other) const;
 
 private:
     std::optional<Colour> colour = std::nullopt; ///< empty means unset

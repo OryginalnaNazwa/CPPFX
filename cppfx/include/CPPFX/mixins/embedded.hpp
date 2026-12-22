@@ -45,7 +45,6 @@ public:
     */
 
 protected:
-
     /**
      *  @brief Constructor for embedded versions of widgets.
      *  @param owner composite this widget is part of

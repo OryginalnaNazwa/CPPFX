@@ -22,21 +22,7 @@ namespace CPPFX {
  */
 class TextItem : public virtual Item {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
-
     Font font{this, "font"}; ///< font of the text
-
-    /**
-     *  @brief Expands the width and height to accommodate text.
-     *  @details Only grows. Includes the text margin on every side. Calls onResize if the dimensions changed.
-     */
-    virtual void ExpandToText();
-
-    /**
-     *  @brief Expands or shrinks width and height to the text dimensions.
-     *  @details Includes the text margin on every side. Calls onResize if the dimensions changed.
-     */
-    virtual void FitToText();
 
     /**
      *  @brief Sets text
@@ -60,6 +46,58 @@ public:
     virtual bool IsTextEmpty() const;
 
     /**
+     *  @brief Inserts a character at a position.
+     *  @details Positions count characters (codepoints), not bytes. Calls onChange.
+     *  @param i position to insert at; Length() appends
+     *  @param cp codepoint to insert
+     *  @throws std::out_of_range if i is greater than Length()
+     */
+    void InsertAt(size_t i, int cp);
+    /**
+     *  @brief Removes the character at a position.
+     *  @details Positions count characters (codepoints), not bytes. Calls onChange
+     *           if a character was removed. Does nothing if index is out of range,
+     *           so RemoveAt(Length() - 1) is safe on empty text.
+     *  @param index position of the character to remove
+     */
+    void RemoveAt(size_t index);
+    /**
+     *  @brief Appends a character to the end of the text.
+     *  @details Calls onChange.
+     *  @param codepoint codepoint to append, e.g. from GetCharPressed()
+     */
+    void AppendAtBack(int codepoint);
+    /**
+     *  @brief Returns the character at a position.
+     *  @param i position, counted in characters (codepoints)
+     *  @returns the codepoint at i
+     *  @throws std::out_of_range if i is not less than Length()
+     */
+    int CharacterAt(size_t i) const;
+    /**
+     *  @brief Returns the characters in [from, to) as UTF-8.
+     *  @details Positions count characters (codepoints), not bytes. to is clamped to Length().
+     *  @param from position of the first character
+     *  @param to one past the position of the last character
+     *  @returns the characters, empty if from is not less than to
+     */
+    std::string StringFromTo(size_t from, size_t to) const;
+    /**
+     *  @brief Returns the number of characters in the text.
+     *  @details Counts codepoints, not bytes - "ąćż" has a length of 3,
+     *           even though its UTF-8 form is 6 bytes.
+     *  @returns number of codepoints
+     */
+    size_t Length() const;
+
+    /**
+     *  @brief Decodes a UTF-8 string into codepoints.
+     *  @param utf8 UTF-8 encoded text
+     *  @returns one element per codepoint
+     */
+    static std::u32string DecodeUtf8(const std::string& utf8);
+
+    /**
      *  @brief Sets the distance between the item's edge and the text, on every side.
      *  @details Expands the item if it expands to text automatically.
      *  @param margin new value
@@ -71,6 +109,17 @@ public:
      *  @returns text margin
      */
     virtual float GetTextMargin() const;
+
+    /**
+     *  @brief Expands the width and height to accommodate text.
+     *  @details Only grows. Includes the text margin on every side. Calls onResize if the dimensions changed.
+     */
+    virtual void ExpandToText();
+    /**
+     *  @brief Expands or shrinks width and height to the text dimensions.
+     *  @details Includes the text margin on every side. Calls onResize if the dimensions changed.
+     */
+    virtual void FitToText();
 
     /**
      *  @brief Makes the item grow to fit its text whenever the text or text margin changes.
@@ -92,6 +141,65 @@ public:
      *  @returns true if expanding automatically
      */
     bool IsExpandingToTextAutomatically() const;
+
+    /**
+     *  @brief Makes the item cut text too long for its box.
+     *  @details Default. Cut text ends in an ellipsis.
+     */
+    void DoTruncate();
+    /**
+     *  @brief Stops the item cutting text too long for its box.
+     *  @details Text overflows the box instead.
+     */
+    void DoNotTruncate();
+    /**
+     *  @brief Sets whether the item cuts text too long for its box.
+     *  @param doTruncation true - truncates, false - overflows
+     */
+    void DoTruncation(bool doTruncation);
+    /**
+     *  @brief Checks whether the item cuts text too long for its box.
+     *  @returns true if truncating
+     */
+    bool DoesTruncate() const;
+
+    /**
+     *  @brief Cuts text to fit a width, ending it with an ellipsis.
+     *  @details Walks whole codepoints, so multi-byte characters are never
+     *           split in half. Returns the text unchanged if it already fits.
+     *  @param text text to cut
+     *  @param font font it will be drawn with; different fonts fit differently
+     *  @param maxWidth width to fit into
+     *  @returns The text, cut and suffixed with an ellipsis if it did not fit.
+     *  @see Font::MeasureTextWidth
+     *  @note This one should be overridden, others route to it.
+     */
+    virtual std::string Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const;
+    /**
+     *  @brief Cuts text to fit this item's box.
+     *  @param text text to cut
+     *  @param font font it will be drawn with
+     *  @returns The text, cut if it did not fit.
+     */
+    virtual std::string Truncate(const std::string& text, const CPPFX::Font& font) const;
+    /**
+     *  @brief Cuts text to fit a width, using this item's font.
+     *  @param text text to cut
+     *  @param maxWidth width to fit into
+     *  @returns The text, cut if it did not fit.
+     */
+    virtual std::string Truncate(const std::string& text, float maxWidth) const;
+    /**
+     *  @brief Cuts text to fit this item's box, using this item's font.
+     *  @param text text to cut
+     *  @returns The text, cut if it did not fit.
+     */
+    virtual std::string Truncate(const std::string& text) const;
+    /**
+     *  @brief Cuts this item's own text to fit its own box.
+     *  @returns The text, cut if it did not fit.
+     */
+    virtual std::string Truncate() const; // optional overflow message?
 
     /**
      *  @brief Draws text aligned within an arbitrary box.
@@ -155,116 +263,7 @@ public:
      */
     virtual const std::string& DrawAlignedText(const Alignment& alignment) const;
 
-    /**
-     *  @brief Makes the item cut text too long for its box.
-     *  @details Default. Cut text ends in an ellipsis.
-     */
-    void DoTruncate();
-    /**
-     *  @brief Stops the item cutting text too long for its box.
-     *  @details Text overflows the box instead.
-     */
-    void DoNotTruncate();
-    /**
-     *  @brief Sets whether the item cuts text too long for its box.
-     *  @param doTruncation true - truncates, false - overflows
-     */
-    void DoTruncation(bool doTruncation);
-    /**
-     *  @brief Checks whether the item cuts text too long for its box.
-     *  @returns true if truncating
-     */
-    bool DoesTruncate() const;
-
-    /**
-     *  @brief Cuts text to fit a width, ending it with an ellipsis.
-     *  @details Walks whole codepoints, so multi-byte characters are never
-     *           split in half. Returns the text unchanged if it already fits.
-     *  @param text text to cut
-     *  @param font font it will be drawn with; different fonts fit differently
-     *  @param maxWidth width to fit into
-     *  @returns The text, cut and suffixed with an ellipsis if it did not fit.
-     *  @see Font::MeasureTextWidth
-     *  @note This one should be overridden, others route to it.
-     */
-    virtual std::string Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const;
-    /**
-     *  @brief Cuts text to fit this item's box.
-     *  @param text text to cut
-     *  @param font font it will be drawn with
-     *  @returns The text, cut if it did not fit.
-     */
-    virtual std::string Truncate(const std::string& text, const CPPFX::Font& font) const;
-    /**
-     *  @brief Cuts text to fit a width, using this item's font.
-     *  @param text text to cut
-     *  @param maxWidth width to fit into
-     *  @returns The text, cut if it did not fit.
-     */
-    virtual std::string Truncate(const std::string& text, float maxWidth) const;
-    /**
-     *  @brief Cuts text to fit this item's box, using this item's font.
-     *  @param text text to cut
-     *  @returns The text, cut if it did not fit.
-     */
-    virtual std::string Truncate(const std::string& text) const;
-    /**
-     *  @brief Cuts this item's own text to fit its own box.
-     *  @returns The text, cut if it did not fit.
-     */
-    virtual std::string Truncate() const; // optional overflow message?
-
-    /**
-     *  @brief Inserts a character at a position.
-     *  @details Positions count characters (codepoints), not bytes. Calls onChange.
-     *  @param i position to insert at; Length() appends
-     *  @param cp codepoint to insert
-     *  @throws std::out_of_range if i is greater than Length()
-     */
-    void InsertAt(size_t i, int cp);
-    /**
-     *  @brief Removes the character at a position.
-     *  @details Positions count characters (codepoints), not bytes. Calls onChange
-     *           if a character was removed. Does nothing if index is out of range,
-     *           so RemoveAt(Length() - 1) is safe on empty text.
-     *  @param index position of the character to remove
-     */
-    void RemoveAt(size_t index);
-    /**
-     *  @brief Returns the character at a position.
-     *  @param i position, counted in characters (codepoints)
-     *  @returns the codepoint at i
-     *  @throws std::out_of_range if i is not less than Length()
-     */
-    int CharacterAt(size_t i) const;
-    /**
-     *  @brief Returns the number of characters in the text.
-     *  @details Counts codepoints, not bytes - "ąćż" has a length of 3,
-     *           even though its UTF-8 form is 6 bytes.
-     *  @returns number of codepoints
-     */
-    size_t Length() const;
-    /**
-     *  @brief Appends a character to the end of the text.
-     *  @details Calls onChange.
-     *  @param codepoint codepoint to append, e.g. from GetCharPressed()
-     */
-    void AppendAtBack(int codepoint);
-    /**
-     *  @brief Returns the characters in [from, to) as UTF-8.
-     *  @details Positions count characters (codepoints), not bytes. to is clamped to Length().
-     *  @param from position of the first character
-     *  @param to one past the position of the last character
-     *  @returns the characters, empty if from is not less than to
-     */
-    std::string StringFromTo(size_t from, size_t to) const;
-
-    /**
-     *  @brief Decodes a UTF-8 string into codepoints.
-     *  @param utf8 UTF-8 encoded text
-     *  @returns one element per codepoint
-     */
-    static std::u32string DecodeUtf8(const std::string& utf8);
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
 
     /**
      *  @see Item::GetClassID()

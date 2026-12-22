@@ -23,8 +23,6 @@ namespace CPPFX {
  */
 class Button : public TextItem {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
-
     Colour pressedColour{this, "pressedColour"}; ///< colour shown right after a click
 
     Button() : Item("Button"), TextItem("Button") { pressedColour.SetColour(GRAY); }
@@ -36,7 +34,6 @@ public:
 
     void DrawMyself() const override;
     void DoFocusAction(float dt) override; ///< defocuses after the pressed time
-
     void Defocus() override; ///< also stops showing pressedColour
 
     /**
@@ -46,6 +43,8 @@ public:
      */
     void SetPressedTime(float time);
     float GetPressedTime() const; ///< in seconds
+
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus pressedColour
 
     /**
      *  @see Item::GetClassID()

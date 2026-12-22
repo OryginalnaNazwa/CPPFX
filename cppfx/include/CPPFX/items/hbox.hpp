@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class HBox : public Box {
 public:
-
     HBox() : Item("HBox"), Box("HBox", 200.0f, 100.0f) {}
 
     void SetPositionsOfItems() override;

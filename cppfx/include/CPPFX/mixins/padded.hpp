@@ -16,7 +16,6 @@ namespace CPPFX {
  */
 class Padded : public virtual Item { // this doesn't need to be derived from Item - should be for simplicity, or decide per mixin?
 public:
-
     /**
      *  @brief Sets padding.
      *  @param value new padding value

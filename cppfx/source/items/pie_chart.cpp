@@ -9,10 +9,6 @@
 
 using namespace CPPFX;
 
-void PieChart::DoFocusAction(float /*dt*/) {
-    return;
-}
-
 void PieChart::DrawMyself() const {
     if (values.empty()) {
         return;
@@ -63,6 +59,10 @@ void PieChart::DrawMyself() const {
         currentAngle += 360.0f * percent;
         index++;
     }
+}
+
+void PieChart::DoFocusAction(float /*dt*/) {
+    return;
 }
 
 void PieChart::DoShowLabels() {

@@ -91,8 +91,6 @@ public:
      */
     std::string GetAlignmentString() const;
 
-    bool operator==(const Alignment& other) const; ///< same alignment
-
     /**
      *  @brief Checks whether the current alignment is X_RIGHT.
      *  @returns true if right
@@ -144,7 +142,6 @@ public:
      *  @throws std::invalid_argument if contentHeight or boxHeight is negative
      */
     float GetAlignedY(float boxY, float contentHeight, float boxHeight) const;
-
     /**
      *  @brief Places content within a box according to this alignment.
      *  @param boxX left edge of the box
@@ -175,6 +172,8 @@ public:
      *  @throws std::invalid_argument if the name is not a known alignment
      */
     static Alignments StringToAlignment(const std::string& alignment);
+
+    bool operator==(const Alignment& other) const; ///< same alignment
 
 private:
     Alignments alignment = TOP_LEFT; ///< current alignment

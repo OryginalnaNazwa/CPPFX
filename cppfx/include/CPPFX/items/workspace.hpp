@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Workspace : public Container {
 public:
-
     Workspace() : Item("Workspace"), Container("Workspace", 500.0f, 500.0f) {}
 
     void SetPositionsOfItems() override;

@@ -32,6 +32,39 @@ public:
     Colour hoveredColour{this, "hoveredColour"}; ///< you can also use it for other things, it's legal!
     Border border{this, "border"}; ///< all but a few items have it.
 
+    /**
+     *  @brief Launches on click.
+     */
+    Callback onClick{this, "onClick"};
+    /**
+     *  @brief Launches when x,y coordinates were changed
+     */
+    Callback onMove{this, "onMove"};
+    /**
+     *  @brief Launches when value was changed
+     *  @details What value means depends on widget.
+     */
+    Callback onChange{this, "onChange"};
+    /**
+     *  @brief Launches when the widget was focused.
+     *  @details Only when it was not focused before
+     */
+    Callback onFocus{this, "onFocus"};
+    /**
+     *  @brief Launches when width or height were changed
+     */
+    Callback onResize{this, "onResize"};
+    /**
+     *  @brief Launches when item is hovered.
+     *  @see onDehover
+     */
+    Callback onHover{this, "onHover"};
+    /**
+     *  @brief Launches when widget stops being hovered
+     *  @see onHover
+     */
+    Callback onDehover{this, "onDehover"};
+
     Item() = default; ///< for vectors and stuff, don't use normally
     /**
      *  @brief Constructor with the default size (width 200, height 100).
@@ -87,19 +120,46 @@ public:
      *         own coordinate system (screen or world).
      */
     virtual void DoFocusAction(float dt, Vector2 mousePosition);
-    /**
-     *  @brief Sets focused to false.
-     */
-    virtual void Defocus();
+
     /**
      *  @brief Sets focused to true.
      */
     virtual void Focus();
     /**
+     *  @brief Sets focused to false.
+     */
+    virtual void Defocus();
+    /**
      *  @brief Checks whether the item is in focus.
      *  @returns Focus state - true if focused
      */
     bool IsFocused() const;
+
+    /**
+     *  @brief Marks the item as being under the cursor.
+     *  @details Called by the GUI every frame while it is. Calls onHover only when the cursor has just entered.
+     */
+    virtual void Hover();
+    /**
+     *  @brief Marks the item as not being under the cursor.
+     *  @details Called by the GUI once the cursor leaves. Calls onDehover if the item was hovered.
+     */
+    virtual void Dehover();
+    /**
+     *  @brief Checks whether the item is under the cursor.
+     *  @returns true if hovered
+     */
+    bool IsHovered() const;
+    /**
+     *  @brief Swaps colour with hoveredColour.
+     */
+    void SwapHoverColour();
+    /**
+     *  @brief Sets both onHover and onDehover callbacks to SwapHoverColour.
+     *  @details Swaps immediately in a hovered widget. Overrides those callbacks.
+     *  @see SwapHoverColour
+     */
+    void SetHoverCallbacksToSwap();
 
     /**
      *  @brief Makes the item inactive.
@@ -119,20 +179,6 @@ public:
      *  @returns true if inactive
      */
     bool IsInactive() const { return inactive; }
-
-    /**
-     *  @brief Sets the coordinates' system of the item to World.
-     */
-    virtual void SetToWorld();
-    /**
-     *  @brief Sets the coordinates' system of the item to Screen.
-     */
-    virtual void SetToScreen();
-    /**
-     *  @brief Checks whether the current coordinates' system of the item is Screen based.
-     *  @returns true if screen based.
-     */
-    bool IsScreenBased() const { return screenBased; }
 
     /**
      *  @brief Makes the item invisible.
@@ -169,6 +215,20 @@ public:
     virtual void Show();
 
     /**
+     *  @brief Sets the coordinates' system of the item to World.
+     */
+    virtual void SetToWorld();
+    /**
+     *  @brief Sets the coordinates' system of the item to Screen.
+     */
+    virtual void SetToScreen();
+    /**
+     *  @brief Checks whether the current coordinates' system of the item is Screen based.
+     *  @returns true if screen based.
+     */
+    bool IsScreenBased() const { return screenBased; }
+
+    /**
      *  @brief Makes the item consume clicks.
      */
     virtual void ConsumeClicks();
@@ -181,80 +241,6 @@ public:
      *  @returns true if eats clicks.
      */
     bool DoesEatClicks() const { return eatsClick; }
-
-    /**
-     *  @brief Launches on click.
-     */
-    Callback onClick{this, "onClick"};
-    /**
-     *  @brief Launches when x,y coordinates were changed
-     */
-    Callback onMove{this, "onMove"};
-    /**
-     *  @brief Launches when value was changed
-     *  @details What value means depends on widget.
-     */
-    Callback onChange{this, "onChange"};
-    /**
-     *  @brief Launches when the widget was focused.
-     *  @details Only when it was not focused before
-     */
-    Callback onFocus{this, "onFocus"};
-    /**
-     *  @brief Launches when width or height were changed
-     */
-    Callback onResize{this, "onResize"};
-    /**
-     *  @brief Launches when item is hovered.
-     *  @see onDehover
-     */
-    Callback onHover{this, "onHover"};
-    /**
-     *  @brief Launches when widget stops being hovered
-     *  @see onHover
-     */
-    Callback onDehover{this, "onDehover"};
-
-    /**
-     *  @brief Checks whether any callbacks are armed.
-     *  @returns true if any callback is armed
-     */
-    bool HasArmedCallbacks();
-    /**
-     *  @brief Executes armed callbacks
-     */
-    void DoCallbacks();
-    /**
-     *  @brief Disarms all callbacks.
-     */
-    void DisarmCallbacks();
-
-    /**
-     *  @brief Marks the item as being under the cursor.
-     *  @details Called by the GUI every frame while it is. Calls onHover only when the cursor has just entered.
-     */
-    virtual void Hover();
-    /**
-     *  @brief Marks the item as not being under the cursor.
-     *  @details Called by the GUI once the cursor leaves. Calls onDehover if the item was hovered.
-     */
-    virtual void Dehover();
-    /**
-     *  @brief Checks whether the item is under the cursor.
-     *  @returns true if hovered
-     */
-    bool IsHovered() const;
-
-    /**
-     *  @brief Swaps colour with hoveredColour.
-     */
-    void SwapHoverColour();
-    /**
-     *  @brief Sets both onHover and onDehover callbacks to SwapHoverColour.
-     *  @details Swaps immediately in a hovered widget. Overrides those callbacks.
-     *  @see SwapHoverColour
-     */
-    void SetHoverCallbacksToSwap();
 
     /**
      *  @brief Sets the x coordinate of the item.
@@ -293,6 +279,22 @@ public:
      *  @see SetY
      */
     virtual void SetXY(Vector2 xy);
+    /**
+     *  @brief Returns x coordinate of the item.
+     *  @returns x coordinate
+     */
+    float GetX() const;
+    /**
+     *  @brief Returns y coordinate of the item.
+     *  @returns y coordinate
+     */
+    float GetY() const;
+    /**
+     *  @brief Gets the x,y coordinates of the item.
+     *  @returns pair of coordinates
+     */
+    Vector2 GetXY() const;
+
     /**
      *  @brief Sets the height of the item.
      *  @details Calls onResize if height has changed.
@@ -333,43 +335,6 @@ public:
      */
     virtual void SetDimensions(float value);
     /**
-     *  @brief Sets the item's priority.
-     *  @details Lower number means higher priority: 0 is the top. Higher-priority
-     *           items are drawn later, so they appear on top, and get clicks first.
-     *           Default is 3. The GUI re-sorts on its own only after its own
-     *           priority methods, so call GUI::SortOrder after using this.
-     *  @param value new priority
-     *  @throws std::invalid_argument if value is negative
-     */
-    virtual void SetPriority(int value);
-    /**
-     *  @brief Raises the priority by one (decreases the number).
-     *  @details If priority is 0, does nothing.
-     *  @see SetPriority
-     */
-    virtual void MoveUpPriority();
-    /**
-     *  @brief Lowers the priority by one (increases the number).
-     *  @see SetPriority
-     */
-    virtual void MoveDownPriority();
-
-    /**
-     *  @brief Returns x coordinate of the item.
-     *  @returns x coordinate
-     */
-    float GetX() const;
-    /**
-     *  @brief Returns y coordinate of the item.
-     *  @returns y coordinate
-     */
-    float GetY() const;
-    /**
-     *  @brief Gets the x,y coordinates of the item.
-     *  @returns pair of coordinates
-     */
-    Vector2 GetXY() const;
-    /**
      *  @brief Returns height of the item.
      *  @returns height of the item
      */
@@ -391,33 +356,48 @@ public:
      *  @returns runtime width
      */
     virtual float GetTotalWidth() const;
+
+    /**
+     *  @brief Sets the item's priority.
+     *  @details Lower number means higher priority: 0 is the top. Higher-priority
+     *           items are drawn later, so they appear on top, and get clicks first.
+     *           Default is 3. The GUI re-sorts on its own only after its own
+     *           priority methods, so call GUI::SortOrder after using this.
+     *  @param value new priority
+     *  @throws std::invalid_argument if value is negative
+     */
+    virtual void SetPriority(int value);
+    /**
+     *  @brief Raises the priority by one (decreases the number).
+     *  @details If priority is 0, does nothing.
+     *  @see SetPriority
+     */
+    virtual void MoveUpPriority();
+    /**
+     *  @brief Lowers the priority by one (increases the number).
+     *  @see SetPriority
+     */
+    virtual void MoveDownPriority();
     /**
      *  @brief Returns priority of the item.
      *  @details Remember that larger number is lesser priority.
      *  @returns number representing priority
      */
     size_t GetPriority() const { return priority; }
-    /**
-     *  @brief Returns the item's ID.
-     *  @returns ID
-     */
-    virtual const std::string& GetID() const;
 
     /**
-     *  @brief Returns the internal library identifier of the item.
-     *  @details Roughly the name of the class.
-     *  @returns Internal ID
+     *  @brief Checks whether any callbacks are armed.
+     *  @returns true if any callback is armed
      */
-    const std::string& GetFxID() const;
+    bool HasArmedCallbacks();
     /**
-     *  @brief Returns the internal library identifier of the item.
-     *  @details The same as GetFxID, but static.
-     *  @returns Internal ID
-     *  @see Item::GetFxID
-     *  @note Static members are inherited: every widget must define its own,
-     *        or it reports its base class's name.
+     *  @brief Executes armed callbacks
      */
-    static std::string GetClassID();
+    void DoCallbacks();
+    /**
+     *  @brief Disarms all callbacks.
+     */
+    void DisarmCallbacks();
 
     /**
      *  @brief Gets the list of the properties in the widget.
@@ -435,10 +415,28 @@ public:
      */
     virtual void GetParts(std::vector<Item*>& out);
 
-protected:
-    virtual std::string Describe() const; ///< "fxID ID", for error messages
-    std::string Prefix() const; ///< "In " + Describe() + ": "
+    /**
+     *  @brief Returns the item's ID.
+     *  @returns ID
+     */
+    virtual const std::string& GetID() const;
+    /**
+     *  @brief Returns the internal library identifier of the item.
+     *  @details Roughly the name of the class.
+     *  @returns Internal ID
+     */
+    const std::string& GetFxID() const;
+    /**
+     *  @brief Returns the internal library identifier of the item.
+     *  @details The same as GetFxID, but static.
+     *  @returns Internal ID
+     *  @see Item::GetFxID
+     *  @note Static members are inherited: every widget must define its own,
+     *        or it reports its base class's name.
+     */
+    static std::string GetClassID();
 
+protected:
     const std::string fxID; ///< ID for the library.
     std::string ID; ///< ID used by the user, variable.
     std::vector<Callback*> callbackCache; ///< what GetCallbacks listed last
@@ -479,6 +477,7 @@ protected:
      *  @throws std::invalid_argument if the id is empty.
      */
     void SetID(const std::string& id);
+
     /**
      *  @brief Checks whether the item was just created
      *  @returns true if yes
@@ -488,6 +487,9 @@ protected:
      *  @brief Makes the widget lose its fresh status
      */
     void MakeOld();
+
+    virtual std::string Describe() const; ///< "fxID ID", for error messages
+    std::string Prefix() const; ///< "In " + Describe() + ": "
 };
 
 }

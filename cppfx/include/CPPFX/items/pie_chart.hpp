@@ -22,11 +22,10 @@ namespace CPPFX {
  */
 class PieChart : public Chart, virtual public Circular, public HasPercentages {
 public:
-
     PieChart() : Item("PieChart"), Chart("PieChart"), HasPercentages(false) {}
 
-    void DoFocusAction(float dt) override; ///< does nothing
     void DrawMyself() const override;
+    void DoFocusAction(float dt) override; ///< does nothing
 
     void DoShowLabels(); ///< shows the labels around the chart
     void DoNotShowLabels(); ///< hides the labels. Default

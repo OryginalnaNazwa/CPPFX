@@ -27,15 +27,12 @@ namespace CPPFX {
  */
 class NumericField : public TextField, public virtual NumericBounds {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
-
+    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Starts at 0, shown as text.
      */
     NumericField() : Item("NumericField") { SetValue(value); SetPromptText("Number goes here..."); }
-
-    Callback onInvalidInput{this, "onInvalidInput"}; ///< Launches when the field loses focus with text that isn't a number
 
     /**
      *  @brief Handles text input.
@@ -68,6 +65,8 @@ public:
      *  @note Prints a warning if the text isn't a number, and keeps the previous value.
      */
     void SetText(const std::string& text) override;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< TextField's, plus numberFormat
 
     /**
      *  @see Item::GetClassID()

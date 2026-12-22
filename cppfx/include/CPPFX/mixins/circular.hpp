@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Circular : public virtual Item {
 public:
-
     /**
      *  @brief Checks whether the item was clicked.
      *  @details Uses circle collision check.

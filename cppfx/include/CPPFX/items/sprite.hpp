@@ -21,7 +21,6 @@ namespace CPPFX {
  */
 class Sprite : public Item {
 public:
-
     Sprite() : Item("Sprite") {colour.SetColour(WHITE);}
 
     ~Sprite() {
@@ -76,17 +75,6 @@ public:
      */
     bool IsTextureValid() const;
 
-    void SetRotation(float rotation); ///< in degrees
-    float GetRotation() const; ///< in degrees
-
-    /**
-     *  @brief Sets the scale of the texture (shrinks or enlarges it).
-     *  @param scale new scale
-     *  @throws std::invalid_argument if scale is 0
-     */
-    void SetScale(float scale);
-    float GetScale() const; ///< 1 is the original size
-
     /**
      *  @brief Sets the texture by another texture.
      *  @details Assumes the texture is stored elsewhere. Unload it there.
@@ -123,6 +111,17 @@ public:
      *  @returns true if yes
      */
     bool IsAutoFitting() const;
+
+    void SetRotation(float rotation); ///< in degrees
+    float GetRotation() const; ///< in degrees
+
+    /**
+     *  @brief Sets the scale of the texture (shrinks or enlarges it).
+     *  @param scale new scale
+     *  @throws std::invalid_argument if scale is 0
+     */
+    void SetScale(float scale);
+    float GetScale() const; ///< 1 is the original size
 
     /**
      *  @brief Moves the texture horizontally from the Sprite's x.

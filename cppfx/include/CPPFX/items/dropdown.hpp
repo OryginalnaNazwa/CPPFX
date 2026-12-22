@@ -38,12 +38,6 @@ namespace CPPFX {
 template <typename T>
 class DropDown : public TextItem {
 public:
-    /// TextItem's, plus header, list
-    void GetProperties(std::vector<Property*>& out) override {
-        TextItem::GetProperties(out);
-        out.insert(out.end(), {&header, &list});
-    }
-
     /**
      *  @brief Possible sorting/ordering methods
      */
@@ -211,11 +205,6 @@ public:
         DrawFrame();
     }
 
-    /// Does nothing
-    void DoFocusAction(float /*dt*/) override {
-        return;
-    }
-
     /// Sorts if needed. Picks the first label if nothing is picked yet, without calling onChange
     void DoPassiveAction(float /*dt*/) override {
         if (dirty) {
@@ -235,42 +224,9 @@ public:
         headerHovered = IsHeaderHighlighted() && mousePosition.y < GetListTop();
     }
 
-    /// Also stops highlighting
-    void Dehover() override {
-        TextItem::Dehover();
-        hoveredRow = -1;
-        headerHovered = false;
-    }
-
-    /// Highlights the header under the cursor. Default
-    void DoHighlightHeader() {
-        highlightHeader = true;
-    }
-    /// Leaves the header as it is under the cursor
-    void DoNotHighlightHeader() {
-        highlightHeader = false;
-    }
-    /// true - highlights the header under the cursor
-    void SetHighlightingHeader(bool highlight) {
-        highlightHeader = highlight;
-    }
-    /// true if the header gets highlighted under the cursor, not whether it is right now
-    bool IsHeaderHighlighted() const {
-        return highlightHeader;
-    }
-
-    /// Counts the list too while open
-    bool WasIClicked(Vector2 mousePosition) const override {
-        if (!focused) return Item::WasIClicked(mousePosition);
-        return mousePosition.x >= xAnchor && mousePosition.x <= xAnchor + width
-            && mousePosition.y >= yAnchor
-            && mousePosition.y <= GetListTop() + GetListContentHeight();
-    }
-
-    /// Opens the list
-    void Focus() override {
-        TextItem::Focus();
-        justOpened = true;
+    /// Does nothing
+    void DoFocusAction(float /*dt*/) override {
+        return;
     }
 
     /// Picks the clicked row and closes the list. Clicking the header or outside only closes it
@@ -286,6 +242,27 @@ public:
         } else if (values.empty()) {
             Defocus();
         }
+    }
+
+    /// Opens the list
+    void Focus() override {
+        TextItem::Focus();
+        justOpened = true;
+    }
+
+    /// Also stops highlighting
+    void Dehover() override {
+        TextItem::Dehover();
+        hoveredRow = -1;
+        headerHovered = false;
+    }
+
+    /// Counts the list too while open
+    bool WasIClicked(Vector2 mousePosition) const override {
+        if (!focused) return Item::WasIClicked(mousePosition);
+        return mousePosition.x >= xAnchor && mousePosition.x <= xAnchor + width
+            && mousePosition.y >= yAnchor
+            && mousePosition.y <= GetListTop() + GetListContentHeight();
     }
 
     /**
@@ -404,6 +381,20 @@ public:
     }
 
     /**
+     *  @brief Checks whether the label already exists.
+     *  @param label label which existence will be checked
+     *  @returns true if label is already in the dropdown
+     */
+    bool IsLabelTaken(const std::string& label) const {
+        return values.contains(label);
+    }
+
+    /** @brief Number of items. The header shows one of them rather than being one. */
+    size_t GetNumberOfItems() const {
+        return values.size();
+    }
+
+    /**
      *  @brief Gets a value from the label.
      *  @param label the key
      *  @return the value from the specified key
@@ -413,6 +404,21 @@ public:
         if (IsLabelTaken(label)) {
             return values.at(label);
         } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
+    }
+
+    /**
+     *  @brief Sets current label and value to another item based on label.
+     *  @details Calls onChange if a new label was selected.
+     *  @param label name of the item to be set to.
+     *  @throws std::out_of_range if no label found
+     */
+    void SetCurrent(const std::string& label) {
+        if (IsLabelTaken(label)) {
+            if (currentLabel != label) onChange.Arm();
+            currentLabel = label;
+            currentValue = values.at(currentLabel);
+        } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
+        if (expandsToTextAutomatically) ExpandToText();
     }
 
     /**
@@ -461,51 +467,6 @@ public:
     }
 
     /**
-     *  @brief Sets current label and value to another item based on label.
-     *  @details Calls onChange if a new label was selected.
-     *  @param label name of the item to be set to.
-     *  @throws std::out_of_range if no label found
-     */
-    void SetCurrent(const std::string& label) {
-        if (IsLabelTaken(label)) {
-            if (currentLabel != label) onChange.Arm();
-            currentLabel = label;
-            currentValue = values.at(currentLabel);
-        } else CPPFX_THROW(std::out_of_range, "No key " + label + " found.");
-        if (expandsToTextAutomatically) ExpandToText();
-    }
-
-    /**
-     *  @brief Checks whether the label already exists.
-     *  @param label label which existence will be checked
-     *  @returns true if label is already in the dropdown
-     */
-    bool IsLabelTaken(const std::string& label) const {
-        return values.contains(label);
-    }
-
-    /**
-     *  @brief Header height, plus the list while open.
-     *  @see Item::GetTotalHeight
-     */
-    float GetTotalHeight() const override {
-        if (!IsFocused()) return Item::GetTotalHeight();
-        return Item::GetTotalHeight() + GetTotalListHeight();
-    }
-    /**
-     *  @brief Width plus the thicker of the header and list borders, on both sides.
-     *  @see Item::GetTotalWidth
-     */
-    float GetTotalWidth() const override {
-        return Item::GetTotalWidth() + (2.0f * (header.border.GetThickness() > list.border.GetThickness() ? header.border.GetThickness() : list.border.GetThickness()));
-    }
-
-    /** @brief Labels in the order they are drawn. */
-    std::vector<std::string> GetLabelsInOrder() const {
-        return valuesInOrder;
-    }
-
-    /**
      *  @brief Sorts the labels by the current order.
      *  @details Called automatically on the next frame after a change.
      *  @throws std::runtime_error if the order is custom and no comparator is set.
@@ -547,7 +508,6 @@ public:
         order = orderType;
         dirty = true;
     }
-
     /** @brief Current sorting order. */
     DropDown::ORDER GetOrder() const {
         return order;
@@ -562,38 +522,9 @@ public:
         customSort = custom;
     }
 
-    /**
-     *  @see TextItem::ExpandToText
-     *  @details Measures currentLabel. Also grows the list's row height to fit it.
-     */
-    virtual void ExpandToText() override {
-        bool wasArmed = onChange.IsArmed();
-        TextItem::SetText(currentLabel);
-        TextItem::ExpandToText();
-        if (!wasArmed) onChange.Disarm(); // don't arm callback here
-        const CPPFX::Font& rowFont = list.font.IsOverridden() ? list.font.GetOverride() : font;
-        const float rowNeeds = rowFont.GetInkSize(currentLabel).y + (2.0f * textMargin);
-        if (rowNeeds > list.GetItemInListHeight()) list.SetItemInListHeight(rowNeeds);
-    }
-    /**
-     *  @see TextItem::FitToText
-     *  @details Measures currentLabel. Also sets the list's row height to fit it.
-     */
-    void FitToText() override {
-        bool wasArmed = onChange.IsArmed();
-        TextItem::SetText(currentLabel);
-        TextItem::FitToText();
-        if (!wasArmed) onChange.Disarm();
-        const CPPFX::Font& rowFont = list.font.IsOverridden() ? list.font.GetOverride() : font;
-        const float rowNeeds = rowFont.GetInkSize(currentLabel).y + (2.0f * textMargin);
-        list.SetItemInListHeight(rowNeeds);
-    }
-
-    /**
-     *  @see Item::GetClassID()
-     */
-    static std::string GetClassID() {
-        return "DropDown";
+    /** @brief Labels in the order they are drawn. */
+    std::vector<std::string> GetLabelsInOrder() const {
+        return valuesInOrder;
     }
 
     /**
@@ -632,27 +563,81 @@ public:
         return labelToColour;
     }
 
-    /** @brief Combined height of the rows alone - no dividers, no borders. */
-    float GetRowsHeight() const {
-        return (float)(GetNumberOfItems()) * list.GetItemInListHeight();
+    /// Highlights the header under the cursor. Default
+    void DoHighlightHeader() {
+        highlightHeader = true;
     }
-    /** @brief Number of items. The header shows one of them rather than being one. */
-    size_t GetNumberOfItems() const {
-        return values.size();
+    /// Leaves the header as it is under the cursor
+    void DoNotHighlightHeader() {
+        highlightHeader = false;
     }
-    /** @brief Content height plus the list border on both sides. */
-    float GetTotalListHeight() const {
-        return GetListContentHeight() + (2.0f * list.border.GetThickness());
+    /// true - highlights the header under the cursor
+    void SetHighlightingHeader(bool highlight) {
+        highlightHeader = highlight;
+    }
+    /// true if the header gets highlighted under the cursor, not whether it is right now
+    bool IsHeaderHighlighted() const {
+        return highlightHeader;
+    }
+
+    /// Highlights the row under the cursor. Default
+    void DoHighlightRows() {
+        highlightRows = true;
+    }
+    /// Leaves rows as they are under the cursor
+    void DoNotHighlightRows() {
+        highlightRows = false;
+    }
+    /// true - highlights the row under the cursor
+    void SetHighlightingRows(bool highlight) {
+        highlightRows = highlight;
+    }
+    /// true if rows get highlighted under the cursor
+    bool AreRowsHighlighted() const {
+        return highlightRows;
+    }
+
+    /**
+     *  @see TextItem::ExpandToText
+     *  @details Measures currentLabel. Also grows the list's row height to fit it.
+     */
+    virtual void ExpandToText() override {
+        bool wasArmed = onChange.IsArmed();
+        TextItem::SetText(currentLabel);
+        TextItem::ExpandToText();
+        if (!wasArmed) onChange.Disarm(); // don't arm callback here
+        const CPPFX::Font& rowFont = list.font.IsOverridden() ? list.font.GetOverride() : font;
+        const float rowNeeds = rowFont.GetInkSize(currentLabel).y + (2.0f * textMargin);
+        if (rowNeeds > list.GetItemInListHeight()) list.SetItemInListHeight(rowNeeds);
     }
     /**
-     *  @brief Height of everything inside the list border.
-     *  @details Header divider, rows, and the dividers between them. An empty
-     *           dropdown still measures the header divider, so opening one
-     *           shows a stub.
+     *  @see TextItem::FitToText
+     *  @details Measures currentLabel. Also sets the list's row height to fit it.
      */
-    virtual float GetListContentHeight() const {
-        if (values.empty()) return header.GetDividerThickness();
-        return header.GetDividerThickness() + (float)valuesInOrder.size() * list.GetItemInListHeight() + (float)(values.size() - 1) * list.GetDividerThickness();
+    void FitToText() override {
+        bool wasArmed = onChange.IsArmed();
+        TextItem::SetText(currentLabel);
+        TextItem::FitToText();
+        if (!wasArmed) onChange.Disarm();
+        const CPPFX::Font& rowFont = list.font.IsOverridden() ? list.font.GetOverride() : font;
+        const float rowNeeds = rowFont.GetInkSize(currentLabel).y + (2.0f * textMargin);
+        list.SetItemInListHeight(rowNeeds);
+    }
+
+    /**
+     *  @brief Header height, plus the list while open.
+     *  @see Item::GetTotalHeight
+     */
+    float GetTotalHeight() const override {
+        if (!IsFocused()) return Item::GetTotalHeight();
+        return Item::GetTotalHeight() + GetTotalListHeight();
+    }
+    /**
+     *  @brief Width plus the thicker of the header and list borders, on both sides.
+     *  @see Item::GetTotalWidth
+     */
+    float GetTotalWidth() const override {
+        return Item::GetTotalWidth() + (2.0f * (header.border.GetThickness() > list.border.GetThickness() ? header.border.GetThickness() : list.border.GetThickness()));
     }
 
     /** @brief Top of the list, where the header divider starts. */
@@ -679,21 +664,36 @@ public:
         return index;
     }
 
-    /// Highlights the row under the cursor. Default
-    void DoHighlightRows() {
-        highlightRows = true;
+    /** @brief Combined height of the rows alone - no dividers, no borders. */
+    float GetRowsHeight() const {
+        return (float)(GetNumberOfItems()) * list.GetItemInListHeight();
     }
-    /// Leaves rows as they are under the cursor
-    void DoNotHighlightRows() {
-        highlightRows = false;
+    /**
+     *  @brief Height of everything inside the list border.
+     *  @details Header divider, rows, and the dividers between them. An empty
+     *           dropdown still measures the header divider, so opening one
+     *           shows a stub.
+     */
+    virtual float GetListContentHeight() const {
+        if (values.empty()) return header.GetDividerThickness();
+        return header.GetDividerThickness() + (float)valuesInOrder.size() * list.GetItemInListHeight() + (float)(values.size() - 1) * list.GetDividerThickness();
     }
-    /// true - highlights the row under the cursor
-    void SetHighlightingRows(bool highlight) {
-        highlightRows = highlight;
+    /** @brief Content height plus the list border on both sides. */
+    float GetTotalListHeight() const {
+        return GetListContentHeight() + (2.0f * list.border.GetThickness());
     }
-    /// true if rows get highlighted under the cursor
-    bool AreRowsHighlighted() const {
-        return highlightRows;
+
+    /// TextItem's, plus header, list
+    void GetProperties(std::vector<Property*>& out) override {
+        TextItem::GetProperties(out);
+        out.insert(out.end(), {&header, &list});
+    }
+
+    /**
+     *  @see Item::GetClassID()
+     */
+    static std::string GetClassID() {
+        return "DropDown";
     }
 
 protected:

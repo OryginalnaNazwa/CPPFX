@@ -23,8 +23,6 @@ namespace CPPFX {
  */
 class ProgressBar : public ProgressItem {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus barColour, sweep
-
     /// See the class description
     enum Shapes {FILL, SWEEP};
 
@@ -81,6 +79,8 @@ public:
 
     ProgressBar() : Item("ProgressBar"), ProgressItem("ProgressBar") { barColour.SetColour(GREEN); }
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @param shape FILL or SWEEP
      *  @throws std::invalid_argument if shape is outside the enum
@@ -102,6 +102,12 @@ public:
      */
     void SetBarMargin(float value);
     float GetBarMargin() const; ///< the margin as set, even if it doesn't fit
+
+    void Segmented(); ///< draws the bar in segments
+    void Solid(); ///< draws the bar in one piece. Default
+    void SetSegmented(bool flag); ///< true - segmented, false - solid
+    bool IsSegmented() const; ///< true if segmented
+
     /**
      *  @brief Sets how many segments the segmented bar has.
      *  @param value number of segments, default 10
@@ -127,12 +133,7 @@ public:
      */
     void SetSegments(int number, float gap);
 
-    void Segmented(); ///< draws the bar in segments
-    void Solid(); ///< draws the bar in one piece. Default
-    void SetSegmented(bool flag); ///< true - segmented, false - solid
-    bool IsSegmented() const; ///< true if segmented
-
-    void DoPassiveAction(float dt) override; ///< advances the animation
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus barColour, sweep
 
     /**
      *  @see Item::GetClassID()

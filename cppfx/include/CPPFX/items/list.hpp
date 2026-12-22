@@ -29,16 +29,42 @@ namespace CPPFX {
 template<typename T>
 class List : public virtual Item, public virtual Padded {
 public:
-    /// Item's, plus font
-    void GetProperties(std::vector<Property*>& out) override {
-        Item::GetProperties(out);
-        out.insert(out.end(), {&font});
-    }
-
     Font font{this, "font"}; ///< font of the items
 
-
     List() : Item("List") { font.SetFontSize(height / 4); }
+
+    /**
+     *  @brief Draws the items one after another.
+     *  @throws std::runtime_error if display method not set for a type that is not a string nor is able to use to_string.
+     *  @see Item::DrawMyself
+     */
+    void DrawMyself() const override {
+        float next = 0.0f;
+        for (const auto& item : items) {
+            std::string text;
+            if (displayMethod) {
+                text = displayMethod(item);
+            } else if constexpr (std::is_same_v<T, std::string>) {
+                text = item;
+            } else if constexpr (requires { std::to_string(T{}); }) {
+                text = std::to_string(item);
+            } else {
+                CPPFX_THROW(std::runtime_error, "No display method set for a non-standard type.");
+            }
+
+            if (vertical) {
+                font.DrawText(text, xAnchor, yAnchor + next);
+                next += font.GetFontSize() + padding;
+            } else {
+                font.DrawText(text, xAnchor + next, yAnchor);
+                next += font.MeasureTextWidth(text) + padding;
+            }
+        }
+    }
+    /// Does nothing
+    void DoFocusAction(float /*dt*/) override {
+        return;
+    }
 
     /** @brief Adds an item at the end. */
     void AddItem(const T& item) {
@@ -70,6 +96,10 @@ public:
     std::vector<T> GetItems() const {
         return items;
     }
+    /** @brief Number of items. */
+    size_t GetSize() const {
+        return items.size();
+    }
 
     /** @brief Sorts the items with operator<, ascending. Once - items added later go at the end. */
     void Sort() {
@@ -88,7 +118,6 @@ public:
     void SortBy(Compare sortingMethod) {
         std::sort(items.begin(), items.end(), sortingMethod);
     }
-
     /**
      *  @brief Sorts the items with a given comparator, then reverses them.
      *  @param sortingMethod as in std::sort, true if the first argument goes before the second
@@ -102,46 +131,6 @@ public:
     /** @brief Sets how an item is turned into text. */
     void SetDisplayMethod(const std::function<std::string(const T&)>& displayMethod) {
         this->displayMethod = displayMethod;
-    }
-
-    /** @brief Number of items. */
-    size_t GetSize() const {
-        return items.size();
-    }
-
-
-    /**
-     *  @brief Draws the items one after another.
-     *  @throws std::runtime_error if display method not set for a type that is not a string nor is able to use to_string.
-     *  @see Item::DrawMyself
-     */
-    void DrawMyself() const override {
-        float next = 0.0f;
-        for (const auto& item : items) {
-            std::string text;
-            if (displayMethod) {
-                text = displayMethod(item);
-            } else if constexpr (std::is_same_v<T, std::string>) {
-                text = item;
-            } else if constexpr (requires { std::to_string(T{}); }) {
-                text = std::to_string(item);
-            } else {
-                CPPFX_THROW(std::runtime_error, "No display method set for a non-standard type.");
-            }
-
-            if (vertical) {
-                font.DrawText(text, xAnchor, yAnchor + next);
-                next += font.GetFontSize() + padding;
-            } else {
-                font.DrawText(text, xAnchor + next, yAnchor);
-                next += font.MeasureTextWidth(text) + padding;
-            }
-        }
-    }
-
-    /// Does nothing
-    void DoFocusAction(float /*dt*/) override {
-        return;
     }
 
     /** @brief Shows the items in a column. Default. */
@@ -200,6 +189,12 @@ public:
             return height;
         }
         return (float)(items.size() - 1) * (padding + font.GetFontSize()) + font.GetFontSize();
+    }
+
+    /// Item's, plus font
+    void GetProperties(std::vector<Property*>& out) override {
+        Item::GetProperties(out);
+        out.insert(out.end(), {&font});
     }
 
     /**

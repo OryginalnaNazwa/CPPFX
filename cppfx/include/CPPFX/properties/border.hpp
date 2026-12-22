@@ -41,10 +41,6 @@ public:
      */
     float GetThickness() const;
 
-    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
-
-    bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
-
     /**
      *  @brief Sets drawing method to one specified.
      *  @param drawMyself how the border should draw itself around an item. Takes in the border itself
@@ -68,6 +64,10 @@ public:
      *  @param height item's height
      */
     void DrawMyself(float x, float y, float width, float height) const;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
+
+    bool operator==(const Border& other) const; ///< same thickness, colour and drawing method, as far as Property::IsSameFunction can tell
 
 private:
     std::function<void(const Border& border, float x, float y, float width, float height)> drawMyself; ///< drawing method

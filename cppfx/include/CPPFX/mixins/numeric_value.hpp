@@ -21,6 +21,8 @@ namespace CPPFX {
  */
 class NumericValue : public virtual Item {
 public:
+    static constexpr float GRID_TOLERANCE = 0.001f; ///< fraction of a step a value can be off the grid and still count as on it
+
     NumberFormat numberFormat{this, "numberFormat"}; ///< how the value is shown
 
     /**
@@ -87,7 +89,6 @@ public:
      */
     virtual void StepTo(float step, float origin);
 
-    static constexpr float GRID_TOLERANCE = 0.001f; ///< fraction of a step a value can be off the grid and still count as on it
     /**
      *  @brief Checks whether the given value is valid.
      *  @details Wrapper over std::isfinite.

@@ -38,15 +38,15 @@ float Button::GetPressedTime() const {
     return pressedTime;
 }
 
+void Button::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour});
+}
+
 std::string Button::GetClassID() {
     return "Button";
 }
 
 void EmbeddedButton::DoFocusAction(float dt) {
     if (IsFocused()) Button::DoFocusAction(dt);
-}
-
-void Button::GetProperties(std::vector<Property*>& out) {
-    TextItem::GetProperties(out);
-    out.insert(out.end(), {&pressedColour});
 }

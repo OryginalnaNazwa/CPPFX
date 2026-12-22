@@ -22,8 +22,6 @@ namespace CPPFX {
  */
 class Chart : public virtual Item {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
-
     Font font{this, "font"}; ///< font of the labels and values
 
     /**
@@ -92,6 +90,8 @@ public:
      *  @returns Number of values.
      */
     size_t GetValuesSize() const;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
 
     /**
      *  @see Item::GetClassID()

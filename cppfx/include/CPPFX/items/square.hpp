@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Square : public Shape {
 public:
-
     Square() : Item("Square"), Shape("Square") {height = width;}
 
     void DrawMyself() const override;

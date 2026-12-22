@@ -27,8 +27,6 @@ namespace CPPFX {
  */
 class EditableSpinner : virtual public Item, public Spinner {
 public:
-    void GetParts(std::vector<Item*>& out) override; ///< Spinner's, plus editArea
-
     EmbeddedNumericField editArea{this, "editArea"}; ///< shows the value and lets you type a new one
 
     EditableSpinner() : Item("EditableSpinner"), Spinner("EditableSpinner") {
@@ -41,12 +39,6 @@ public:
         SyncEditArea();
         editArea.SetValue(value);
     }
-
-    /**
-     *  @see Item::GetCallbacks
-     *  @details Adds editArea's onHover, onDehover, onSubmit and onInvalidInput.
-     */
-    void GetCallbacks(std::vector<Callback*>& out) override;
 
     void DrawMyself() const override;
     /**
@@ -68,8 +60,16 @@ public:
      */
     void Defocus() override;
 
-    void SetToScreen() override;
-    void SetToWorld() override;
+    /**
+     *  @see Spinner::SetValue
+     *  @details Puts the value into the text field.
+     */
+    void SetValue(float value) override;
+    /**
+     *  @see Spinner::SetValueMargin
+     *  @details Sets editArea's text margin.
+     */
+    void SetValueMargin(float margin) override;
 
     /**
      *  @see Spinner::SetX
@@ -91,17 +91,16 @@ public:
      *  @details Changes the height of the text field.
      */
     void SetHeight(float value) override;
-    /**
-     *  @see Spinner::SetValue
-     *  @details Puts the value into the text field.
-     */
-    void SetValue(float value) override;
+
+    void SetToScreen() override;
+    void SetToWorld() override;
 
     /**
-     *  @see Spinner::SetValueMargin
-     *  @details Sets editArea's text margin.
+     *  @see Item::GetCallbacks
+     *  @details Adds editArea's onHover, onDehover, onSubmit and onInvalidInput.
      */
-    void SetValueMargin(float margin) override;
+    void GetCallbacks(std::vector<Callback*>& out) override;
+    void GetParts(std::vector<Item*>& out) override; ///< Spinner's, plus editArea
 
     /**
      *  @see Item::GetClassID()

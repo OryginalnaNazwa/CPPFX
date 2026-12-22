@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Box : public Container, public virtual Padded {
 public:
-
     /**
      *  @brief Sets padding.
      *  @details Flags for rearrangement.

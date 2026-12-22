@@ -20,7 +20,6 @@ class Item;
  */
 class Property {
 public:
-
     /**
      *  @brief Constructor for derived properties.
      *  @param i property type

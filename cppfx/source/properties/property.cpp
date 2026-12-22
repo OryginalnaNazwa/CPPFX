@@ -19,6 +19,8 @@ Item* Property::GetOwner() const {
     return owner;
 }
 
+void Property::GetProperties(std::vector<Property*>& /*out*/) {}
+
 std::string Property::Prefix() const {
     std::string prefix = "In ";
     if (owner) prefix += owner->Describe() + " in ";
@@ -26,8 +28,6 @@ std::string Property::Prefix() const {
     if (!ID.empty()) prefix += " " + ID;
     return prefix + ": ";
 }
-
-void Property::GetProperties(std::vector<Property*>& /*out*/) {}
 
 std::string Property::MemberID(const std::string& name) const {
     return ID.empty() ? name : ID + "." + name;

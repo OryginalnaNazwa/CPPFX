@@ -79,6 +79,12 @@ std::string ProgressBar::Sweep::MotionToString(Motions motion) const {
 
 // --- ProgressBar ---
 
+void ProgressBar::DoPassiveAction(float dt) {
+    const float passes = (sweep.GetMotion() == Sweep::BOUNCE) ? 2.0f : 1.0f; // there and back
+    const float cycle = passes * sweep.GetPassDuration();
+    timer = std::fmod(timer + dt, cycle);
+}
+
 void ProgressBar::SetShape(Shapes shape) {
     try {
         ShapeToString(shape);
@@ -100,29 +106,6 @@ std::string ProgressBar::GetShapeString() const {
     return ShapeToString(shape);
 }
 
-ProgressBar::Shapes ProgressBar::StringToShape(const std::string& shape) const {
-    static const std::unordered_map<std::string, Shapes> shapeMap = {
-        {"FILL", FILL},
-        {"SWEEP", SWEEP}
-    };
-
-    std::string normal = shape;
-    std::transform(normal.begin(), normal.end(), normal.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-
-    auto it = shapeMap.find(normal);
-    if (it != shapeMap.end()) return it->second;
-
-    CPPFX_THROW(std::invalid_argument, "Invalid shape (" + shape + ")");
-}
-
-std::string ProgressBar::ShapeToString(Shapes shape) const {
-    switch (shape) {
-        case FILL:  return "FILL";
-        case SWEEP: return "SWEEP";
-    }
-    CPPFX_THROW(std::invalid_argument, "Invalid shape");
-}
-
 void ProgressBar::SetBarMargin(float value) {
     if (value < 0.0f) {
         CPPFX_THROW(std::invalid_argument, "Negative bar margin.");
@@ -135,6 +118,22 @@ void ProgressBar::SetBarMargin(float value) {
 
 float ProgressBar::GetBarMargin() const {
     return barMargin;
+}
+
+void ProgressBar::Segmented() {
+    segmented = true;
+}
+
+void ProgressBar::Solid() {
+    segmented = false;
+}
+
+void ProgressBar::SetSegmented(bool flag) {
+    segmented = flag;
+}
+
+bool ProgressBar::IsSegmented() const {
+    return segmented;
 }
 
 void ProgressBar::SetNumberOfSegments(int value) {
@@ -179,67 +178,13 @@ void ProgressBar::SetSegments(int number, float gap) {
     }
 }
 
-void ProgressBar::Segmented() {
-    segmented = true;
-}
-
-void ProgressBar::Solid() {
-    segmented = false;
-}
-
-void ProgressBar::SetSegmented(bool flag) {
-    segmented = flag;
-}
-
-bool ProgressBar::IsSegmented() const {
-    return segmented;
+void ProgressBar::GetProperties(std::vector<Property*>& out) {
+    ProgressItem::GetProperties(out);
+    out.insert(out.end(), {&barColour, &sweep});
 }
 
 std::string ProgressBar::GetClassID() {
     return "ProgressBar";
-}
-
-float ProgressBar::GetMaxBarMargin() const {
-    return std::min(width, height) / 2.0f;
-}
-
-float ProgressBar::GetEffectiveBarMargin() const {
-    return std::min(barMargin, GetMaxBarMargin());
-}
-
-float ProgressBar::GetMaxGap() const {
-    if (numberOfSegments < 2) return std::numeric_limits<float>::max(); // no gaps to fit
-    const float innerWidth = width - (2.0f * GetEffectiveBarMargin());
-    return std::max(0.0f, (innerWidth - ((float)numberOfSegments * minimumSegmentWidth)) / (float)(numberOfSegments - 1));
-}
-
-float ProgressBar::GetEffectiveGap() const {
-    return std::min(gapBetweenSegments, GetMaxGap());
-}
-
-::Rectangle ProgressBar::GetInnerRectangle() const {
-    const float margin = GetEffectiveBarMargin();
-    return ::Rectangle{xAnchor + margin, yAnchor + margin, width - (2.0f * margin), height - (2.0f * margin)};
-}
-
-float ProgressBar::GetSegmentWidth() const {
-    return (GetInnerRectangle().width - (GetEffectiveGap() * (float)(numberOfSegments - 1))) / (float)numberOfSegments;
-}
-
-int ProgressBar::GetSweepSegments() const {
-    return std::clamp((int)std::lround(sweep.GetLength() * (float)numberOfSegments), 1, numberOfSegments);
-}
-
-void ProgressBar::DoPassiveAction(float dt) {
-    const float passes = (sweep.GetMotion() == Sweep::BOUNCE) ? 2.0f : 1.0f; // there and back
-    const float cycle = passes * sweep.GetPassDuration();
-    timer = std::fmod(timer + dt, cycle);
-}
-
-float ProgressBar::GetSweepPhase() const {
-    const float phase = timer / sweep.GetPassDuration();
-    if (sweep.GetMotion() == Sweep::BOUNCE && phase > 1.0f) return 2.0f - phase; // on the way back
-    return phase;
 }
 
 void ProgressBar::DrawProgress() const {
@@ -258,15 +203,15 @@ void ProgressBar::DrawSolid() const {
     DrawRectangleRec(::Rectangle{inner.x, inner.y, value * inner.width, inner.height}, barColour.GetColour());
 }
 
+void ProgressBar::DrawSegments() const {
+    const int filled = GetFilledCount(numberOfSegments);
+    for (int i = 0; i < filled; ++i) DrawSegment(i);
+}
+
 void ProgressBar::DrawSegment(int index) const {
     const ::Rectangle inner = GetInnerRectangle();
     const float segmentWidth = GetSegmentWidth();
     DrawRectangleRec(::Rectangle{inner.x + ((float)index * (segmentWidth + GetEffectiveGap())), inner.y, segmentWidth, inner.height}, barColour.GetColour());
-}
-
-void ProgressBar::DrawSegments() const {
-    const int filled = GetFilledCount(numberOfSegments);
-    for (int i = 0; i < filled; ++i) DrawSegment(i);
 }
 
 void ProgressBar::DrawSweep() const {
@@ -295,7 +240,62 @@ void ProgressBar::DrawSegmentedSweep() const {
     for (int i = std::max(first, 0); i < std::min(first + lit, numberOfSegments); ++i) DrawSegment(i);
 }
 
-void ProgressBar::GetProperties(std::vector<Property*>& out) {
-    ProgressItem::GetProperties(out);
-    out.insert(out.end(), {&barColour, &sweep});
+::Rectangle ProgressBar::GetInnerRectangle() const {
+    const float margin = GetEffectiveBarMargin();
+    return ::Rectangle{xAnchor + margin, yAnchor + margin, width - (2.0f * margin), height - (2.0f * margin)};
+}
+
+float ProgressBar::GetSegmentWidth() const {
+    return (GetInnerRectangle().width - (GetEffectiveGap() * (float)(numberOfSegments - 1))) / (float)numberOfSegments;
+}
+
+int ProgressBar::GetSweepSegments() const {
+    return std::clamp((int)std::lround(sweep.GetLength() * (float)numberOfSegments), 1, numberOfSegments);
+}
+
+float ProgressBar::GetSweepPhase() const {
+    const float phase = timer / sweep.GetPassDuration();
+    if (sweep.GetMotion() == Sweep::BOUNCE && phase > 1.0f) return 2.0f - phase; // on the way back
+    return phase;
+}
+
+float ProgressBar::GetMaxBarMargin() const {
+    return std::min(width, height) / 2.0f;
+}
+
+float ProgressBar::GetEffectiveBarMargin() const {
+    return std::min(barMargin, GetMaxBarMargin());
+}
+
+float ProgressBar::GetMaxGap() const {
+    if (numberOfSegments < 2) return std::numeric_limits<float>::max(); // no gaps to fit
+    const float innerWidth = width - (2.0f * GetEffectiveBarMargin());
+    return std::max(0.0f, (innerWidth - ((float)numberOfSegments * minimumSegmentWidth)) / (float)(numberOfSegments - 1));
+}
+
+float ProgressBar::GetEffectiveGap() const {
+    return std::min(gapBetweenSegments, GetMaxGap());
+}
+
+ProgressBar::Shapes ProgressBar::StringToShape(const std::string& shape) const {
+    static const std::unordered_map<std::string, Shapes> shapeMap = {
+        {"FILL", FILL},
+        {"SWEEP", SWEEP}
+    };
+
+    std::string normal = shape;
+    std::transform(normal.begin(), normal.end(), normal.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+
+    auto it = shapeMap.find(normal);
+    if (it != shapeMap.end()) return it->second;
+
+    CPPFX_THROW(std::invalid_argument, "Invalid shape (" + shape + ")");
+}
+
+std::string ProgressBar::ShapeToString(Shapes shape) const {
+    switch (shape) {
+        case FILL:  return "FILL";
+        case SWEEP: return "SWEEP";
+    }
+    CPPFX_THROW(std::invalid_argument, "Invalid shape");
 }

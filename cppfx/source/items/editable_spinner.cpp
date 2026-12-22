@@ -2,36 +2,6 @@
 
 using namespace CPPFX;
 
-void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
-    Spinner::GetCallbacks(out);
-    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover,
-                           &editArea.onSubmit, &editArea.onInvalidInput});
-}
-
-void EditableSpinner::SyncEditArea() {
-    editArea.numberFormat = numberFormat;
-    editArea.upperBound = upperBound;
-    editArea.lowerBound = lowerBound;
-    editArea.upperBoundEnabled = upperBoundEnabled;
-    editArea.lowerBoundEnabled = lowerBoundEnabled;
-    editArea.border = showBorder;
-    editArea.colour = colour;
-    editArea.font = font;
-    editArea.SetTextMargin(valueMargin);
-}
-
-void EditableSpinner::CommitEditArea() {
-    if (!editArea.IsFocused()) return;
-    editArea.Defocus();
-    SetValue(editArea.GetValue()); // also shows the value again if the text was left empty
-}
-
-void EditableSpinner::SetValue(float value) {
-    SyncEditArea();
-    Spinner::SetValue(value);
-    editArea.SetValue(this->value);
-}
-
 void EditableSpinner::DrawMyself() const {
     editArea.DrawMyself();
     incrementButton.DrawMyself();
@@ -44,6 +14,14 @@ void EditableSpinner::DoPassiveAction(float dt) {
     Spinner::DoPassiveAction(dt);
     if (editArea.numberFormat != numberFormat && !editArea.IsFocused()) SetValue(value);
     SyncEditArea();
+}
+
+void EditableSpinner::DoFocusAction(float dt) {
+    incrementButton.DoFocusAction(dt);
+    decrementButton.DoFocusAction(dt);
+    const bool wasEditing = editArea.IsFocused();
+    editArea.DoFocusAction(dt);
+    if (wasEditing && !editArea.IsFocused()) SetValue(editArea.GetValue()); // submitted
 }
 
 void EditableSpinner::DoFocusAction(float dt, Vector2 mousePosition) {
@@ -63,12 +41,20 @@ void EditableSpinner::DoFocusAction(float dt, Vector2 mousePosition) {
     DoFocusAction(dt);
 }
 
-void EditableSpinner::DoFocusAction(float dt) {
-    incrementButton.DoFocusAction(dt);
-    decrementButton.DoFocusAction(dt);
-    const bool wasEditing = editArea.IsFocused();
-    editArea.DoFocusAction(dt);
-    if (wasEditing && !editArea.IsFocused()) SetValue(editArea.GetValue()); // submitted
+void EditableSpinner::Defocus() {
+    CommitEditArea();
+    Spinner::Defocus();
+}
+
+void EditableSpinner::SetValue(float value) {
+    SyncEditArea();
+    Spinner::SetValue(value);
+    editArea.SetValue(this->value);
+}
+
+void EditableSpinner::SetValueMargin(float value) {
+    Spinner::SetValueMargin(value);
+    editArea.SetTextMargin(value);
 }
 
 void EditableSpinner::SetX(float x) {
@@ -91,14 +77,9 @@ void EditableSpinner::SetHeight(float value) {
     editArea.SetHeight(height);
 }
 
-void EditableSpinner::SetValueMargin(float value) {
-    Spinner::SetValueMargin(value);
-    editArea.SetTextMargin(value);
-}
-
-void EditableSpinner::Defocus() {
-    CommitEditArea();
-    Spinner::Defocus();
+void EditableSpinner::SetToScreen() {
+    editArea.SetToScreen();
+    Spinner::SetToScreen();
 }
 
 void EditableSpinner::SetToWorld() {
@@ -106,16 +87,35 @@ void EditableSpinner::SetToWorld() {
     Spinner::SetToWorld();
 }
 
-void EditableSpinner::SetToScreen() {
-    editArea.SetToScreen();
-    Spinner::SetToScreen();
+void EditableSpinner::GetCallbacks(std::vector<Callback*>& out) {
+    Spinner::GetCallbacks(out);
+    out.insert(out.end(), {&editArea.onHover, &editArea.onDehover,
+                           &editArea.onSubmit, &editArea.onInvalidInput});
+}
+
+void EditableSpinner::GetParts(std::vector<Item*>& out) {
+    Spinner::GetParts(out);
+    out.insert(out.end(), {&editArea});
 }
 
 std::string EditableSpinner::GetClassID() {
     return "EditableSpinner";
 }
 
-void EditableSpinner::GetParts(std::vector<Item*>& out) {
-    Spinner::GetParts(out);
-    out.insert(out.end(), {&editArea});
+void EditableSpinner::SyncEditArea() {
+    editArea.numberFormat = numberFormat;
+    editArea.upperBound = upperBound;
+    editArea.lowerBound = lowerBound;
+    editArea.upperBoundEnabled = upperBoundEnabled;
+    editArea.lowerBoundEnabled = lowerBoundEnabled;
+    editArea.border = showBorder;
+    editArea.colour = colour;
+    editArea.font = font;
+    editArea.SetTextMargin(valueMargin);
+}
+
+void EditableSpinner::CommitEditArea() {
+    if (!editArea.IsFocused()) return;
+    editArea.Defocus();
+    SetValue(editArea.GetValue()); // also shows the value again if the text was left empty
 }

@@ -7,26 +7,7 @@
 
 using namespace CPPFX;
 
-//------Font--------
-
-void CPPFX::Font::AppendCodepoint(std::string& text, int codepoint) {
-    int size = 0;
-    const char* utf8 = ::CodepointToUTF8(codepoint, &size);
-    if (utf8 != nullptr && size > 0) {
-        text.append(utf8, static_cast<std::size_t>(size));
-    }
-}
-
-void CPPFX::Font::PopBackCodepoint(std::string& text) {
-    if (text.empty()) return;
-    // continuation bytes are 10xxxxxx - strip them, then the lead byte
-    while (text.size() > 1 &&
-           (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) {
-        text.pop_back();
-    }
-    text.pop_back();
-}
-
+// --- Font ---
 
 void CPPFX::Font::SetFilePath(const std::string& path) {
     if (path.empty()) {
@@ -128,6 +109,10 @@ void CPPFX::Font::UnloadFont() {
     warnedCodepoints.clear();
 }
 
+const std::string& CPPFX::Font::GetLoadedPath() const {
+    return loadedFrom;
+}
+
 bool CPPFX::Font::IsFontValid() const {
     return font && ::IsFontValid(*font);
 }
@@ -138,6 +123,10 @@ bool CPPFX::Font::IsDefaultFont() const {
 
 long CPPFX::Font::GetShareCount() const {
     return font ? static_cast<long>(font.use_count()) : 0L;
+}
+
+bool CPPFX::Font::IsSharingAtlas(const Font& other) const {
+    return Resolve().texture.id == other.Resolve().texture.id; // atlasID differs each time the same font is borrowed
 }
 
 void CPPFX::Font::SetFont(const ::Font& newFont) {
@@ -158,10 +147,6 @@ void CPPFX::Font::SetFont(const ::Font& newFont) {
 
 void CPPFX::Font::ClearFont() {
     UnloadFont();
-}
-
-::Font CPPFX::Font::Resolve() const {
-    return font ? *font : ::GetFontDefault();
 }
 
 void CPPFX::Font::SetFontSize(float size) {
@@ -194,11 +179,6 @@ int CPPFX::Font::GetBaseSize() const {
     return Resolve().baseSize;
 }
 
-float CPPFX::Font::GetScaleFactor() const {
-    const ::Font f = Resolve();
-    return (f.baseSize > 0) ? (fontSize / static_cast<float>(f.baseSize)) : 1.0f;
-}
-
 void CPPFX::Font::SetSpacing(float spacing) {
     this->spacing = spacing;
 }
@@ -224,50 +204,11 @@ float CPPFX::Font::GetLineSpacing() const {
     return lineSpacing;
 }
 
-void CPPFX::Font::ApplyLineSpacing() const {
-    // raylib keeps this in a global, so never assume it survived another widget
-    ::SetTextLineSpacing(static_cast<int>(lineSpacing));
-}
-
-void CPPFX::Font::AppendPreset(std::vector<int>& target, Charset preset) {
-    switch (preset) {
-        case Charset::LATIN_EXTENDED:
-            for (int c = 0x0100; c <= 0x017F; ++c) target.push_back(c);
-            [[fallthrough]];
-        case Charset::LATIN_1:
-            for (int c = 0x00A0; c <= 0x00FF; ++c) target.push_back(c);
-            break;
-        case Charset::CYRILLIC:
-            for (int c = 0x0400; c <= 0x04FF; ++c) target.push_back(c);
-            break;
-        case Charset::GREEK:
-            for (int c = 0x0370; c <= 0x03FF; ++c) target.push_back(c);
-            break;
-        case Charset::ASCII:
-        default:
-            break;
-    }
-}
-
-void CPPFX::Font::NormaliseCharset(std::vector<int>& target) {
-    // ASCII is never optional - losing space or '?' is a miserable afternoon
-    for (int c = 0x20; c <= 0x7E; ++c) target.push_back(c);
-    std::sort(target.begin(), target.end());
-    target.erase(std::unique(target.begin(), target.end()), target.end());
-}
-
 void CPPFX::Font::SetCharset(Charset preset) {
     std::vector<int> cps;
     AppendPreset(cps, preset);
     NormaliseCharset(cps);
     codepoints = cps;
-    ReloadIfLoaded();
-}
-
-void CPPFX::Font::AddCharset(Charset preset) {
-    if (codepoints.empty()) AppendPreset(codepoints, Charset::LATIN_EXTENDED);
-    AppendPreset(codepoints, preset);
-    NormaliseCharset(codepoints);
     ReloadIfLoaded();
 }
 
@@ -285,6 +226,23 @@ void CPPFX::Font::SetCharset(const std::string& sampleText) {
     ReloadIfLoaded();
 }
 
+void CPPFX::Font::SetCharset(const std::vector<int>& codepoints) {
+    if (codepoints.empty()) {
+        CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset is empty.");
+    }
+    std::vector<int> result = codepoints;
+    NormaliseCharset(result);
+    this->codepoints = result;
+    ReloadIfLoaded();
+}
+
+void CPPFX::Font::AddCharset(Charset preset) {
+    if (codepoints.empty()) AppendPreset(codepoints, Charset::LATIN_EXTENDED);
+    AppendPreset(codepoints, preset);
+    NormaliseCharset(codepoints);
+    ReloadIfLoaded();
+}
+
 void CPPFX::Font::AddCharset(const std::string& sampleText) {
     if (sampleText.empty()) {
         CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset sample is empty.");
@@ -299,34 +257,12 @@ void CPPFX::Font::AddCharset(const std::string& sampleText) {
     ReloadIfLoaded();
 }
 
-void CPPFX::Font::SetCharset(const std::vector<int>& codepoints) {
-    if (codepoints.empty()) {
-        CPPFX_THROW_PROPERTY(std::invalid_argument, "The charset is empty.");
-    }
-    std::vector<int> result = codepoints;
-    NormaliseCharset(result);
-    this->codepoints = result;
-    ReloadIfLoaded();
-}
-
 std::vector<int> CPPFX::Font::GetCharset() const {
     return codepoints;
 }
 
 void CPPFX::Font::ClearCharset() {
     SetCharset(Charset::LATIN_EXTENDED);
-}
-
-void CPPFX::Font::ReloadIfLoaded() {
-    if (font && !loadedFrom.empty()) {
-        LoadFont(std::string(loadedFrom));   // copy: LoadFont reassigns loadedFrom
-    }
-}
-
-int CPPFX::Font::SafeGlyphIndex(const ::Font& f, int codepoint) {
-    if (!IsDrawable(f)) return -1;
-    const int i = ::GetGlyphIndex(f, codepoint);   // returns 0 on a bad font
-    return (i >= 0 && i < f.glyphCount) ? i : -1;
 }
 
 bool CPPFX::Font::HasGlyph(int codepoint) const {
@@ -392,6 +328,14 @@ void CPPFX::Font::WarnAboutMissingGlyphs(const std::string& text,
 #endif
 }
 
+void CPPFX::Font::DrawText(const std::string& text, float x, float y) const {
+    DrawText(text, x, y, colour.GetColour());
+}
+
+void CPPFX::Font::DrawText(const std::string& text, Vector2 position) const {
+    DrawText(text, position.x, position.y, colour.GetColour());
+}
+
 void CPPFX::Font::DrawText(const std::string& text, float x, float y,
                            Color tint) const {
     const ::Font f = Resolve();
@@ -404,14 +348,6 @@ void CPPFX::Font::DrawText(const std::string& text, Vector2 position, Color tint
     DrawText(text, position.x, position.y, tint);
 }
 
-void CPPFX::Font::DrawText(const std::string& text, float x, float y) const {
-    DrawText(text, x, y, colour.GetColour());
-}
-
-void CPPFX::Font::DrawText(const std::string& text, Vector2 position) const {
-    DrawText(text, position.x, position.y, colour.GetColour());
-}
-
 void CPPFX::Font::DrawTextPro(const std::string& text, Vector2 position,
                               Vector2 origin, float rotation) const {
     const ::Font f = Resolve();
@@ -421,15 +357,8 @@ void CPPFX::Font::DrawTextPro(const std::string& text, Vector2 position,
                   fontSize, GetSpacing(), colour.GetColour());
 }
 
-float CPPFX::Font::GetInkHeight(const std::string& text) const {
-    const float lineBox = MeasureTextHeight(text);
-    if (lineBox <= 0.0f) return 0.0f;
-    // the line box is fontSize tall, the ink in it is capHeight - drop the rest
-    return lineBox - (fontSize - GetCapHeight());
-}
-
-Vector2 CPPFX::Font::GetInkSize(const std::string& text) const {
-    return Vector2{ MeasureTextWidth(text), GetInkHeight(text) };
+void CPPFX::Font::DrawTextAt(const std::string& text, Vector2 inkTopLeft) const {
+    DrawTextAt(text, inkTopLeft, colour.GetColour());
 }
 
 void CPPFX::Font::DrawTextAt(const std::string& text, Vector2 inkTopLeft,
@@ -438,8 +367,16 @@ void CPPFX::Font::DrawTextAt(const std::string& text, Vector2 inkTopLeft,
     DrawText(text, inkTopLeft.x, inkTopLeft.y - GetCapOffset(), tint);
 }
 
-void CPPFX::Font::DrawTextAt(const std::string& text, Vector2 inkTopLeft) const {
-    DrawTextAt(text, inkTopLeft, colour.GetColour());
+void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignment,
+                              float x, float y, float width, float height) const {
+    DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
+}
+
+void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignment,
+                              float x, float y, float width, float height,
+                              Color tint) const {
+    const Vector2 ink = GetInkSize(text);
+    DrawTextAt(text, alignment.GetAlignedXY(x, y, width, height, ink.x, ink.y), tint);
 }
 
 Vector2 CPPFX::Font::MeasureText(const std::string& text) const {
@@ -455,6 +392,33 @@ float CPPFX::Font::MeasureTextWidth(const std::string& text) const {
 
 float CPPFX::Font::MeasureTextHeight(const std::string& text) const {
     return MeasureText(text).y;
+}
+
+float CPPFX::Font::GetInkHeight(const std::string& text) const {
+    const float lineBox = MeasureTextHeight(text);
+    if (lineBox <= 0.0f) return 0.0f;
+    // the line box is fontSize tall, the ink in it is capHeight - drop the rest
+    return lineBox - (fontSize - GetCapHeight());
+}
+
+Vector2 CPPFX::Font::GetInkSize(const std::string& text) const {
+    return Vector2{ MeasureTextWidth(text), GetInkHeight(text) };
+}
+
+float CPPFX::Font::GetCapHeight() const {
+    const ::Font f = Resolve();
+    const int i = SafeGlyphIndex(f, 'H');
+    return (i < 0) ? 0.0f : f.recs[i].height * GetScaleFactor();
+}
+
+float CPPFX::Font::GetCapOffset() const {
+    const ::Font f = Resolve();
+    const int i = SafeGlyphIndex(f, 'H');
+    return (i < 0) ? 0.0f : static_cast<float>(f.glyphs[i].offsetY) * GetScaleFactor();
+}
+
+float CPPFX::Font::GetVerticalCentreOffset(float boxHeight) const {
+    return ((boxHeight - GetCapHeight()) / 2.0f) - GetCapOffset();
 }
 
 std::string CPPFX::Font::Truncate(const std::string& text, float maxWidth) const {
@@ -503,41 +467,35 @@ std::string CPPFX::Font::Truncate(const std::string& text, float maxWidth) const
     return text.substr(0, kept) + mark;
 }
 
-float CPPFX::Font::GetCapHeight() const {
-    const ::Font f = Resolve();
-    const int i = SafeGlyphIndex(f, 'H');
-    return (i < 0) ? 0.0f : f.recs[i].height * GetScaleFactor();
+CPPFX::Font::LayoutKey CPPFX::Font::GetLayoutKey() const {
+    return LayoutKey{atlasID, fontSize, GetSpacing(), lineSpacing, IsDrawable(Resolve())};
 }
 
-float CPPFX::Font::GetCapOffset() const {
-    const ::Font f = Resolve();
-    const int i = SafeGlyphIndex(f, 'H');
-    return (i < 0) ? 0.0f : static_cast<float>(f.glyphs[i].offsetY) * GetScaleFactor();
+bool CPPFX::Font::IsDrawable(const ::Font& f) {
+    return f.texture.id != 0 && ::IsFontValid(f);   // atlas on the GPU, glyphs in RAM
 }
 
-float CPPFX::Font::GetVerticalCentreOffset(float boxHeight) const {
-    return ((boxHeight - GetCapHeight()) / 2.0f) - GetCapOffset();
+void CPPFX::Font::AppendCodepoint(std::string& text, int codepoint) {
+    int size = 0;
+    const char* utf8 = ::CodepointToUTF8(codepoint, &size);
+    if (utf8 != nullptr && size > 0) {
+        text.append(utf8, static_cast<std::size_t>(size));
+    }
 }
 
-void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignment,
-                              float x, float y, float width, float height,
-                              Color tint) const {
-    const Vector2 ink = GetInkSize(text);
-    DrawTextAt(text, alignment.GetAlignedXY(x, y, width, height, ink.x, ink.y), tint);
-}
-
-void CPPFX::Font::DrawAligned(const std::string& text, const Alignment& alignment,
-                              float x, float y, float width, float height) const {
-    DrawAligned(text, alignment, x, y, width, height, colour.GetColour());
+void CPPFX::Font::PopBackCodepoint(std::string& text) {
+    if (text.empty()) return;
+    // continuation bytes are 10xxxxxx - strip them, then the lead byte
+    while (text.size() > 1 &&
+           (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) {
+        text.pop_back();
+    }
+    text.pop_back();
 }
 
 void CPPFX::Font::GetProperties(std::vector<Property*>& out) {
     Property::GetProperties(out);
     out.push_back(&colour);
-}
-
-bool CPPFX::Font::IsSharingAtlas(const Font& other) const {
-    return Resolve().texture.id == other.Resolve().texture.id; // atlasID differs each time the same font is borrowed
 }
 
 bool CPPFX::Font::operator==(const Font& other) const {
@@ -547,8 +505,57 @@ bool CPPFX::Font::operator==(const Font& other) const {
         && colour == other.colour;
 }
 
-CPPFX::Font::LayoutKey CPPFX::Font::GetLayoutKey() const {
-    return LayoutKey{atlasID, fontSize, GetSpacing(), lineSpacing, IsDrawable(Resolve())};
+::Font CPPFX::Font::Resolve() const {
+    return font ? *font : ::GetFontDefault();
+}
+
+float CPPFX::Font::GetScaleFactor() const {
+    const ::Font f = Resolve();
+    return (f.baseSize > 0) ? (fontSize / static_cast<float>(f.baseSize)) : 1.0f;
+}
+
+void CPPFX::Font::ApplyLineSpacing() const {
+    // raylib keeps this in a global, so never assume it survived another widget
+    ::SetTextLineSpacing(static_cast<int>(lineSpacing));
+}
+
+void CPPFX::Font::ReloadIfLoaded() {
+    if (font && !loadedFrom.empty()) {
+        LoadFont(std::string(loadedFrom));   // copy: LoadFont reassigns loadedFrom
+    }
+}
+
+void CPPFX::Font::AppendPreset(std::vector<int>& target, Charset preset) {
+    switch (preset) {
+        case Charset::LATIN_EXTENDED:
+            for (int c = 0x0100; c <= 0x017F; ++c) target.push_back(c);
+            [[fallthrough]];
+        case Charset::LATIN_1:
+            for (int c = 0x00A0; c <= 0x00FF; ++c) target.push_back(c);
+            break;
+        case Charset::CYRILLIC:
+            for (int c = 0x0400; c <= 0x04FF; ++c) target.push_back(c);
+            break;
+        case Charset::GREEK:
+            for (int c = 0x0370; c <= 0x03FF; ++c) target.push_back(c);
+            break;
+        case Charset::ASCII:
+        default:
+            break;
+    }
+}
+
+void CPPFX::Font::NormaliseCharset(std::vector<int>& target) {
+    // ASCII is never optional - losing space or '?' is a miserable afternoon
+    for (int c = 0x20; c <= 0x7E; ++c) target.push_back(c);
+    std::sort(target.begin(), target.end());
+    target.erase(std::unique(target.begin(), target.end()), target.end());
+}
+
+int CPPFX::Font::SafeGlyphIndex(const ::Font& f, int codepoint) {
+    if (!IsDrawable(f)) return -1;
+    const int i = ::GetGlyphIndex(f, codepoint);   // returns 0 on a bad font
+    return (i >= 0 && i < f.glyphCount) ? i : -1;
 }
 
 unsigned long long CPPFX::Font::NextAtlasID() {
@@ -556,19 +563,7 @@ unsigned long long CPPFX::Font::NextAtlasID() {
     return ++last;
 }
 
-bool CPPFX::Font::IsDrawable(const ::Font& f) {
-    return f.texture.id != 0 && ::IsFontValid(f);   // atlas on the GPU, glyphs in RAM
-}
-
-const std::string& CPPFX::Font::GetLoadedPath() const {
-    return loadedFrom;
-}
-
-// - OverrideFont -
-bool OverrideFont::operator==(const OverrideFont& other) const {
-    if (!font || !other.font) return !font && !other.font;
-    return *font == *other.font;
-}
+// --- OverrideFont ---
 
 OverrideFont& OverrideFont::operator=(const OverrideFont& other) {
     if (!other.font) {
@@ -579,21 +574,14 @@ OverrideFont& OverrideFont::operator=(const OverrideFont& other) {
     return *this;
 }
 
+bool OverrideFont::IsOverridden() const    { return font.has_value(); }
+CPPFX::Font OverrideFont::GetOverride() const { return Checked(__func__); }
+void OverrideFont::ClearOverride()        { font.reset(); }
+const CPPFX::Font& OverrideFont::GetOr(const CPPFX::Font& fallback) const { return font ? *font : fallback; }
+
 void OverrideFont::SetFont(const Font& f) {
     if (!font) font.emplace(owner, ID);
     *font = f;
-}
-bool OverrideFont::IsOverridden() const    { return font.has_value(); }
-void OverrideFont::ClearOverride()        { font.reset(); }
-
-CPPFX::Font& OverrideFont::Checked(const char* func) {
-    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
-    return *font;
-}
-
-const CPPFX::Font& OverrideFont::Checked(const char* func) const {
-    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
-    return *font;
 }
 
 void OverrideFont::SetFilePath(const std::string& path) {
@@ -611,6 +599,7 @@ void OverrideFont::LoadFont() {
     }
     Checked(__func__).LoadFont();
 }
+
 void OverrideFont::LoadFont(const std::string& fileName) {
     if (!font) {
         Font tempFont;
@@ -622,6 +611,8 @@ void OverrideFont::LoadFont(const std::string& fileName) {
 }
 
 void OverrideFont::UnloadFont()                         { Checked(__func__).UnloadFont(); }
+
+const std::string& OverrideFont::GetLoadedPath() const { return Checked(__func__).GetLoadedPath(); }
 bool OverrideFont::IsFontValid() const                  { return Checked(__func__).IsFontValid(); }
 bool OverrideFont::IsDefaultFont() const                { return Checked(__func__).IsDefaultFont(); }
 long OverrideFont::GetShareCount() const                { return Checked(__func__).GetShareCount(); }
@@ -630,6 +621,7 @@ void OverrideFont::SetFont(const ::Font& f) {
     if (!font) SetFont(Font());
     Checked(__func__).SetFont(f);
 }
+
 ::Font OverrideFont::GetFont() const                    { return Checked(__func__).GetFont(); }
 void OverrideFont::ClearFont()                          { Checked(__func__).ClearFont(); }
 
@@ -647,19 +639,22 @@ void OverrideFont::SetLineSpacing(float spacing)        { Checked(__func__).SetL
 float OverrideFont::GetLineSpacing() const              { return Checked(__func__).GetLineSpacing(); }
 
 void OverrideFont::SetCharset(Font::Charset preset)     { Checked(__func__).SetCharset(preset); }
-void OverrideFont::AddCharset(Font::Charset preset)     { Checked(__func__).AddCharset(preset); }
 void OverrideFont::SetCharset(const std::string& s)     { Checked(__func__).SetCharset(s); }
 void OverrideFont::SetCharset(const std::vector<int>& c){ Checked(__func__).SetCharset(c); }
+void OverrideFont::AddCharset(Font::Charset preset)     { Checked(__func__).AddCharset(preset); }
 void OverrideFont::AddCharset(const std::string& s)     { Checked(__func__).AddCharset(s); }
 std::vector<int> OverrideFont::GetCharset() const       { return Checked(__func__).GetCharset(); }
 void OverrideFont::ClearCharset()                       { Checked(__func__).ClearCharset(); }
 
 bool OverrideFont::HasGlyph(int codepoint) const        { return Checked(__func__).HasGlyph(codepoint); }
+
 std::vector<int> OverrideFont::FindMissingGlyphs(const std::string& text) const {
     return Checked(__func__).FindMissingGlyphs(text);
 }
+
 bool OverrideFont::CanRender(const std::string& text) const { return Checked(__func__).CanRender(text); }
 std::vector<int> OverrideFont::ValidateCharset() const  { return Checked(__func__).ValidateCharset(); }
+
 void OverrideFont::WarnAboutMissingGlyphs(const std::string& text, const std::string& context) const {
     Checked(__func__).WarnAboutMissingGlyphs(text, context);
 }
@@ -667,49 +662,68 @@ void OverrideFont::WarnAboutMissingGlyphs(const std::string& text, const std::st
 void OverrideFont::DrawText(const std::string& text, float x, float y) const {
     Checked(__func__).DrawText(text, x, y);
 }
+
 void OverrideFont::DrawText(const std::string& text, Vector2 position) const {
     Checked(__func__).DrawText(text, position);
 }
+
 void OverrideFont::DrawText(const std::string& text, float x, float y, Color tint) const {
     Checked(__func__).DrawText(text, x, y, tint);
 }
+
 void OverrideFont::DrawTextPro(const std::string& text, Vector2 position,
                                Vector2 origin, float rotation) const {
     Checked(__func__).DrawTextPro(text, position, origin, rotation);
 }
 
-float OverrideFont::GetInkHeight(const std::string& text) const { return Checked(__func__).GetInkHeight(text); }
-Vector2 OverrideFont::GetInkSize(const std::string& text) const { return Checked(__func__).GetInkSize(text); }
 void OverrideFont::DrawTextAt(const std::string& text, Vector2 inkTopLeft) const {
     Checked(__func__).DrawTextAt(text, inkTopLeft);
 }
+
 void OverrideFont::DrawTextAt(const std::string& text, Vector2 inkTopLeft, Color tint) const {
     Checked(__func__).DrawTextAt(text, inkTopLeft, tint);
-}
-
-Vector2 OverrideFont::MeasureText(const std::string& text) const     { return Checked(__func__).MeasureText(text); }
-float OverrideFont::MeasureTextWidth(const std::string& text) const  { return Checked(__func__).MeasureTextWidth(text); }
-float OverrideFont::MeasureTextHeight(const std::string& text) const { return Checked(__func__).MeasureTextHeight(text); }
-std::string OverrideFont::Truncate(const std::string& text, float maxWidth) const {
-    return Checked(__func__).Truncate(text, maxWidth);
-}
-
-float OverrideFont::GetCapHeight() const                { return Checked(__func__).GetCapHeight(); }
-float OverrideFont::GetCapOffset() const                { return Checked(__func__).GetCapOffset(); }
-float OverrideFont::GetVerticalCentreOffset(float boxHeight) const {
-    return Checked(__func__).GetVerticalCentreOffset(boxHeight);
 }
 
 void OverrideFont::DrawAligned(const std::string& text, const Alignment& alignment,
                                float x, float y, float width, float height) const {
     Checked(__func__).DrawAligned(text, alignment, x, y, width, height);
 }
+
 void OverrideFont::DrawAligned(const std::string& text, const Alignment& alignment,
                                float x, float y, float width, float height,
                                Color tint) const {
     Checked(__func__).DrawAligned(text, alignment, x, y, width, height, tint);
 }
 
-const std::string& OverrideFont::GetLoadedPath() const { return Checked(__func__).GetLoadedPath(); }
-CPPFX::Font OverrideFont::GetOverride() const { return Checked(__func__); }
-const CPPFX::Font& OverrideFont::GetOr(const CPPFX::Font& fallback) const { return font ? *font : fallback; }
+Vector2 OverrideFont::MeasureText(const std::string& text) const     { return Checked(__func__).MeasureText(text); }
+float OverrideFont::MeasureTextWidth(const std::string& text) const  { return Checked(__func__).MeasureTextWidth(text); }
+float OverrideFont::MeasureTextHeight(const std::string& text) const { return Checked(__func__).MeasureTextHeight(text); }
+
+float OverrideFont::GetInkHeight(const std::string& text) const { return Checked(__func__).GetInkHeight(text); }
+Vector2 OverrideFont::GetInkSize(const std::string& text) const { return Checked(__func__).GetInkSize(text); }
+
+float OverrideFont::GetCapHeight() const                { return Checked(__func__).GetCapHeight(); }
+float OverrideFont::GetCapOffset() const                { return Checked(__func__).GetCapOffset(); }
+
+float OverrideFont::GetVerticalCentreOffset(float boxHeight) const {
+    return Checked(__func__).GetVerticalCentreOffset(boxHeight);
+}
+
+std::string OverrideFont::Truncate(const std::string& text, float maxWidth) const {
+    return Checked(__func__).Truncate(text, maxWidth);
+}
+
+bool OverrideFont::operator==(const OverrideFont& other) const {
+    if (!font || !other.font) return !font && !other.font;
+    return *font == *other.font;
+}
+
+CPPFX::Font& OverrideFont::Checked(const char* func) {
+    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
+    return *font;
+}
+
+const CPPFX::Font& OverrideFont::Checked(const char* func) const {
+    if (!font) CPPFX_THROW_PROPERTY(std::logic_error, std::string(func) + ": font not set");
+    return *font;
+}

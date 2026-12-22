@@ -132,6 +132,10 @@ public:
     /**
      *  @copydoc AddTextField
      */
+    PasswordField* AddPasswordField(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
     NumericField* AddNumericField(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
@@ -144,51 +148,19 @@ public:
     /**
      *  @copydoc AddTextField
      */
-    CheckBox* AddCheckBox(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    AnchorPane* AddAnchorPane(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    VBox* AddVBox(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    HBox* AddHBox(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    Spinner* AddSpinner(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    EditableSpinner* AddEditableSpinner(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    Workspace* AddWorkspace(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    PasswordField* AddPasswordField(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    ProgressIndicator* AddProgressIndicator(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    ProgressBar* AddProgressBar(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
     PressedButton* AddPressedButton(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
      */
-    PieChart* AddPieChart(const std::string& ID = "");
+    CheckBox* AddCheckBox(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    RadioButton* AddRadioButton(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    RadioGroup* AddRadioGroup(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
      *  @tparam T type of values held in the DropDown. std::string adds methods for when label and value are the same.
@@ -216,6 +188,42 @@ public:
     /**
      *  @copydoc AddTextField
      */
+    Workspace* AddWorkspace(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    AnchorPane* AddAnchorPane(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    VBox* AddVBox(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    HBox* AddHBox(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    Spinner* AddSpinner(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    EditableSpinner* AddEditableSpinner(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    ProgressIndicator* AddProgressIndicator(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    ProgressBar* AddProgressBar(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    PieChart* AddPieChart(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
     Line* AddLine(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
@@ -229,14 +237,6 @@ public:
      *  @copydoc AddTextField
      */
     Circle* AddCircle(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    RadioButton* AddRadioButton(const std::string& ID = "");
-    /**
-     *  @copydoc AddTextField
-     */
-    RadioGroup* AddRadioGroup(const std::string& ID = "");
     /**
      *  @copydoc AddTextField
      */
@@ -289,6 +289,10 @@ public:
     /**
      *  @copydoc GetTextField
      */
+    PasswordField* GetPasswordField(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
     NumericField* GetNumericField(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
@@ -301,7 +305,20 @@ public:
     /**
      *  @copydoc GetTextField
      */
+    PressedButton* GetPressedButton(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
     CheckBox* GetCheckBox(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     *  @note It's a CheckBox with shape.
+     */
+    RadioButton* GetRadioButton(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    RadioGroup* GetRadioGroup(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
      *  @tparam T type of value held in DropDown.
@@ -329,6 +346,10 @@ public:
     /**
      *  @copydoc GetTextField
      */
+    Workspace* GetWorkspace(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
     AnchorPane* GetAnchorPane(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
@@ -341,10 +362,6 @@ public:
     /**
      *  @copydoc GetTextField
      */
-    Workspace* GetWorkspace(const std::string& ID) const;
-    /**
-     *  @copydoc GetTextField
-     */
     Spinner* GetSpinner(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
@@ -353,19 +370,11 @@ public:
     /**
      *  @copydoc GetTextField
      */
-    PasswordField* GetPasswordField(const std::string& ID) const;
-    /**
-     *  @copydoc GetTextField
-     */
     ProgressIndicator* GetProgressIndicator(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
      */
     ProgressBar* GetProgressBar(const std::string& ID) const;
-    /**
-     *  @copydoc GetTextField
-     */
-    PressedButton* GetPressedButton(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
      */
@@ -388,17 +397,62 @@ public:
     Circle* GetCircle(const std::string& ID) const;
     /**
      *  @copydoc GetTextField
-     *  @note It's a CheckBox with shape.
-     */
-    RadioButton* GetRadioButton(const std::string& ID) const;
-    /**
-     *  @copydoc GetTextField
-     */
-    RadioGroup* GetRadioGroup(const std::string& ID) const;
-    /**
-     *  @copydoc GetTextField
      */
     Sprite* GetSprite(const std::string& ID) const;
+
+    /**
+     * @brief Checks whether ID already exists.
+     * @param ID string to be checked.
+     * @returns true if already taken.
+     */
+    bool IsIDTaken(const std::string& ID) const;
+    /**
+     *  @brief Checks whether the item of the given ID exists.
+     *  @details alias for IsIDTaken
+     *  @param ID ID of the item to check
+     *  @return true if the item exists.
+     */
+    bool HasItem(const std::string& ID) const;
+    /**
+     *  @brief Grabs IDs of all items currently in GUI.
+     *  @returns a set of IDs of all items.
+     */
+    std::unordered_set<std::string> GetItemsIDs() const;
+    /**
+     * @brief Checks how many widgets of this type were created in total since creation or last Close.
+     * @param fxID widget type name
+     * @return number of how many widgets of this type were created or 0 if there weren't any (or fxID is invalid)
+     */
+    size_t GetTotalItemCount(const std::string& fxID) const;
+
+    /**
+     * @brief Checks whether the item of specified ID is a container.
+     * @param ID ID of the item to be checked
+     * @returns true if the item is a container.
+     * @see GetItem
+     */
+    bool IsItemContainer(const std::string& ID) const;
+    /**
+     *  @brief Checks whether the item is a container
+     *  @param item pointer to an item
+     *  @returns true if it is a container
+     */
+    static bool IsContainer(const Item* item);
+
+    /**
+     *  @brief Returns the prefix used to create IDs when user has specified none.
+     *  @returns the prefix (GUI_AUTO_)
+     */
+    static std::string GetAutomaticIDPrefix();
+
+    /**
+     *  @brief Checks whether the given ID has been generated automatically.
+     *  @details Checks if it starts with the prefix.
+     *  @param ID string to be checked
+     *  @see GetAutomaticIDPrefix
+     *  @returns true if yes.
+     */
+    static bool IsIDAutomatic(const std::string& ID);
 
     /**
      *  @brief Gives the item the highest priority any item currently has.
@@ -535,62 +589,6 @@ public:
     void SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func);
 
     /**
-     * @brief Checks how many widgets of this type were created in total since creation or last Close.
-     * @param fxID widget type name
-     * @return number of how many widgets of this type were created or 0 if there weren't any (or fxID is invalid)
-     */
-    size_t GetTotalItemCount(const std::string& fxID) const;
-
-    /**
-     * @brief Checks whether ID already exists.
-     * @param ID string to be checked.
-     * @returns true if already taken.
-     */
-    bool IsIDTaken(const std::string& ID) const;
-    /**
-     *  @brief Checks whether the item of the given ID exists.
-     *  @details alias for IsIDTaken
-     *  @param ID ID of the item to check
-     *  @return true if the item exists.
-     */
-    bool HasItem(const std::string& ID) const;
-
-    /**
-     * @brief Checks whether the item of specified ID is a container.
-     * @param ID ID of the item to be checked
-     * @returns true if the item is a container.
-     * @see GetItem
-     */
-    bool IsItemContainer(const std::string& ID) const;
-    /**
-     *  @brief Checks whether the item is a container
-     *  @param item pointer to an item
-     *  @returns true if it is a container
-     */
-    static bool IsContainer(const Item* item);
-
-    /**
-     *  @brief Grabs IDs of all items currently in GUI.
-     *  @returns a set of IDs of all items.
-     */
-    std::unordered_set<std::string> GetItemsIDs() const;
-
-    /**
-     *  @brief Returns the prefix used to create IDs when user has specified none.
-     *  @returns the prefix (GUI_AUTO_)
-     */
-    static std::string GetAutomaticIDPrefix();
-
-    /**
-     *  @brief Checks whether the given ID has been generated automatically.
-     *  @details Checks if it starts with the prefix.
-     *  @param ID string to be checked
-     *  @see GetAutomaticIDPrefix
-     *  @returns true if yes.
-     */
-    static bool IsIDAutomatic(const std::string& ID);
-
-    /**
      *  @brief Overrides the items so all work in Screen coordinates.
      */
     void SetGlobalScreenBased();
@@ -615,7 +613,6 @@ public:
 private:
     std::unordered_map<std::string, std::unique_ptr<Item>> Items; ///< lookup map by ID
     std::vector<Item*> ItemsInDrawingOrder; ///< items in reverse priority order — back is the highest priority, so that the items with highest priority end up drawn on top
-
     std::unordered_map<std::string, size_t> ItemsCounter; ///< each newly created item increments its counter. Used for auto IDs.
 
     std::vector<std::string> ArmedCallbacksIDs; ///< items whose callbacks will run this frame
@@ -625,21 +622,6 @@ private:
 
     bool screenBased = false; ///< global flag for whether the items are drawn in screen coordinates or their own
     bool needsSorting = false; ///< whether ItemsInDrawingOrder has to be sorted
-
-    void HandleNewItems(); ///< disarms callbacks armed before the item's first frame
-    void CollectHits(Vector2 screenMouse, Vector2 worldMouse); ///< finds active items under the cursor, down to the first one that eats clicks
-    void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
-    void HandleClick(); ///< moves focus to the hit items and arms their onClick
-    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does passive, hover and focus actions
-    void GrabArmedWidgets(); ///< collects IDs of items with armed callbacks
-    void DoCallbacks(); ///< executes the callbacks and destroys removed items
-
-    void DefocusItems(); ///< defocuses all items
-
-    Container* GetContainer(const std::string& ID) const; ///< the item as a Container; throws like GetItem
-
-    std::vector<Callback*> FindCallbacks(const std::string& ID) const; ///< callbacks of the given ID from all items, without the ones from their parts
-    std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties
 
     /**
      *  @brief Adds item to the drawing order and moves its ownership into the map
@@ -657,6 +639,21 @@ private:
      *  @see GetAutomaticIDPrefix
      */
     void CreateItemID(std::unique_ptr<Item>& item, const std::string& ID = "");
+
+    Container* GetContainer(const std::string& ID) const; ///< the item as a Container; throws like GetItem
+
+    void HandleNewItems(); ///< disarms callbacks armed before the item's first frame
+    void CollectHits(Vector2 screenMouse, Vector2 worldMouse); ///< finds active items under the cursor, down to the first one that eats clicks
+    void UpdateHover(); ///< hovers and dehovers items and arms hover callbacks
+    void HandleClick(); ///< moves focus to the hit items and arms their onClick
+    void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does passive, hover and focus actions
+    void GrabArmedWidgets(); ///< collects IDs of items with armed callbacks
+    void DoCallbacks(); ///< executes the callbacks and destroys removed items
+
+    void DefocusItems(); ///< defocuses all items
+
+    std::vector<Callback*> FindCallbacks(const std::string& ID) const; ///< callbacks of the given ID from all items, without the ones from their parts
+    std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties
 };
 
 }

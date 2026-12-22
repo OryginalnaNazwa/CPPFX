@@ -28,19 +28,14 @@ namespace CPPFX {
  */
 class RadioGroup : public virtual Item, public virtual Padded {
 public:
-    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus its buttons
-
-
     RadioGroup() : Item("RadioGroup") {colour.SetColour(BLANK);}
 
     void DrawMyself() const override;
+    void DoPassiveAction(float dt) override; ///< arranges the buttons if needed
+    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< hovers the button under the cursor
     void DoFocusAction(float dt) override; ///< does nothing
     void DoFocusAction(float dt, Vector2 mousePosition) override; ///< presses the clicked button; calls onChange if it was a new one
-    void DoPassiveAction(float dt) override; ///< arranges the buttons if needed
-
-    void GetCallbacks(std::vector<Callback*>& out) override; ///< Item's, plus onHover and onDehover of the buttons
     void Dehover() override; ///< also dehovers the buttons
-    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< hovers the button under the cursor
 
     /**
      *  @brief Adds a button to the group.
@@ -66,6 +61,12 @@ public:
      *  @throws std::invalid_argument if newLabel is empty or already exists
      */
     void ChangeButtonLabel(const std::string& oldLabel, const std::string& newLabel);
+    /**
+     *  @brief Checks whether a button with such label already exists.
+     *  @param label label to be checked
+     *  @returns true if it exists
+     */
+    bool IsLabelTaken(const std::string& label) const;
 
     /**
      *  @brief Presses the given button
@@ -89,6 +90,12 @@ public:
      *  @throws std::runtime_error if none was found
      */
     std::string WhichButtonIsCurrentlyPressed() const;
+    /**
+     *  @brief Checks which button is under the cursor.
+     *  @returns Label of the hovered button, empty if none.
+     *  @throws std::runtime_error if there are no buttons
+     */
+    std::string GetHoveredButton() const;
 
     /**
      *  @brief Sets primary colour of the buttons.
@@ -124,6 +131,7 @@ public:
      *  @see Item::hoveredColour
      */
     void SetButtonsHoverColour(const Color& colour);
+
     /**
      *  @brief Turns on the buttons' default hover - swapping to the hover colour.
      *  @details On by default. Only affects buttons already in the group.
@@ -136,12 +144,30 @@ public:
      *  @throws std::runtime_error if there are no buttons
      */
     void DisableButtonsHover();
+
     /**
-     *  @brief Checks which button is under the cursor.
-     *  @returns Label of the hovered button, empty if none.
+     *  @brief Sets the loaded font of the buttons.
+     *  @details Size, spacing and colour stay as they were. Only affects buttons already in the group.
+     *  @param font new font
+     *  @throws std::runtime_error if there are no buttons
+     *  @throws std::invalid_argument if the font is not loaded correctly
+     */
+    void SetButtonsFont(::Font font);
+    /**
+     *  @brief Sets font of the buttons.
+     *  @details Copies all settings: loaded font, size, spacing, colour. Only affects buttons already in the group.
+     *  @param font new font
      *  @throws std::runtime_error if there are no buttons
      */
-    std::string GetHoveredButton() const;
+    void SetButtonsFont(const CPPFX::Font& font);
+    /**
+     *  @brief Sets buttons' alignment.
+     *  @details Only affects buttons already in the group.
+     *  @param alignment new alignment.
+     *  @throws std::runtime_error if there are no buttons
+     *  @see CheckBox::alignment
+     */
+    void SetButtonAlignment(Alignment::Alignments alignment);
     /**
      *  @brief Sets label margins of the buttons.
      *  @param margin new value
@@ -158,64 +184,6 @@ public:
      *  @see TextItem::textMargin
      */
     void SetTextMargins(float margin);
-    /**
-     *  @brief Sets buttons' alignment.
-     *  @details Only affects buttons already in the group.
-     *  @param alignment new alignment.
-     *  @throws std::runtime_error if there are no buttons
-     *  @see CheckBox::alignment
-     */
-    void SetButtonAlignment(Alignment::Alignments alignment);
-    /**
-     *  @brief Sets the loaded font of the buttons.
-     *  @details Size, spacing and colour stay as they were. Only affects buttons already in the group.
-     *  @param font new font
-     *  @throws std::runtime_error if there are no buttons
-     *  @throws std::invalid_argument if the font is not loaded correctly
-     */
-    void SetButtonsFont(::Font font);
-    /**
-     *  @brief Sets font of the buttons.
-     *  @details Copies all settings: loaded font, size, spacing, colour. Only affects buttons already in the group.
-     *  @param font new font
-     *  @throws std::runtime_error if there are no buttons
-     */
-    void SetButtonsFont(const CPPFX::Font& font);
-
-    void SetToVertical(); ///< arranges the buttons in columns. Default
-    void SetToHorizontal(); ///< arranges the buttons in rows
-    /**
-     *  @brief Sets whether the buttons are arranged vertically or horizontally.
-     *  @param flag true - in columns, false - in rows
-     */
-    void SetVerticality(bool flag);
-    bool IsVertical() const; ///< true if the buttons are arranged in columns
-
-    /**
-     *  @brief Checks whether a button with such label already exists.
-     *  @param label label to be checked
-     *  @returns true if it exists
-     */
-    bool IsLabelTaken(const std::string& label) const;
-
-    /**
-     *  @brief Arranges the buttons.
-     *  @details Gets called automatically on the first frame after getting dirty.
-     */
-    void SetButtonsPositions();
-    /**
-     *  @brief Expands width and height to fit the buttons.
-     *  @details Called automatically in SetButtonsPositions. Calls onResize if dimensions have changed.
-     *  @throws std::runtime_error if there are no buttons.
-     *  @see SetButtonsPositions
-     */
-    void ExpandToButtons();
-    /**
-     *  @brief Expands or shrinks width and height to fit the buttons.
-     *  @details Calls onResize if dimensions have changed.
-     *  @throws std::runtime_error if there are no buttons.
-     */
-    void FitToButtons();
 
     /**
      *  @brief Sets the distance between button and the limits of the widget.
@@ -225,13 +193,14 @@ public:
     void SetButtonMargin(float distance);
     float GetButtonMargin() const; ///< distance between the buttons and the limits of the widget
 
+    void SetToVertical(); ///< arranges the buttons in columns. Default
+    void SetToHorizontal(); ///< arranges the buttons in rows
     /**
-     *  @see Item::GetClassID()
+     *  @brief Sets whether the buttons are arranged vertically or horizontally.
+     *  @param flag true - in columns, false - in rows
      */
-    static std::string GetClassID();
-
-    void SetX(float x) override; ///< flags for ordering
-    void SetY(float y) override; ///< flags for ordering
+    void SetVerticality(bool flag);
+    bool IsVertical() const; ///< true if the buttons are arranged in columns
 
     /**
      *  @brief Sets the number of groups the buttons will be divided into.
@@ -270,6 +239,36 @@ public:
      *  @returns The number of rows the buttons will be divided into.
      */
     size_t GetRowsNumber() const;
+
+    void SetX(float x) override; ///< flags for ordering
+    void SetY(float y) override; ///< flags for ordering
+
+    /**
+     *  @brief Arranges the buttons.
+     *  @details Gets called automatically on the first frame after getting dirty.
+     */
+    void SetButtonsPositions();
+    /**
+     *  @brief Expands width and height to fit the buttons.
+     *  @details Called automatically in SetButtonsPositions. Calls onResize if dimensions have changed.
+     *  @throws std::runtime_error if there are no buttons.
+     *  @see SetButtonsPositions
+     */
+    void ExpandToButtons();
+    /**
+     *  @brief Expands or shrinks width and height to fit the buttons.
+     *  @details Calls onResize if dimensions have changed.
+     *  @throws std::runtime_error if there are no buttons.
+     */
+    void FitToButtons();
+
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< Item's, plus onHover and onDehover of the buttons
+    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus its buttons
+
+    /**
+     *  @see Item::GetClassID()
+     */
+    static std::string GetClassID();
 
 private:
     std::unordered_map<std::string, std::unique_ptr<EmbeddedRadioButton>> buttons; ///< buttons by label

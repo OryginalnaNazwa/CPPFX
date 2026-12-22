@@ -6,126 +6,21 @@
 
 using namespace CPPFX;
 
-void Container::OrderIfContainer(Item* item) {
-    if (auto container = dynamic_cast<Container*>(item)) {
-        container->Order();
+void Container::DrawMyself() const {
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
+    border.DrawMyself(xAnchor, yAnchor, width, height);
+}
+
+void Container::DoPassiveAction(float /*dt*/) {
+    if (needsOrdering) {
+        SetPositionsOfItems();
+        needsOrdering = false; // needs to be here, SetPositionsOfItems is fully virtual.
     }
 }
 
-void Container::OrderImmediatelyIfContainer(Item* item) {
-    if (auto container = dynamic_cast<Container*>(item)) {
-        container->SetPositionsOfItems();
-    }
-}
-
-void Container::DoNotOrder() {
-    needsOrdering = false;
-}
-
-void Container::Order() {
-    needsOrdering = true;
-}
-
-void Container::SetX(float x) {
-    Item::SetX(x);
-    needsOrdering = true;
-}
-void Container::SetY(float y) {
-    Item::SetY(y);
-    needsOrdering = true;
-}
-
-void Container::SetWidth(float value) {
-    Item::SetWidth(value);
-    needsOrdering = true;
-}
-
-void Container::SetHeight(float value) {
-    Item::SetHeight(value);
-    needsOrdering = true;
-}
-
-void Container::MakeInvisible() {
-    Item::MakeInvisible();
-    for (auto& [key, item] : Items) {
-        item->MakeInvisible();
-    }
-}
-
-void Container::MakeVisible() {
-    Item::MakeVisible();
-    for (auto& [key, item] : Items) {
-        item->MakeVisible();
-    }
-}
-
-void Container::MakeActive() {
-    Item::MakeActive();
-    for (auto& [key, item] : Items) {
-        item->MakeActive();
-    }
-}
-
-void Container::MakeInactive() {
-    Item::MakeInactive();
-    for (auto& [key, item] : Items) {
-        item->MakeInactive();
-    }
-}
-
-void Container::Show() {
-    Item::Show();
-    for (auto& [key, item] : Items) {
-        item->Show();
-    }
-}
-
-void Container::Hide() {
-    Item::Hide();
-    for (auto& [key, item] : Items) {
-        item->Hide();
-    }
-}
-
-void Container::SetVisible(bool flag) {
-    Item::SetVisible(flag);
-    for (auto& [key, item] : Items) {
-        item->SetVisible(flag);
-    }
-}
-
-void Container::SetInactive(bool flag) {
-    Item::SetInactive(flag);
-    for (auto& [key, item] : Items) {
-        item->SetInactive(flag);
-    }
-}
-
-void Container::ConsumeClicks() {
-    Item::ConsumeClicks();
-    for (auto& [key, item] : Items) {
-        item->ConsumeClicks();
-    }
-}
-void Container::LetClicksThrough() {
-    Item::LetClicksThrough();
-    for (auto& [key, item] : Items) {
-        item->LetClicksThrough();
-    }
-}
-
-void Container::SetToWorld() {
-    Item::SetToWorld();
-    for (auto& [key, item] : Items) {
-        item->SetToWorld();
-    }
-}
-
-void Container::SetToScreen() {
-    Item::SetToScreen();
-    for (auto& [key, item] : Items) {
-        item->SetToScreen();
-    }
+void Container::DoFocusAction(float /*dt*/) {
+    Defocus();
+    return;
 }
 
 void Container::AddItem(Item* item) {
@@ -185,21 +80,128 @@ bool Container::IsIDTaken(const std::string& ID) const {
     return Items.contains(ID);
 }
 
-void Container::DoPassiveAction(float /*dt*/) {
-    if (needsOrdering) {
-        SetPositionsOfItems();
-        needsOrdering = false; // needs to be here, SetPositionsOfItems is fully virtual.
+void Container::SetX(float x) {
+    Item::SetX(x);
+    needsOrdering = true;
+}
+
+void Container::SetY(float y) {
+    Item::SetY(y);
+    needsOrdering = true;
+}
+
+void Container::SetWidth(float value) {
+    Item::SetWidth(value);
+    needsOrdering = true;
+}
+
+void Container::SetHeight(float value) {
+    Item::SetHeight(value);
+    needsOrdering = true;
+}
+
+void Container::MakeInvisible() {
+    Item::MakeInvisible();
+    for (auto& [key, item] : Items) {
+        item->MakeInvisible();
     }
 }
 
-void Container::DrawMyself() const {
-    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
-    border.DrawMyself(xAnchor, yAnchor, width, height);
+void Container::MakeVisible() {
+    Item::MakeVisible();
+    for (auto& [key, item] : Items) {
+        item->MakeVisible();
+    }
 }
 
-void Container::DoFocusAction(float /*dt*/) {
-    Defocus();
-    return;
+void Container::SetVisible(bool flag) {
+    Item::SetVisible(flag);
+    for (auto& [key, item] : Items) {
+        item->SetVisible(flag);
+    }
+}
+
+void Container::MakeActive() {
+    Item::MakeActive();
+    for (auto& [key, item] : Items) {
+        item->MakeActive();
+    }
+}
+
+void Container::MakeInactive() {
+    Item::MakeInactive();
+    for (auto& [key, item] : Items) {
+        item->MakeInactive();
+    }
+}
+
+void Container::SetInactive(bool flag) {
+    Item::SetInactive(flag);
+    for (auto& [key, item] : Items) {
+        item->SetInactive(flag);
+    }
+}
+
+void Container::Show() {
+    Item::Show();
+    for (auto& [key, item] : Items) {
+        item->Show();
+    }
+}
+
+void Container::Hide() {
+    Item::Hide();
+    for (auto& [key, item] : Items) {
+        item->Hide();
+    }
+}
+
+void Container::ConsumeClicks() {
+    Item::ConsumeClicks();
+    for (auto& [key, item] : Items) {
+        item->ConsumeClicks();
+    }
+}
+
+void Container::LetClicksThrough() {
+    Item::LetClicksThrough();
+    for (auto& [key, item] : Items) {
+        item->LetClicksThrough();
+    }
+}
+
+void Container::SetToWorld() {
+    Item::SetToWorld();
+    for (auto& [key, item] : Items) {
+        item->SetToWorld();
+    }
+}
+
+void Container::SetToScreen() {
+    Item::SetToScreen();
+    for (auto& [key, item] : Items) {
+        item->SetToScreen();
+    }
+}
+
+void Container::Order() {
+    needsOrdering = true;
+}
+
+void Container::DoNotOrder() {
+    needsOrdering = false;
+}
+
+void Container::OrderIfContainer(Item* item) {
+    if (auto container = dynamic_cast<Container*>(item)) {
+        container->Order();
+    }
+}
+
+void Container::OrderImmediatelyIfContainer(Item* item) {
+    if (auto container = dynamic_cast<Container*>(item)) {
+        container->SetPositionsOfItems();
+    }
 }
 
 void Container::ExpandToChildren() {
@@ -226,11 +228,11 @@ void Container::FitToChildren() {
     SetHeight(maxY - yAnchor);
 }
 
-std::string Container::GetClassID() {
-    return "Container";
-}
-
 void Container::GetProperties(std::vector<Property*>& out) {
     Item::GetProperties(out);
     out.insert(out.end(), {&alignment});
+}
+
+std::string Container::GetClassID() {
+    return "Container";
 }

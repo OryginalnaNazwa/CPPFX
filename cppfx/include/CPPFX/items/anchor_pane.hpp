@@ -19,7 +19,6 @@ namespace CPPFX {
  */
 class AnchorPane : public Container {
 public:
-
     AnchorPane() : Item("AnchorPane", 500.0f, 500.0f), Container("AnchorPane", 500.0f, 500.0f) {}
 
     void SetPositionsOfItems() override;

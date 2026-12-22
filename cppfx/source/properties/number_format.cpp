@@ -11,10 +11,6 @@ NumberFormat::NumberFormat(int precision, TrailingZeros zeros) : Property("Numbe
     SetPrecision(precision);
 }
 
-bool NumberFormat::operator==(const NumberFormat& other) const {
-    return precision == other.precision && trailingZeros == other.trailingZeros;
-}
-
 void NumberFormat::SetPrecision(int digits) {
     try {
         CheckPrecision(digits);
@@ -31,10 +27,6 @@ NumberFormat::TrailingZeros NumberFormat::GetTrailingZeros() const { return trai
 
 std::string NumberFormat::Format(float value) const {
     return Format(value, precision, trailingZeros);
-}
-
-std::string NumberFormat::FormatPercentage(float fraction) const {
-    return Format(fraction * 100.0f) + "%";
 }
 
 std::string NumberFormat::Format(float value, int precision, TrailingZeros zeros) {
@@ -58,6 +50,10 @@ std::string NumberFormat::Format(float value, int precision, TrailingZeros zeros
     return text;
 }
 
+std::string NumberFormat::FormatPercentage(float fraction) const {
+    return Format(fraction * 100.0f) + "%";
+}
+
 float NumberFormat::Round(float value) const {
     return Round(value, precision);
 }
@@ -69,6 +65,10 @@ float NumberFormat::Round(float value, int precision) {
     float result = value;
     std::from_chars(text.data(), text.data() + text.size(), result);
     return result;
+}
+
+bool NumberFormat::operator==(const NumberFormat& other) const {
+    return precision == other.precision && trailingZeros == other.trailingZeros;
 }
 
 void NumberFormat::CheckPrecision(int digits) {

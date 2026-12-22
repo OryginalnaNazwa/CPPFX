@@ -24,9 +24,11 @@ namespace CPPFX {
  */
 class Container : public virtual Item {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus alignment
-
     Alignment alignment{this, "alignment"}; ///< where the children are placed, TOP_LEFT by default. Only VBox and HBox use it
+
+    virtual void DrawMyself() const override; ///< draws background and border
+    virtual void DoPassiveAction(float dt) override; ///< rearranges children if flagged
+    virtual void DoFocusAction(float dt) override; ///< defocuses itself
 
     /**
      *  @brief Adds item to the container.
@@ -65,6 +67,13 @@ public:
      */
     void SafeRemoveItem(const Item* item);
 
+    /**
+     *  @brief Checks whether the item of this ID is already a child of the container.
+     *  @param ID ID of the item to be checked.
+     *  @returns true if the item already is in the container.
+     */
+    bool IsIDTaken(const std::string& ID) const;
+
     /// @name Geometry
     /// As in Item, and flags the container for rearrangement.
     ///@{
@@ -98,24 +107,24 @@ public:
     virtual void SetPositionsOfItems() = 0;
 
     /**
-     *  @brief Clears the rearrangement flag.
-     */
-    virtual void DoNotOrder();
-    /**
      *  @brief Flags the container for rearrangement on the next frame.
      */
     virtual void Order();
-
-    virtual void DoPassiveAction(float dt) override; ///< rearranges children if flagged
-    virtual void DrawMyself() const override; ///< draws background and border
-    virtual void DoFocusAction(float dt) override; ///< defocuses itself
+    /**
+     *  @brief Clears the rearrangement flag.
+     */
+    virtual void DoNotOrder();
 
     /**
-     *  @brief Checks whether the item of this ID is already a child of the container.
-     *  @param ID ID of the item to be checked.
-     *  @returns true if the item already is in the container.
+     *  @brief Flags the item for ordering if it is a container
+     *  @param item pointer to an item
      */
-    bool IsIDTaken(const std::string& ID) const;
+    static void OrderIfContainer(Item* item);
+    /**
+     *  @brief Arranges children of the item right away if it is a container
+     *  @param item pointer to an item
+     */
+    static void OrderImmediatelyIfContainer(Item* item);
 
     /**
      *  @brief Grows width and height to fit children.
@@ -128,21 +137,12 @@ public:
      */
     void FitToChildren();
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus alignment
+
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
-
-    /**
-     *  @brief Flags the item for ordering if it is a container
-     *  @param item pointer to an item
-     */
-    static void OrderIfContainer(Item* item);
-    /**
-     *  @brief Arranges children of the item right away if it is a container
-     *  @param item pointer to an item
-     */
-    static void OrderImmediatelyIfContainer(Item* item);
 
 protected:
     /**

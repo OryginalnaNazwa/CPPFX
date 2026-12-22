@@ -19,7 +19,6 @@ namespace CPPFX {
  */
 class Shape : public virtual Item {
 public:
-
     /**
      *  @brief Calculates area.
      *  @returns Area of the shape.

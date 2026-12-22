@@ -26,17 +26,15 @@ namespace CPPFX {
  */
 class TextField : public TextItem {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus promptFont, promptColour
-
     using TextItem::Truncate;
     using TextItem::DrawAlignedText;
 
     OverrideFont promptFont{this, "promptFont"}; ///< font of the prompt text, same as the text's unless set
     Colour promptColour{this, "promptColour"}; ///< colour of the prompt text
 
-    TextField() : Item("TextField"), TextItem("TextField") {promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
-
     Callback onSubmit{this, "onSubmit"}; ///< Launches when the submit key is pressed, enter by default
+
+    TextField() : Item("TextField"), TextItem("TextField") {promptColour.SetColour(GRAY); ClearText(); DoNotExpandToTextAutomatically();}
 
     /**
      *  @brief Draws the text field.
@@ -97,15 +95,17 @@ public:
     float GetCaretSize() const; ///< thickness of the caret
 
     /**
-     *  @see Item::GetClassID()
-     */
-    static std::string GetClassID();
-
-    /**
      *  @see TextItem::Truncate
      *  @details Leaves room for the caret.
      */
     virtual std::string Truncate(const std::string& text, const CPPFX::Font& font, float maxWidth) const override;
+
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus promptFont, promptColour
+
+    /**
+     *  @see Item::GetClassID()
+     */
+    static std::string GetClassID();
 
 protected:
     std::string promptText = "Text goes here..."; ///< string displayed when the text is empty
@@ -115,8 +115,6 @@ protected:
     float caretHiddenTime = 0.5f; ///< in seconds
     float caretSize = 1.0f; ///< thickness of the caret
     int key_submit = KEY_ENTER; ///< the key that submits and defocuses the field. Default: KEY_ENTER
-
-    void GetCallbacks(std::vector<Callback*>& out) override; ///< TextItem's, plus onSubmit
 
     /**
      *  @brief Draws the caret.
@@ -134,6 +132,8 @@ protected:
      *  @returns the characters as UTF-8
      */
     virtual std::string ShownFromTo(size_t from, size_t to) const;
+
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< TextItem's, plus onSubmit
 };
 
 /**

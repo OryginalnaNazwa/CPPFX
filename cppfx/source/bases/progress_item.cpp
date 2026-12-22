@@ -84,6 +84,11 @@ bool ProgressItem::IsDisplayingValue() const {
     return IsShowingPercentage();
 }
 
+void ProgressItem::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&font});
+}
+
 void ProgressItem::DrawValue() const {
     font.DrawAligned(FormatPercentage((float)GetFilledCount(1000) / 1000.0f), Alignment::CENTRE, xAnchor, yAnchor, width, height);
 }
@@ -95,9 +100,4 @@ void ProgressItem::DrawBorder() const {
 int ProgressItem::GetFilledCount(int total) const {
     constexpr float epsilon = 1e-3f; // absorbs float error, e.g. 0.29f * 100 = 28.9999
     return std::clamp((int)std::floor((value * (float)total) + epsilon), 0, total);
-}
-
-void ProgressItem::GetProperties(std::vector<Property*>& out) {
-    Item::GetProperties(out);
-    out.insert(out.end(), {&font});
 }

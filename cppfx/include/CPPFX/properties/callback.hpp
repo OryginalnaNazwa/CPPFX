@@ -28,26 +28,6 @@ public:
     explicit Callback(Item* owner = nullptr, const std::string& ID = "") : Property("Callback", owner, ID) {}
 
     /**
-     *  @brief Arms the callback, preparing it for execution later.
-     *  @details Does nothing if callback is not set.
-     */
-    void Arm();
-    void Disarm(); ///< Disarms the callback
-    /**
-     *  @brief Checks whether the callback is armed.
-     *  @returns true if armed
-     */
-    bool IsArmed() const;
-
-    bool operator==(const Callback& other) const; ///< same slot, as far as Property::IsSameFunction can tell; being armed doesn't count
-
-    /**
-     *  @brief Tries to execute callback
-     *  @details Disarms it first. Does nothing if it's not set or armed.
-     */
-    void Do();
-    void Clear(); ///< Unsets the callback, leaving it empty
-    /**
      *  @brief Sets the callback.
      *  @param func function that callback will call
      */
@@ -62,6 +42,27 @@ public:
      *  @returns true if set
      */
     bool IsSet() const;
+    void Clear(); ///< Unsets the callback, leaving it empty
+
+    /**
+     *  @brief Arms the callback, preparing it for execution later.
+     *  @details Does nothing if callback is not set.
+     */
+    void Arm();
+    void Disarm(); ///< Disarms the callback
+    /**
+     *  @brief Checks whether the callback is armed.
+     *  @returns true if armed
+     */
+    bool IsArmed() const;
+
+    /**
+     *  @brief Tries to execute callback
+     *  @details Disarms it first. Does nothing if it's not set or armed.
+     */
+    void Do();
+
+    bool operator==(const Callback& other) const; ///< same slot, as far as Property::IsSameFunction can tell; being armed doesn't count
 
 private:
     std::function<void()> slot; ///< what it will do

@@ -66,22 +66,12 @@ public:
      */
     TrailingZeros GetTrailingZeros() const;
 
-    bool operator==(const NumberFormat& other) const; ///< same precision and trailing zeros mode
-
     /**
      *  @brief Formats a value with this format's settings.
      *  @param value value to format
      *  @returns the value as text
      */
     std::string Format(float value) const;
-    /**
-     *  @brief Formats a fraction as a percentage with this format's settings.
-     *  @details 0.425 at precision 1 gives "42.5%".
-     *  @param fraction 1 is 100%
-     *  @returns the percentage as text, with the % sign
-     */
-    std::string FormatPercentage(float fraction) const;
-
     /**
      *  @brief Formats a value.
      *  @details Rounds to the precision. A value that rounds to zero loses its minus sign.
@@ -92,6 +82,13 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static std::string Format(float value, int precision, TrailingZeros zeros);
+    /**
+     *  @brief Formats a fraction as a percentage with this format's settings.
+     *  @details 0.425 at precision 1 gives "42.5%".
+     *  @param fraction 1 is 100%
+     *  @returns the percentage as text, with the % sign
+     */
+    std::string FormatPercentage(float fraction) const;
 
     /**
      *  @brief Rounds a value to this format's precision.
@@ -107,6 +104,8 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static float Round(float value, int precision);
+
+    bool operator==(const NumberFormat& other) const; ///< same precision and trailing zeros mode
 
 private:
     int precision = 2;                        ///< number of decimals

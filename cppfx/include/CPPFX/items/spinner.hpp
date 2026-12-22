@@ -29,9 +29,6 @@ namespace CPPFX {
  */
 class Spinner : virtual public Item, public virtual NumericBounds {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus numberFormat, font, showBorder
-    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus incrementButton, decrementButton
-
     EmbeddedButton incrementButton{this, "incrementButton"}; ///< its onClick calls Increment by default, can be replaced
     EmbeddedButton decrementButton{this, "decrementButton"}; ///< its onClick calls Decrement by default, can be replaced
 
@@ -54,23 +51,18 @@ public:
     }
 
     void DrawMyself() const override;
+    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< hovers the button under the cursor
     void DoFocusAction(float dt) override; ///< updates the buttons
     /**
      *  @brief Focuses the clicked button and arms its onClick.
      */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
-    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< hovers the button under the cursor
     void Dehover() override; ///< also dehovers the buttons
     /**
      *  @see Item::WasIClicked
      *  @details Reaches the buttons' right edge, past width by showBorder's thickness.
      */
     bool WasIClicked(Vector2 mousePosition) const override;
-
-    void GetCallbacks(std::vector<Callback*>& out) override; ///< Item's, plus onClick, onHover and onDehover of the buttons
-
-    void SetToScreen() override;
-    void SetToWorld() override;
 
     /**
      *  @brief Sets the current value.
@@ -90,6 +82,7 @@ public:
      */
     void SetStep(float step);
     float GetStep() const; ///< by how much one button press changes the value
+
     /**
      *  @brief Makes the value wrap around between the bounds.
      *  @details Going past the upper bound gives the lower one and the other way round. Needs both bounds enabled.
@@ -106,6 +99,14 @@ public:
      */
     virtual void SetValueMargin(float margin);
     virtual float GetValueMargin() const; ///< distance between the edge and the shown value
+
+    /**
+     *  @brief Sets the width of the buttons.
+     *  @details Keeps the total width - the shown value gets the difference.
+     *  @param value new width of the buttons
+     *  @throws std::invalid_argument if value is negative.
+     */
+    void SetButtonsWidth(float value);
 
     /**
      *  @see Item::SetX
@@ -127,15 +128,6 @@ public:
      *  @details Updates buttons height - each gets half.
      */
     void SetHeight(float value) override;
-
-    /**
-     *  @brief Sets the width of the buttons.
-     *  @details Keeps the total width - the shown value gets the difference.
-     *  @param value new width of the buttons
-     *  @throws std::invalid_argument if value is negative.
-     */
-    void SetButtonsWidth(float value);
-
     /**
      *  @see Item::GetTotalWidth
      *  @details width, plus showBorder and border on both sides
@@ -147,6 +139,13 @@ public:
      */
     float GetTotalHeight() const override;
 
+    void SetToScreen() override;
+    void SetToWorld() override;
+
+    void GetCallbacks(std::vector<Callback*>& out) override; ///< Item's, plus onClick, onHover and onDehover of the buttons
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus numberFormat, font, showBorder
+    void GetParts(std::vector<Item*>& out) override; ///< Item's, plus incrementButton, decrementButton
+
     /**
      *  @see Item::GetClassID()
      */
@@ -154,7 +153,6 @@ public:
 
 protected:
     float valueMargin = 10.0f; ///< distance between the edge and the shown value
-
     float stepValue = 1.0f; ///< single press increase/decrease
     bool allowWrap = false; ///< causes overflow and underflow of values: max + step = min, min - step = max.
 

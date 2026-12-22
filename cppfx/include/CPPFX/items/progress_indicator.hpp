@@ -26,8 +26,6 @@ namespace CPPFX {
  */
 class ProgressIndicator : public ProgressItem, public virtual Circular {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus trackColour, dots, arc, ring
-
     /// See the class description
     enum Shapes {DOTS, ARC, CIRCLE, RING};
 
@@ -145,6 +143,8 @@ public:
 
     ProgressIndicator() : Item("ProgressIndicator", 100.0f, 100.0f), ProgressItem("ProgressIndicator") { trackColour.SetColour(BLANK); }
 
+    void DoPassiveAction(float dt) override; ///< advances the animation
+
     /**
      *  @param shape DOTS, ARC, CIRCLE or RING
      *  @throws std::invalid_argument if shape is outside the enum
@@ -185,7 +185,7 @@ public:
     void SetStartAngle(float degrees);
     float GetStartAngle() const; ///< in degrees
 
-    void DoPassiveAction(float dt) override; ///< advances the animation
+    void GetProperties(std::vector<Property*>& out) override; ///< ProgressItem's, plus trackColour, dots, arc, ring
 
     /**
      *  @see Item::GetClassID()
@@ -205,9 +205,10 @@ protected:
     void DrawArc() const; ///< draws ARC
     void DrawCircleFill() const; ///< draws CIRCLE
     void DrawRingFill() const; ///< draws RING
+    void DrawFill(float innerRadius) const; ///< draws CIRCLE and RING; an inner radius of 0 draws a pie
+
     Shapes GetDrawnShape() const; ///< shape, or indefiniteShape if shape can't be drawn while indefinite
     float GetSpinAngle(float revolutionDuration) const; ///< current rotation of a spinner, in degrees
-    void DrawFill(float innerRadius) const; ///< draws CIRCLE and RING; an inner radius of 0 draws a pie
 
     static bool IsIndefiniteCapable(Shapes shape); ///< true if the shape can be drawn without a value
     Shapes StringToShape(const std::string& shape) const; ///< ignores capitalisation; throws std::invalid_argument if the name is unknown

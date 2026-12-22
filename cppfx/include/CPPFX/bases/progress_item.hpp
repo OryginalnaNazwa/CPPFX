@@ -22,8 +22,6 @@ namespace CPPFX {
  */
 class ProgressItem : public virtual Item, public HasPercentages {
 public:
-    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
-
     Font font{this, "font"}; ///< font of the percentage
 
     /**
@@ -81,6 +79,8 @@ public:
     void SetDisplayValue(bool flag); ///< true - displays the value
     bool IsDisplayingValue() const; ///< true if the value is displayed while definite
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
+
 protected:
     /**
      *  @brief Constructor for derived progress widgets.
@@ -88,8 +88,6 @@ protected:
      *  @param i fxID of the new item
      */
     explicit ProgressItem(const std::string& i) : Item(i), HasPercentages(true) { font.SetFontSize(height / 4.0f); }
-
-    int GetFilledCount(int total) const; ///< how many of total parts are filled, never counting one before it's reached
 
     float value = 0.0f; ///< 0 - 1, kept while indefinite
     bool indefinite = true; ///< whether it's ongoing without a value
@@ -100,6 +98,8 @@ protected:
     virtual void DrawValue() const;
     /** @brief Draws the border around the item. */
     virtual void DrawBorder() const;
+
+    int GetFilledCount(int total) const; ///< how many of total parts are filled, never counting one before it's reached
 };
 
 }

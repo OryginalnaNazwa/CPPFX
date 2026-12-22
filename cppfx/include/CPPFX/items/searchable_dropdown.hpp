@@ -25,8 +25,6 @@ namespace CPPFX {
  */
 class SearchableDropDown : public DropDown<std::string> {
 public:
-    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus searchArea
-
     EmbeddedTextField searchArea{this, "searchArea"}; ///< where the query is typed, shown instead of the header while open
 
     SearchableDropDown() : Item("SearchableDropDown") {
@@ -40,6 +38,14 @@ public:
     void DoFocusAction(float dt) override;
     /** @details Picks the clicked row, or focuses searchArea. */
     void DoFocusAction(float dt, Vector2 mousePosition) override;
+    /**
+     *  @see Item::Focus
+     *  @details Unrolls the dropdown and reveals searchArea. Arms the click-swallowing flag,
+     *  unless the SearchableDropDown is set to focus searchArea immediately.
+     */
+    void Focus() override;
+    /** @see Item::Defocus @details Clears and defocuses searchArea. */
+    void Defocus() override;
 
     /** @see DropDown::SetX @details Moves searchArea. */
     void SetX(float x) override;
@@ -55,24 +61,13 @@ public:
     ///@{
     void SetToWorld() override;
     void SetToScreen() override;
-
     void MakeVisible() override;
     void MakeInvisible() override;
     void SetVisible(bool flag) override;
-
     void MakeActive() override;
     void MakeInactive() override;
     void SetInactive(bool flag) override;
     ///@}
-
-    /**
-     *  @see Item::Focus
-     *  @details Unrolls the dropdown and reveals searchArea. Arms the click-swallowing flag,
-     *  unless the SearchableDropDown is set to focus searchArea immediately.
-     */
-    void Focus() override;
-    /** @see Item::Defocus @details Clears and defocuses searchArea. */
-    void Defocus() override;
 
     /** @brief Sets the text margin, searchArea's included. */
     void SetTextMargin(float margin) override;
@@ -112,6 +107,8 @@ public:
      */
     float GetListContentHeight(size_t number) const;
 
+    void GetParts(std::vector<Item*>& out) override; ///< DropDown's, plus searchArea
+
     /**
      *  @see Item::GetClassID()
      */
@@ -130,6 +127,7 @@ private:
 
     void DrawList() const override; ///< DropDown's, but only the filtered rows
     void DrawFrame() const override; ///< DropDown's, but sized to the filtered rows
+
     void FilterList(); ///< refills filtered if the query changed
     bool DefaultSearch(const std::string& label, const std::string& query) const; ///< simple filter, checks whether the label begins with the query
 };

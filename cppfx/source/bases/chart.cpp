@@ -71,11 +71,11 @@ size_t Chart::GetValuesSize() const {
     return values.size();
 }
 
-std::string Chart::GetClassID() {
-    return "Chart";
-}
-
 void Chart::GetProperties(std::vector<Property*>& out) {
     Item::GetProperties(out);
     out.insert(out.end(), {&font});
+}
+
+std::string Chart::GetClassID() {
+    return "Chart";
 }

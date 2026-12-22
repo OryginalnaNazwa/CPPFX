@@ -2,41 +2,6 @@
 
 using namespace CPPFX;
 
-void Callback::Arm() {
-    if (!IsSet()) return;
-    armed = true;
-}
-
-void Callback::Disarm() {
-    armed = false;
-}
-
-bool Callback::operator==(const Callback& other) const {
-    return IsSameFunction(slot, other.slot);
-}
-
-bool Callback::IsArmed() const {
-    return armed;
-}
-
-void Callback::Do() {
-    if (!IsArmed()) return;
-    Disarm();
-    if (IsSet()) {
-       Execute();
-    }
-}
-
-void Callback::Execute() {
-    auto fn = slot; // in case callback deletes itself
-    fn();
-}
-
-void Callback::Clear() {
-    Disarm();
-    slot = nullptr;
-}
-
 void Callback::Set(const std::function<void()>& func) {
     slot = func;
 }
@@ -52,3 +17,37 @@ bool Callback::IsSet() const {
     return false;
 }
 
+void Callback::Clear() {
+    Disarm();
+    slot = nullptr;
+}
+
+void Callback::Arm() {
+    if (!IsSet()) return;
+    armed = true;
+}
+
+void Callback::Disarm() {
+    armed = false;
+}
+
+bool Callback::IsArmed() const {
+    return armed;
+}
+
+void Callback::Do() {
+    if (!IsArmed()) return;
+    Disarm();
+    if (IsSet()) {
+       Execute();
+    }
+}
+
+bool Callback::operator==(const Callback& other) const {
+    return IsSameFunction(slot, other.slot);
+}
+
+void Callback::Execute() {
+    auto fn = slot; // in case callback deletes itself
+    fn();
+}

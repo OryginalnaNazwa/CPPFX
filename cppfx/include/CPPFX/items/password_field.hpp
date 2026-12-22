@@ -21,7 +21,6 @@ namespace CPPFX {
  */
 class PasswordField : public TextField {
 public:
-
     PasswordField() : Item("PasswordField") {promptText = "Password"; ClearText();}
 
     /**

@@ -7,78 +7,6 @@
 
 using namespace CPPFX;
 
-float SearchableDropDown::GetListContentHeight(size_t number) const {
-    if (number == 0) return header.GetDividerThickness();
-    return header.GetDividerThickness() + ((float)(number) * list.GetItemInListHeight()) + ((float)(number - 1) * list.GetDividerThickness());
-}
-
-float SearchableDropDown::GetListContentHeight() const {
-    return GetListContentHeight(filtered.size());
-}
-
-bool SearchableDropDown::DefaultSearch(const std::string& label, const std::string& query) const {
-    return label.starts_with(query);
-}
-
-void SearchableDropDown::FilterList() {
-    const std::string& query = searchArea.GetText();
-    if (!filterDirty && query == lastQuery) return;
-    lastQuery = query;
-    filterDirty = false;
-
-    filtered.clear();
-    for (size_t i = 0; i < valuesInOrder.size(); ++i) {
-        const std::string& value = valuesInOrder[i];
-        if (query.empty() || (customSearch ? customSearch(value, query) : DefaultSearch(value, query)))
-            filtered.push_back(i);
-    }
-}
-
-void SearchableDropDown::DrawList() const {
-    float yCurrent = GetListTop();
-    Color drawColour = colour.GetColour();
-    if (list.colour.IsOverridden()) drawColour = list.colour.GetColour();
-    CPPFX::Font drawFont = font;
-    if (list.font.IsOverridden()) drawFont = list.font.GetOverride();
-
-    DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, header.GetDividerThickness()}, header.dividerColour.GetColour());
-    yCurrent += header.GetDividerThickness();
-
-    for (size_t i = 0; i < filtered.size(); ++i) {
-        const std::string& label = valuesInOrder[filtered[i]];
-
-        Color rowColour = labelToColour.contains(label)
-                                ? labelToColour.at(label).GetColour()
-                                : drawColour;
-        if ((int)i == hoveredRow) {
-            rowColour = Colour::Blend(rowColour, list.hoveredColour.GetColour(), list.GetHoverBlendFactor());
-        }
-
-        DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, list.GetItemInListHeight()}, rowColour);
-        DrawAlignedText(Alignment::CENTRE, label, drawFont,
-                        xAnchor + textMargin, yCurrent + textMargin,
-                        width - (2.0f * textMargin),
-                        list.GetItemInListHeight() - (2.0f * textMargin));
-
-        if (i + 1 < filtered.size()) {
-            DrawRectangleRec(::Rectangle{xAnchor, yCurrent + list.GetItemInListHeight(), width, list.GetDividerThickness()}, list.dividerColour.GetColour());
-        }
-        yCurrent += GetRowPitch();
-    }
-
-    list.border.DrawMyself(xAnchor, GetListTop(), width, GetListContentHeight(filtered.size()));
-}
-
-void SearchableDropDown::DrawFrame() const {
-    const float outer = std::max(header.border.GetThickness(), list.border.GetThickness());
-    const float listSpan = focused
-                         ? GetListContentHeight(filtered.size()) + (2.0f * list.border.GetThickness())
-                         : 0.0f;
-    border.DrawMyself(xAnchor - outer, yAnchor - header.border.GetThickness(),
-                      width + (2.0f * outer),
-                      height + (2.0f * header.border.GetThickness()) + listSpan);
-}
-
 void SearchableDropDown::DrawMyself() const {
     if (focused) {
         searchArea.DrawMyself();
@@ -118,6 +46,19 @@ void SearchableDropDown::DoFocusAction(float dt, Vector2 mousePosition) {
     } else if (values.empty()) {
         Defocus();
     }
+}
+
+void SearchableDropDown::Focus() {
+    if (opensOnSecondClick) justOpened = true;
+    DropDown<std::string>::Focus();
+    searchArea.Show();
+}
+
+void SearchableDropDown::Defocus() {
+    searchArea.ClearText();
+    searchArea.Defocus();
+    searchArea.Hide();
+    DropDown<std::string>::Defocus();
 }
 
 void SearchableDropDown::SetX(float x) {
@@ -185,23 +126,6 @@ void SearchableDropDown::SetTextMargin(float margin) {
     searchArea.SetTextMargin(margin);
 }
 
-void SearchableDropDown::Focus() {
-    if (opensOnSecondClick) justOpened = true;
-    DropDown<std::string>::Focus();
-    searchArea.Show();
-}
-
-void SearchableDropDown::Defocus() {
-    searchArea.ClearText();
-    searchArea.Defocus();
-    searchArea.Hide();
-    DropDown<std::string>::Defocus();
-}
-
-std::string SearchableDropDown::GetClassID() {
-    return "SearchableDropDown";
-}
-
 void SearchableDropDown::ImmediatelyFocusSearchArea() {
     opensOnSecondClick = false;
 }
@@ -218,7 +142,83 @@ bool SearchableDropDown::DoesSearchAreaFocusOnSecondClick() const {
     return opensOnSecondClick;
 }
 
+float SearchableDropDown::GetListContentHeight() const {
+    return GetListContentHeight(filtered.size());
+}
+
+float SearchableDropDown::GetListContentHeight(size_t number) const {
+    if (number == 0) return header.GetDividerThickness();
+    return header.GetDividerThickness() + ((float)(number) * list.GetItemInListHeight()) + ((float)(number - 1) * list.GetDividerThickness());
+}
+
 void SearchableDropDown::GetParts(std::vector<Item*>& out) {
     DropDown<std::string>::GetParts(out);
     out.insert(out.end(), {&searchArea});
+}
+
+std::string SearchableDropDown::GetClassID() {
+    return "SearchableDropDown";
+}
+
+void SearchableDropDown::DrawList() const {
+    float yCurrent = GetListTop();
+    Color drawColour = colour.GetColour();
+    if (list.colour.IsOverridden()) drawColour = list.colour.GetColour();
+    CPPFX::Font drawFont = font;
+    if (list.font.IsOverridden()) drawFont = list.font.GetOverride();
+
+    DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, header.GetDividerThickness()}, header.dividerColour.GetColour());
+    yCurrent += header.GetDividerThickness();
+
+    for (size_t i = 0; i < filtered.size(); ++i) {
+        const std::string& label = valuesInOrder[filtered[i]];
+
+        Color rowColour = labelToColour.contains(label)
+                                ? labelToColour.at(label).GetColour()
+                                : drawColour;
+        if ((int)i == hoveredRow) {
+            rowColour = Colour::Blend(rowColour, list.hoveredColour.GetColour(), list.GetHoverBlendFactor());
+        }
+
+        DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, list.GetItemInListHeight()}, rowColour);
+        DrawAlignedText(Alignment::CENTRE, label, drawFont,
+                        xAnchor + textMargin, yCurrent + textMargin,
+                        width - (2.0f * textMargin),
+                        list.GetItemInListHeight() - (2.0f * textMargin));
+
+        if (i + 1 < filtered.size()) {
+            DrawRectangleRec(::Rectangle{xAnchor, yCurrent + list.GetItemInListHeight(), width, list.GetDividerThickness()}, list.dividerColour.GetColour());
+        }
+        yCurrent += GetRowPitch();
+    }
+
+    list.border.DrawMyself(xAnchor, GetListTop(), width, GetListContentHeight(filtered.size()));
+}
+
+void SearchableDropDown::DrawFrame() const {
+    const float outer = std::max(header.border.GetThickness(), list.border.GetThickness());
+    const float listSpan = focused
+                         ? GetListContentHeight(filtered.size()) + (2.0f * list.border.GetThickness())
+                         : 0.0f;
+    border.DrawMyself(xAnchor - outer, yAnchor - header.border.GetThickness(),
+                      width + (2.0f * outer),
+                      height + (2.0f * header.border.GetThickness()) + listSpan);
+}
+
+void SearchableDropDown::FilterList() {
+    const std::string& query = searchArea.GetText();
+    if (!filterDirty && query == lastQuery) return;
+    lastQuery = query;
+    filterDirty = false;
+
+    filtered.clear();
+    for (size_t i = 0; i < valuesInOrder.size(); ++i) {
+        const std::string& value = valuesInOrder[i];
+        if (query.empty() || (customSearch ? customSearch(value, query) : DefaultSearch(value, query)))
+            filtered.push_back(i);
+    }
+}
+
+bool SearchableDropDown::DefaultSearch(const std::string& label, const std::string& query) const {
+    return label.starts_with(query);
 }
