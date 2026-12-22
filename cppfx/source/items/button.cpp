@@ -8,8 +8,8 @@ using namespace CPPFX;
 
 void Button::DrawMyself() const {
     if (IsFocused()) {
-        DrawRectangle(xAnchor, yAnchor, width, height, pressedColour.GetColour()); //button during click
-    } else DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, pressedColour.GetColour()); //button during click
+    } else DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
 
     if (!IsTextEmpty()) {
        DrawAlignedText(Alignment::CENTRE);

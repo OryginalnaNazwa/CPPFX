@@ -41,7 +41,7 @@ void SearchableDropDown::DrawList() const {
     CPPFX::Font drawFont = font;
     if (list.font.IsOverridden()) drawFont = list.font.GetOverride();
 
-    DrawRectangle(xAnchor, yCurrent, width, header.GetDividerThickness(), header.dividerColour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, header.GetDividerThickness()}, header.dividerColour.GetColour());
     yCurrent += header.GetDividerThickness();
 
     for (size_t i = 0; i < filtered.size(); ++i) {
@@ -54,15 +54,14 @@ void SearchableDropDown::DrawList() const {
             rowColour = Colour::Blend(rowColour, list.hoveredColour.GetColour(), list.GetHoverBlendFactor());
         }
 
-        DrawRectangle(xAnchor, yCurrent, width, list.GetItemInListHeight(), rowColour);
+        DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, list.GetItemInListHeight()}, rowColour);
         DrawAlignedText(Alignment::CENTRE, label, drawFont,
                         xAnchor + textMargin, yCurrent + textMargin,
                         width - (2.0f * textMargin),
                         list.GetItemInListHeight() - (2.0f * textMargin));
 
         if (i + 1 < filtered.size()) {
-            DrawRectangle(xAnchor, yCurrent + list.GetItemInListHeight(), width,
-                          list.GetDividerThickness(), list.dividerColour.GetColour());
+            DrawRectangleRec(::Rectangle{xAnchor, yCurrent + list.GetItemInListHeight(), width, list.GetDividerThickness()}, list.dividerColour.GetColour());
         }
         yCurrent += GetRowPitch();
     }

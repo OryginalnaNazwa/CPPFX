@@ -193,7 +193,7 @@ void Container::DoPassiveAction(float /*dt*/) {
 }
 
 void Container::DrawMyself() const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
 }
 

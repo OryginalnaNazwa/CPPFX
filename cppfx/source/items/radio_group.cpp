@@ -8,7 +8,7 @@
 using namespace CPPFX;
 
 void RadioGroup::DrawMyself() const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
     for (const auto& button : buttonsInDrawingOrder) {
         button->DrawMyself();

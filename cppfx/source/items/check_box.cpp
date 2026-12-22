@@ -10,10 +10,10 @@ using namespace CPPFX;
 void CheckBox::DrawMyself() const {
     if (shape != CheckBox::RADIO) {
         if (!pressed) {
-            DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
-        } else DrawRectangle(xAnchor, yAnchor, width, height, pressedColour.GetColour());
+            DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
+        } else DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, pressedColour.GetColour());
     } else {
-        DrawCircle(xAnchor + (width / 2.0f), yAnchor + (height / 2.0f), width / 2.0f, colour.GetColour());
+        DrawCircleV(Vector2{xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, width / 2.0f, colour.GetColour());
     }
 
     const Layout layout = CalculateLayout();
@@ -34,7 +34,7 @@ void CheckBox::DrawMyself() const {
         } else if (shape == CheckBox::O) {
             DrawRing({xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, 0.8f * (width / 2.0f), 0.9f * width / 2.0f, 0.0f, 360.0f, 32, colour.GetColour());
         } else if (shape == CheckBox::RADIO) {
-            DrawCircle(xAnchor + (width / 2.0f), yAnchor + (height / 2.0f), width / 4.0f, pressedColour.GetColour());
+            DrawCircleV(Vector2{xAnchor + (width / 2.0f), yAnchor + (height / 2.0f)}, width / 4.0f, pressedColour.GetColour());
         }
     }
 }

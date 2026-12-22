@@ -5,7 +5,7 @@ using namespace CPPFX;
 
 void CPPFX::Circle::DrawMyself() const {
     border.DrawMyself(TranslateXToCorner(), TranslateYToCorner(), width, width);
-    DrawCircle(TranslateXToCentre(), TranslateYToCentre(), GetRadius(), colour.GetColour());
+    DrawCircleV(TranslateXYToCentre(), GetRadius(), colour.GetColour());
 }
 
 float CPPFX::Circle::CalculateMyArea() const {

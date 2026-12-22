@@ -661,7 +661,7 @@ protected:
     virtual void DrawHeader() const {
         Colour c = header.colour.IsOverridden() ? header.colour.GetOverride() : colour;
         if (headerHovered) c.BlendTo(header.hoveredColour, header.GetHoverBlendFactor());
-        DrawRectangle(xAnchor, yAnchor, width, height, c.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, c.GetColour());
         if (!currentLabel.empty()) {
             if (header.font.IsOverridden()) DrawAlignedText(Alignment::CENTRE, currentLabel, header.font.GetOverride());
             else DrawAlignedText(Alignment::CENTRE, currentLabel, font);
@@ -681,7 +681,7 @@ protected:
         CPPFX::Font drawFont = font;
         if (list.font.IsOverridden()) drawFont = list.font.GetOverride();
 
-        DrawRectangle(xAnchor, yCurrent, width, header.GetDividerThickness(), header.dividerColour.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, header.GetDividerThickness()}, header.dividerColour.GetColour());
         yCurrent += header.GetDividerThickness();
 
         for (size_t i = 0; i < valuesInOrder.size(); ++i) {
@@ -693,15 +693,14 @@ protected:
                 rowColour = Colour::Blend(rowColour, list.hoveredColour.GetColour(), list.GetHoverBlendFactor());
             }
 
-            DrawRectangle(xAnchor, yCurrent, width, list.GetItemInListHeight(), rowColour);
+            DrawRectangleRec(::Rectangle{xAnchor, yCurrent, width, list.GetItemInListHeight()}, rowColour);
             DrawAlignedText(Alignment::CENTRE, label, drawFont,
                             xAnchor + textMargin, yCurrent + textMargin,
                             width - (2.0f * textMargin),
                             list.GetItemInListHeight() - (2.0f * textMargin));
 
             if (i + 1 < valuesInOrder.size()) {
-                DrawRectangle(xAnchor, yCurrent + list.GetItemInListHeight(), width,
-                              list.GetDividerThickness(), list.dividerColour.GetColour());
+                DrawRectangleRec(::Rectangle{xAnchor, yCurrent + list.GetItemInListHeight(), width, list.GetDividerThickness()}, list.dividerColour.GetColour());
             }
             yCurrent += GetRowPitch();
         }
