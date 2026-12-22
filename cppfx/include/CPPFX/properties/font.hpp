@@ -352,6 +352,11 @@ public:
      */
     void DrawText(const std::string& text, float x, float y, Color tint) const;
     /**
+     *  @overload
+     *  @param tint colour to use instead of this font's colour
+     */
+    void DrawText(const std::string& text, Vector2 position, Color tint) const;
+    /**
      *  @brief Draws rotated text.
      *  @details Uses this font's colour.
      *  @param text text to draw
@@ -528,8 +533,8 @@ public:
     void GetProperties(std::vector<Property*>& out) override; ///< Property's, plus colour
     /**
      *  @brief Same settings, colour and loaded font.
-     *  @details Fonts loaded from the same path are equal even with separate atlases. A borrowed atlas
-     *           (SetFont) is only equal to itself. Which missing glyphs were warned about doesn't count.
+     *  @details Fonts loaded from the same path are equal even with separate atlases. Borrowed fonts
+     *           (SetFont) are equal if they share the atlas. Which missing glyphs were warned about doesn't count.
      */
     bool operator==(const Font& other) const;
 
@@ -620,6 +625,8 @@ public:
      *  @brief Removes the font, making the override unset.
      */
     void ClearOverride();
+    /// The overriding font if set, otherwise the fallback.
+    const CPPFX::Font& GetOr(const CPPFX::Font& fallback) const;
 
     /// @name Forwarded to Font
     /// Each behaves as the Font method of the same name.

@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.43.0
+v0.44.0
 
 ## Based on raylib
 https://www.raylib.com/
@@ -107,6 +107,7 @@ Built-in widgets:
 ## Properties in some widgets
 You can create your own, compose them into your widgets.
 They also have lots of static methods that should be useful for other things!
+New properties need to be hooked up by overriding `GetProperties(std::vector<Property*>&)`, and embedded widgets by overriding `GetParts(std::vector<Item*>&)`.
 
 - Border
 - Font

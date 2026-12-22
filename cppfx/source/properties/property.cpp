@@ -15,6 +15,10 @@ const std::string& Property::GetID() const {
     return ID;
 }
 
+Item* Property::GetOwner() const {
+    return owner;
+}
+
 std::string Property::Prefix() const {
     std::string prefix = "In ";
     if (owner) prefix += owner->Describe() + " in ";

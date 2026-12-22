@@ -548,21 +548,116 @@ void GUI::SetGlobalPrimaryColour(const std::string& colour) {
     }
 }
 
-void GUI::SetGlobalFont(CPPFX::Font font) {
+std::vector<Property*> GUI::GetAllProperties() const {
+    std::vector<Item*> items;
     for (auto& [key, item] : Items) {
-        auto textItem = dynamic_cast<TextItem*>(item.get());
-        if (textItem) {
-            textItem->font = font;
+        items.push_back(item.get());
+    }
+    // both vectors grow while being looped over, so that parts of parts and properties of properties get their turn
+    for (size_t i = 0; i < items.size(); i++) {
+        items[i]->GetParts(items);
+    }
+
+    std::vector<Property*> properties;
+    for (Item* item : items) {
+        item->GetProperties(properties);
+    }
+    for (size_t i = 0; i < properties.size(); i++) {
+        properties[i]->GetProperties(properties);
+    }
+    return properties;
+}
+
+void GUI::SetGlobalFont(CPPFX::Font font) {
+    for (Property* property : GetAllProperties()) {
+        if (auto itemFont = dynamic_cast<CPPFX::Font*>(property)) {
+            *itemFont = font;
+        } else if (auto overrideFont = dynamic_cast<OverrideFont*>(property)) {
+            if (overrideFont->IsOverridden()) overrideFont->SetFont(font);
         }
     }
 }
 
 void GUI::SetGlobalFont(::Font font) {
+    for (Property* property : GetAllProperties()) {
+        if (auto itemFont = dynamic_cast<CPPFX::Font*>(property)) {
+            itemFont->SetFont(font);
+        } else if (auto overrideFont = dynamic_cast<OverrideFont*>(property)) {
+            if (overrideFont->IsOverridden()) overrideFont->SetFont(font);
+        }
+    }
+}
+
+void GUI::GlobalFitToText() {
     for (auto& [key, item] : Items) {
         auto textItem = dynamic_cast<TextItem*>(item.get());
-        if (textItem) {
-            textItem->font.SetFont(font);
+        if (textItem && textItem->IsExpandingToTextAutomatically()) {
+            textItem->FitToText();
         }
+    }
+}
+
+void GUI::SetGlobalBorder(const Border& border) {
+    for (auto& [key, item] : Items) {
+        item->border = border;
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness, const Colour& colour) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+        item->border.colour.SetColour(colour);
+    }
+}
+
+void GUI::SetGlobalBorder(float thickness, const Colour& colour,
+                          const std::function<void(const Border& border, float x, float y, float width, float height)>& drawingMethod) {
+    for (auto& [key, item] : Items) {
+        item->border.SetThickness(thickness);
+        item->border.colour.SetColour(colour);
+        item->border.SetDrawingMethod(drawingMethod);
+    }
+}
+
+void GUI::SetGlobalNumberFormat(const NumberFormat& format) {
+    for (auto& [key, item] : Items) {
+        // without parts on purpose: EditableSpinner refreshes its text when its format differs from the edit area's
+        std::vector<Property*> properties;
+        item->GetProperties(properties);
+        for (Property* property : properties) {
+            if (auto numberFormat = dynamic_cast<NumberFormat*>(property)) *numberFormat = format;
+        }
+    }
+}
+
+std::vector<Callback*> GUI::FindCallbacks(const std::string& ID) const {
+    std::vector<Callback*> found;
+    for (auto& [key, item] : Items) {
+        for (Callback* callback : item->Callbacks()) {
+            // composites list some of their parts' callbacks too, e.g. onClick of Spinner's buttons
+            if (callback->GetOwner() == item.get() && callback->GetID() == ID) found.push_back(callback);
+        }
+    }
+    if (found.empty()) CPPFX_WARN("No item has a callback named " + ID + ". Nothing was set.");
+    return found;
+}
+
+void GUI::SetGlobalCallback(const std::string& ID, const std::function<void()>& func) {
+    for (Callback* callback : FindCallbacks(ID)) {
+        callback->Set(func);
+    }
+}
+
+void GUI::SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func) {
+    for (Callback* callback : FindCallbacks(ID)) {
+        if (func) callback->Set([func, item = callback->GetOwner()]() { func(item); });
+        else callback->Clear();
     }
 }
 

@@ -687,6 +687,200 @@ TEST(gui_rejects_bad_colour_names) {
     CHECK_EQ(int(a->colour.GetColour().r), int(RED.r));
 }
 
+TEST(gui_sets_every_font) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    auto* chart = gui.AddPieChart("chart");
+    auto* spinner = gui.AddEditableSpinner("spinner");
+    auto* group = gui.AddRadioGroup("group");
+    group->AddButton("option");
+    std::vector<fx::Item*> parts;
+    group->GetParts(parts);
+
+    fx::Font font(33.0f);
+    font.colour.SetColour(RED);
+    gui.SetGlobalFont(font);
+
+    CHECK(label->font == font);
+    CHECK(chart->font == font);
+    CHECK(spinner->font == font);
+    CHECK(spinner->incrementButton.font == font);
+    CHECK(spinner->editArea.font == font);
+    CHECK(dynamic_cast<fx::TextItem*>(parts.at(0))->font == font);
+}
+
+TEST(gui_global_font_changes_only_set_overrides) {
+    GUI gui;
+    auto* dropdown = gui.AddDropDown<std::string>("dropdown");
+    auto* field = gui.AddTextField("field");
+    dropdown->list.font.SetFont(fx::Font(12.0f));
+
+    const fx::Font font(33.0f);
+    gui.SetGlobalFont(font);
+
+    CHECK(dropdown->font == font);
+    CHECK(!dropdown->header.font.IsOverridden());
+    CHECK(dropdown->list.font.GetOverride() == font);
+    CHECK(!field->promptFont.IsOverridden());
+    CHECK(field->promptColour == fx::Colour(GRAY)); // global font's colour is not the prompt's
+}
+
+TEST(gui_global_font_keeps_owners) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    gui.SetGlobalFont(fx::Font(33.0f));
+    try {
+        label->font.SetFontSize(-1.0f);
+        CHECK(false);
+    } catch (const std::invalid_argument& e) {
+        CHECK(std::string(e.what()).starts_with("In Label label in Font font: "));
+    }
+}
+
+TEST(gui_global_fit_to_text_leaves_fixed_sizes) {
+    GUI gui;
+    auto* button = gui.AddButton("button");
+    auto* fixed = gui.AddLabel("fixed");
+    auto* field = gui.AddTextField("field"); // doesn't expand by default
+    button->SetWidth(500.0f);
+    button->SetHeight(300.0f);
+    fixed->DoNotExpandToTextAutomatically();
+    fixed->SetWidth(730.0f);
+    const float fieldWidth = field->GetWidth();
+
+    gui.GlobalFitToText();
+
+    const float fittedWidth = button->GetWidth();
+    const float fittedHeight = button->GetHeight();
+    CHECK(fittedWidth < 500.0f);
+    CHECK(fittedHeight < 300.0f);
+    button->FitToText();
+    CHECK_EQ(button->GetWidth(), fittedWidth);
+    CHECK_EQ(button->GetHeight(), fittedHeight);
+    CHECK_EQ(fixed->GetWidth(), 730.0f);
+    CHECK_EQ(field->GetWidth(), fieldWidth);
+}
+
+TEST(gui_global_border_changes_only_what_is_given) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    label->border.colour.SetColour(RED);
+
+    gui.SetGlobalBorder(5);
+    CHECK_EQ(label->border.GetThickness(), 5.0f);
+    CHECK(label->border.colour == fx::Colour(RED));
+
+    gui.SetGlobalBorder(3.0f, BLUE);
+    CHECK_EQ(label->border.GetThickness(), 3.0f);
+    CHECK(label->border.colour == fx::Colour(BLUE));
+
+    fx::Border expected;
+    const auto draw = [](const fx::Border&, float, float, float, float) {};
+    expected.SetThickness(2.0f);
+    expected.colour.SetColour(GREEN);
+    expected.SetDrawingMethod(draw);
+    gui.SetGlobalBorder(2.0f, GREEN, draw);
+    CHECK(label->border == expected);
+
+    gui.SetGlobalBorder(4.0f); // keeps the drawing method too
+    expected.SetThickness(4.0f);
+    CHECK(label->border == expected);
+
+    gui.SetGlobalBorder(fx::Border()); // whole border replaces everything
+    CHECK(label->border == fx::Border());
+}
+
+TEST(gui_global_border_leaves_other_borders) {
+    GUI gui;
+    auto* box = gui.AddCheckBox("box");
+    auto* spinner = gui.AddSpinner("spinner");
+    const fx::Border clickBorder = box->clickBorder;
+    const fx::Border showBorder = spinner->showBorder;
+    const fx::Border buttonBorder = spinner->incrementButton.border;
+
+    gui.SetGlobalBorder(7.0f, RED);
+
+    CHECK_EQ(box->border.GetThickness(), 7.0f);
+    CHECK_EQ(spinner->border.GetThickness(), 7.0f);
+    CHECK(box->clickBorder == clickBorder);
+    CHECK(spinner->showBorder == showBorder);
+    CHECK(spinner->incrementButton.border == buttonBorder);
+}
+
+TEST(gui_global_border_rejects_negative_thickness) {
+    GUI gui;
+    auto* label = gui.AddLabel("label");
+    CHECK_THROWS_AS(gui.SetGlobalBorder(-1.0f, RED), std::invalid_argument);
+    CHECK_EQ(label->border.GetThickness(), 0.0f);
+    CHECK(label->border.colour == fx::Colour(BLACK));
+}
+
+TEST(gui_sets_every_number_format) {
+    GUI gui;
+    auto* field = gui.AddNumericField("field");
+    auto* spinner = gui.AddSpinner("spinner");
+    auto* editable = gui.AddEditableSpinner("editable");
+    editable->SetValue(1.23f);
+
+    const fx::NumberFormat format(1);
+    gui.SetGlobalNumberFormat(format);
+
+    CHECK(field->numberFormat == format);
+    CHECK(spinner->numberFormat == format);
+    CHECK(editable->numberFormat == format);
+    editable->DoPassiveAction(0.0f);
+    CHECK_EQ(editable->editArea.GetText(), std::string("1.2")); // noticed the change and refreshed its text
+}
+
+TEST(gui_sets_a_callback_everywhere) {
+    GUI gui;
+    auto* a = gui.AddItem<MockWidget>("a");
+    auto* field = gui.AddTextField("field");
+    std::vector<fx::Item*> clicked;
+    int submitted = 0;
+
+    gui.SetGlobalCallback("onClick", [&clicked](fx::Item* item) { clicked.push_back(item); });
+    gui.SetGlobalCallback("onSubmit", [&submitted]() { submitted++; });
+
+    a->onClick.Arm();
+    a->onClick.Do();
+    field->onClick.Arm();
+    field->onClick.Do();
+    field->onSubmit.Arm();
+    field->onSubmit.Do();
+    CHECK(clicked == std::vector<fx::Item*>({a, field}));
+    CHECK_EQ(submitted, 1);
+    CHECK(!a->onChange.IsSet()); // other callbacks stay as they were
+
+    gui.SetGlobalCallback("onClick", std::function<void(fx::Item*)>());
+    CHECK(!a->onClick.IsSet());
+    gui.SetGlobalCallback("onSubmit", std::function<void()>());
+    CHECK(!field->onSubmit.IsSet());
+}
+
+TEST(gui_global_callback_leaves_parts_alone) {
+    GUI gui;
+    auto* spinner = gui.AddSpinner("spinner");
+    int clicks = 0;
+    gui.SetGlobalCallback("onClick", [&clicks]() { clicks++; });
+
+    const float before = spinner->GetValue();
+    spinner->incrementButton.onClick.Arm();
+    spinner->incrementButton.onClick.Do();
+    CHECK(spinner->GetValue() > before); // still increments
+    CHECK_EQ(clicks, 0);
+    spinner->onClick.Arm();
+    spinner->onClick.Do();
+    CHECK_EQ(clicks, 1);
+}
+
+TEST(gui_global_callback_with_unknown_name_sets_nothing) {
+    GUI gui;
+    auto* a = gui.AddItem<MockWidget>("a");
+    gui.SetGlobalCallback("onClck", []() {});
+    CHECK(!a->onClick.IsSet());
+}
+
 TEST(gui_global_coordinate_base_flag) {
     GUI gui;
     auto* a = gui.AddItem<MockWidget>("a");

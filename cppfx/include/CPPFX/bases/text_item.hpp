@@ -113,11 +113,15 @@ public:
      *           The layout is kept between frames and only redone when the
      *           text, font, box, alignment or truncation changes, so
      *           Truncate overrides should depend only on their arguments.
+     *  @param tint colour of the text
      *  @returns The string actually drawn, truncated or not. Valid until the
      *           next DrawAlignedText call on this item.
      *  @see Alignment::GetAlignedXY
      *  @see Font::DrawTextAt
      */
+    virtual const std::string& DrawAlignedText(const Alignment& alignment,
+                                               const std::string& text, const CPPFX::Font& font,
+                                               float x, float y, float width, float height, Color tint) const;
     virtual const std::string& DrawAlignedText(const Alignment& alignment,
                                                const std::string& text, const CPPFX::Font& font,
                                                float x, float y, float width, float height) const;

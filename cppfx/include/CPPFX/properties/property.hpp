@@ -49,6 +49,11 @@ public:
      *  @returns Name of the property in its item.
      */
     const std::string& GetID() const;
+    /**
+     *  @brief Returns the item this property belongs to.
+     *  @returns Pointer to the item, nullptr if the property has no owner.
+     */
+    Item* GetOwner() const;
 
     /**
      *  @brief Gets the list of the properties held by this one.
