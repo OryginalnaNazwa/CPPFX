@@ -400,6 +400,10 @@ void CPPFX::Font::DrawText(const std::string& text, float x, float y,
     ::DrawTextEx(f, text.c_str(), Vector2{x, y}, fontSize, GetSpacing(), tint);
 }
 
+void CPPFX::Font::DrawText(const std::string& text, Vector2 position, Color tint) const {
+    DrawText(text, position.x, position.y, tint);
+}
+
 void CPPFX::Font::DrawText(const std::string& text, float x, float y) const {
     DrawText(text, x, y, colour.GetColour());
 }
@@ -708,3 +712,4 @@ void OverrideFont::DrawAligned(const std::string& text, const Alignment& alignme
 
 const std::string& OverrideFont::GetLoadedPath() const { return Checked(__func__).GetLoadedPath(); }
 CPPFX::Font OverrideFont::GetOverride() const { return Checked(__func__); }
+const CPPFX::Font& OverrideFont::GetOr(const CPPFX::Font& fallback) const { return font ? *font : fallback; }

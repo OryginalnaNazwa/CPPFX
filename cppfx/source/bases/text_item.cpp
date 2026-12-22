@@ -92,7 +92,7 @@ bool TextItem::IsExpandingToTextAutomatically() const {
 
 const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
                                              const std::string& text, const CPPFX::Font& font,
-                                             float x, float y, float width, float height) const {
+                                             float x, float y, float width, float height, Color tint) const {
     TextLayout& l = textLayout;
     const Font::LayoutKey key = font.GetLayoutKey();
     const Alignment::Alignments a = alignment.GetAlignment();
@@ -110,8 +110,14 @@ const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
         l.truncates = truncates;
         l.valid = key.drawable; // measuring before InitWindow gives 0, don't keep that
     }
-    font.DrawText(l.shown, l.position);
+    font.DrawText(l.shown, l.position, tint);
     return l.shown;
+}
+
+const std::string& TextItem::DrawAlignedText(const Alignment& alignment,
+                                             const std::string& text, const CPPFX::Font& font,
+                                             float x, float y, float width, float height) const {
+    return DrawAlignedText(alignment, text, font, x, y, width, height, font.colour);
 }
 
 const std::string& TextItem::DrawAlignedText(const Alignment& alignment,

@@ -20,7 +20,9 @@ void TextField::DrawMyself() const {
 
     if (IsTextEmpty()) {
         if (!IsPromptTextEmpty() && !IsFocused()) {
-            DrawAlignedText(Alignment::CENTRE_LEFT, promptText, promptFont);
+            DrawAlignedText(Alignment::CENTRE_LEFT, promptText, promptFont.GetOr(font),
+                xAnchor + textMargin, yAnchor + textMargin,
+                width - (2.0f * textMargin), height - (2.0f * textMargin), promptColour);
         } else if (IsFocused()) {
             DrawCaret("");
         }
