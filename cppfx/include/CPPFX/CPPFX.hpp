@@ -503,6 +503,14 @@ public:
     void SortOrder();
 
     /**
+     *  @brief Defocuses all items.
+     *  @details For taking focus away without a click elsewhere, e.g. when switching screens. Items react as they
+     *           do to losing focus: dropdowns close, NumericField reads its text.
+     *  @see Item::Defocus
+     */
+    void DefocusItems();
+
+    /**
      *  @brief Sets primary colour of all items.
      *  @details Primary is the Item::colour field. Sets ALL and only currently existing items.
      *  @param colour colour to be set
@@ -649,8 +657,6 @@ private:
     void DoItemsActions(Vector2 screenMouse, Vector2 worldMouse, bool clicked, float dt); ///< does passive, hover and focus actions
     void GrabArmedWidgets(); ///< collects IDs of items with armed callbacks
     void DoCallbacks(); ///< executes the callbacks and destroys removed items
-
-    void DefocusItems(); ///< defocuses all items
 
     std::vector<Callback*> FindCallbacks(const std::string& ID) const; ///< callbacks of the given ID from all items, without the ones from their parts
     std::vector<Property*> GetAllProperties() const; ///< properties of all items and their parts, including properties inside properties

@@ -427,6 +427,14 @@ void GUI::SortOrder() {
     });
 }
 
+// --- Focus ---
+
+void GUI::DefocusItems() {
+    for (auto& [key, item] : Items) {
+        if (item->IsFocused()) item->Defocus();
+    }
+}
+
 // --- Global setters ---
 
 void GUI::SetGlobalPrimaryColour(Colour colour) {
@@ -646,12 +654,6 @@ void GUI::DoCallbacks() {
     }
     ArmedCallbacksIDs.clear();
     graveyard.clear();
-}
-
-void GUI::DefocusItems() {
-    for (auto& [key, item] : Items) {
-        if (item->IsFocused()) item->Defocus();
-    }
 }
 
 // --- Helpers for global setters ---
