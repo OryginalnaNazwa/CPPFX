@@ -32,7 +32,7 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 43
+#define CPPFX_VERSION_MINOR 44
 #define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
@@ -459,6 +459,8 @@ public:
     /**
      *  @copydoc SetGlobalPrimaryColour(const Colour&)
      *  @throws std::invalid_argument if colour is empty
+     *  @throws std::invalid_argument if the input is empty or the literal is malformed
+     *  @throws std::out_of_range if the name isn't a known colour
      */
     void SetGlobalPrimaryColour(const std::string& colour);
 
