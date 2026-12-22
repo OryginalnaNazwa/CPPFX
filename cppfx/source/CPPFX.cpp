@@ -588,6 +588,15 @@ void GUI::SetGlobalFont(::Font font) {
     }
 }
 
+void GUI::GlobalFitToText() {
+    for (auto& [key, item] : Items) {
+        auto textItem = dynamic_cast<TextItem*>(item.get());
+        if (textItem && textItem->IsExpandingToTextAutomatically()) {
+            textItem->FitToText();
+        }
+    }
+}
+
 void GUI::SetGlobalBorder(const Border& border) {
     for (auto& [key, item] : Items) {
         item->border = border;

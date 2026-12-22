@@ -475,6 +475,14 @@ public:
      *  @throws std::invalid_argument if the font is not loaded correctly
      */
     void SetGlobalFont(::Font font);
+    /**
+     *  @brief Fits all items that expand to text automatically to their text.
+     *  @details Useful after SetGlobalFont, as setting a font doesn't resize items. Overwrites dimensions set by hand.
+     *           Fits ALL and only currently existing items.
+     *  @see TextItem::FitToText
+     *  @see TextItem::ExpandToTextAutomatically
+     */
+    void GlobalFitToText();
 
     /**
      *  @brief Sets the border of all items.

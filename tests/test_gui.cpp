@@ -737,6 +737,30 @@ TEST(gui_global_font_keeps_owners) {
     }
 }
 
+TEST(gui_global_fit_to_text_leaves_fixed_sizes) {
+    GUI gui;
+    auto* button = gui.AddButton("button");
+    auto* fixed = gui.AddLabel("fixed");
+    auto* field = gui.AddTextField("field"); // doesn't expand by default
+    button->SetWidth(500.0f);
+    button->SetHeight(300.0f);
+    fixed->DoNotExpandToTextAutomatically();
+    fixed->SetWidth(730.0f);
+    const float fieldWidth = field->GetWidth();
+
+    gui.GlobalFitToText();
+
+    const float fittedWidth = button->GetWidth();
+    const float fittedHeight = button->GetHeight();
+    CHECK(fittedWidth < 500.0f);
+    CHECK(fittedHeight < 300.0f);
+    button->FitToText();
+    CHECK_EQ(button->GetWidth(), fittedWidth);
+    CHECK_EQ(button->GetHeight(), fittedHeight);
+    CHECK_EQ(fixed->GetWidth(), 730.0f);
+    CHECK_EQ(field->GetWidth(), fieldWidth);
+}
+
 TEST(gui_global_border_changes_only_what_is_given) {
     GUI gui;
     auto* label = gui.AddLabel("label");
