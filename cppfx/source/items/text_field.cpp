@@ -140,7 +140,7 @@ void TextField::DrawCaret(const std::string& beforeCaret) const {
     const float x = std::round(xAnchor + textMargin + font.MeasureTextWidth(beforeCaret));
     const float h = font.GetFontSize();
     const float y = std::round(yAnchor + (height - h) / 2.0f);
-    DrawRectangleRec({x, y, 1.0f, h}, font.colour.GetColour());
+    DrawRectangleRec({x, y, caretSize, h}, font.colour.GetColour());
 }
 
 void TextField::UpdateScroll() {

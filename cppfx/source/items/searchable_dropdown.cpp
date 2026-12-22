@@ -142,6 +142,11 @@ bool SearchableDropDown::DoesSearchAreaFocusOnSecondClick() const {
     return opensOnSecondClick;
 }
 
+void SearchableDropDown::SetCustomSearch(const std::function<bool(const std::string&, const std::string&)>& search) {
+    customSearch = search;
+    filterDirty = true;
+}
+
 float SearchableDropDown::GetListContentHeight() const {
     return GetListContentHeight(filtered.size());
 }

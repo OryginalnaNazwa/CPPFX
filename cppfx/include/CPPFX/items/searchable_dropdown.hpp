@@ -21,7 +21,7 @@ namespace CPPFX {
 /**
  *  @class SearchableDropDown
  *  @brief DropDown<std::string> with a search field.
- *  @details Typing into searchArea filters the list. A label stays if it starts with the typed text.
+ *  @details Typing into searchArea filters the list. By default a label stays if it starts with the typed text, see SetCustomSearch.
  */
 class SearchableDropDown : public DropDown<std::string> {
 public:
@@ -95,6 +95,13 @@ public:
      *  @returns true if searchArea needs a second click, false if it focuses on open
      */
     bool DoesSearchAreaFocusOnSecondClick() const;
+
+    /**
+     *  @brief Sets how labels are matched against the typed text.
+     *  @param search takes a label and the typed text, returns true if the label stays in the list. Empty to restore the default
+     *  @note Not called while nothing is typed, every label stays then.
+     */
+    void SetCustomSearch(const std::function<bool(const std::string&, const std::string&)>& search);
 
     float GetListContentHeight() const override; ///< height of the filtered list.
     /**
