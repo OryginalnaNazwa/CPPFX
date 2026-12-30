@@ -30,7 +30,7 @@ public:
     /**
      *  @brief Draws the texture.
      *  @details Wrapper over DrawTextureEx
-     *  @see ::DrawTextureEx
+     *  @see raylib's %DrawTextureEx
      */
     void DrawMyself() const override;
     void DoFocusAction(float dt) override; ///< does nothing

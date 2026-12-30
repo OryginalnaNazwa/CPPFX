@@ -34,7 +34,7 @@ namespace CPPFX {
  *
  *           When no font has been loaded it falls back to raylib's default
  *           font, so a default constructed Font is always drawable.
- *  @see ::DrawTextEx
+ *  @see raylib's %DrawTextEx
  */
 class Font : public Property {
 public:
@@ -137,7 +137,7 @@ public:
      *  @brief Loads the font from the stored path.
      *  @details Wrapper over raylib's LoadFontEx, using the stored charset and
      *           load size. Must be called after InitWindow.
-     *  @see ::LoadFontEx
+     *  @see raylib's %LoadFontEx
      *  @throws std::runtime_error if the path is empty or the font did not load.
      *  @note Prints a warning listing any requested glyphs the file lacks.
      */
@@ -297,7 +297,7 @@ public:
      *           a path. E.g SetCharset("ĄąĆćĘęŁłŃńÓóŚśŹźŻż").
      *  @param sampleText text containing the characters that must be renderable
      *  @throws std::invalid_argument if sampleText is empty
-     *  @see ::LoadCodepoints
+     *  @see raylib's %LoadCodepoints
      */
     void SetCharset(const std::string& sampleText);
     /**
@@ -375,7 +375,7 @@ public:
      *  @param text text to draw
      *  @param x left edge
      *  @param y top of the line box
-     *  @see ::DrawTextEx
+     *  @see raylib's %DrawTextEx
      */
     void DrawText(const std::string& text, float x, float y) const;
     /**
@@ -384,11 +384,16 @@ public:
     void DrawText(const std::string& text, Vector2 position) const;
     /**
      *  @overload
+     *  @param text text to draw
+     *  @param x left edge
+     *  @param y top of the line box
      *  @param tint colour to use instead of this font's colour
      */
     void DrawText(const std::string& text, float x, float y, Color tint) const;
     /**
      *  @overload
+     *  @param text text to draw
+     *  @param position top-left of the line box
      *  @param tint colour to use instead of this font's colour
      */
     void DrawText(const std::string& text, Vector2 position, Color tint) const;
@@ -399,7 +404,7 @@ public:
      *  @param position top-left of the line box
      *  @param origin rotation origin, relative to position
      *  @param rotation rotation in degrees
-     *  @see ::DrawTextPro
+     *  @see raylib's %DrawTextPro
      */
     void DrawTextPro(const std::string& text, Vector2 position,
                      Vector2 origin, float rotation) const;
@@ -415,6 +420,8 @@ public:
     void DrawTextAt(const std::string& text, Vector2 inkTopLeft) const;
     /**
      *  @overload
+     *  @param text text to draw
+     *  @param inkTopLeft where the top-left of the visible text should land
      *  @param tint colour to use instead of this font's colour
      */
     void DrawTextAt(const std::string& text, Vector2 inkTopLeft,
@@ -437,6 +444,12 @@ public:
                      float x, float y, float width, float height) const;
     /**
      *  @overload
+     *  @param text text to draw
+     *  @param alignment where to place it within the box
+     *  @param x left edge of the box
+     *  @param y top edge of the box
+     *  @param width width of the box
+     *  @param height height of the box
      *  @param tint colour to use instead of this font's colour
      */
     void DrawAligned(const std::string& text, const Alignment& alignment,
@@ -448,7 +461,7 @@ public:
      *  @details Wrapper over MeasureTextEx. Returns {0, 0} before InitWindow.
      *  @param text text to measure
      *  @returns Width and line box height in pixels.
-     *  @see ::MeasureTextEx
+     *  @see raylib's %MeasureTextEx
      */
     Vector2 MeasureText(const std::string& text) const;
     /**
@@ -535,7 +548,7 @@ public:
      *           '|'.
      *  @param text string to append to
      *  @param codepoint Unicode codepoint, e.g. as returned by GetCharPressed
-     *  @see ::CodepointToUTF8
+     *  @see raylib's %CodepointToUTF8
      */
     static void AppendCodepoint(std::string& text, int codepoint);
 

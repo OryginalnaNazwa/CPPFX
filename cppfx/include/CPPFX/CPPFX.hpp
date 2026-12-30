@@ -600,6 +600,7 @@ public:
     void SetGlobalCallback(const std::string& ID, const std::function<void()>& func);
     /**
      *  @overload
+     *  @param ID name of the callback, e.g. "onClick"
      *  @param func function that callbacks will call, gets the item the callback belongs to. Empty to clear them
      */
     void SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func);
