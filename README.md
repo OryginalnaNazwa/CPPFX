@@ -1,4 +1,3 @@
-
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
 
@@ -23,7 +22,7 @@ project(my_app LANGUAGES CXX)
 include(FetchContent)
 FetchContent_Declare(CPPFX
     GIT_REPOSITORY https://github.com/OryginalnaNazwa/CPPFX.git
-    GIT_TAG        v0.46.0)
+    GIT_TAG        v0.46.1)
 FetchContent_MakeAvailable(CPPFX)
 
 add_executable(my_app main.cpp)
