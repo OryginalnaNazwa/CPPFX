@@ -105,6 +105,8 @@ public:
     static bool AreNearlyEqual(float a, float b);
     /**
      *  @brief Checks whether two values are equal within a given tolerance.
+     *  @param a first value
+     *  @param b second value
      *  @param tolerance largest difference still counted as equal
      *  @returns true if they are
      */

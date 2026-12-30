@@ -5,6 +5,12 @@
 
 using namespace CPPFX;
 
+// --- NumericBounds ---
+
+void NumericBounds::SetValue(float value) {
+    NumericValue::SetValue(ClampValue(value));
+}
+
 void NumericBounds::SetUpperBound(float bound) {
     if (!IsValidValue(bound)) {
         CPPFX_THROW(std::invalid_argument, "upper bound must be a finite number.");
@@ -100,4 +106,16 @@ void NumericBounds::WarnIfBoundsInverted() const {
     if (upperBoundEnabled && lowerBoundEnabled && upperBound < lowerBound) {
         CPPFX_WARN("In " + GetFxID() + " " + ID + ": upper bound is below lower bound. Clamping won't work properly.");
     }
+}
+
+// --- NumericBoundsLocked ---
+
+void NumericBoundsLocked::SetUpperBoundEnabled(bool flag) {
+    if (!flag) CPPFX_THROW(std::invalid_argument, "upper bound can't be disabled.");
+    NumericBounds::SetUpperBoundEnabled(true);
+}
+
+void NumericBoundsLocked::SetLowerBoundEnabled(bool flag) {
+    if (!flag) CPPFX_THROW(std::invalid_argument, "lower bound can't be disabled.");
+    NumericBounds::SetLowerBoundEnabled(true);
 }

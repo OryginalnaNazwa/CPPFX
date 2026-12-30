@@ -48,4 +48,7 @@
 // --- Sprite ---
 #include "items/sprite.hpp"
 
+// --- Slider ---
+#include "items/slider.hpp"
+
 #endif // ITEMS_H

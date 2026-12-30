@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.45.0
+v0.46.0
 
 ## Based on raylib
 https://www.raylib.com/
@@ -103,6 +103,7 @@ Built-in widgets:
 - Rectangle
 - Circle
 - Sprite
+- Slider
 
 ## Properties in some widgets
 You can create your own, compose them into your widgets.

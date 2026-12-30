@@ -18,8 +18,8 @@ namespace CPPFX {
  *  @class Colour
  *  @brief Wrapper over raylib colours.
  *  @details Used in every widget and property. Accepts named raylib colours
- *           and custom literals in the form #RRGGBBAA (hex) or #RRRGGGBBBAAA (dec).
- *           Labelled forms #RrrGggBbbAaa (hex) and #RrrrGgggBbbbAaaa (dec) are
+ *           and custom literals in the form \#RRGGBBAA (hex) or \#RRRGGGBBBAAA (dec).
+ *           Labelled forms \#RrrGggBbbAaa (hex) and \#RrrrGgggBbbbAaaa (dec) are
  *           accepted too. Alpha is optional and defaults to opaque.
  */
 class Colour : public Property {
@@ -46,7 +46,7 @@ public:
 
     /**
      *  @brief Sets colour using its name or a custom literal.
-     *  @param colour colour's name, or #RRGGBBAA / #RRRGGGBBBAAA, or labelled #RrrGggBbbAaa / #RrrrGgggBbbbAaaa. Alpha is optional. E.g #123456, #12345678, #012034056, #012034056078 or #R12G34B56
+     *  @param colour colour's name, or \#RRGGBBAA / \#RRRGGGBBBAAA, or labelled \#RrrGggBbbAaa / \#RrrrGgggBbbbAaaa. Alpha is optional. E.g \#123456, \#12345678, \#012034056, \#012034056078 or \#R12G34B56
      *  @details Ignores capitalisation. Both GRAY and GREY work.
      *  @throws std::invalid_argument if the input is empty or the literal is malformed
      *  @throws std::out_of_range if the name isn't a known colour

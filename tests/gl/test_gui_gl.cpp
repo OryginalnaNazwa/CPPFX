@@ -786,4 +786,5 @@ TEST(gui_gl_every_builtin_survives_a_click) {
     Exercise<fx::Rectangle>(s, "Rectangle");
     Exercise<fx::Circle>(s, "Circle");
     Exercise<fx::Sprite>(s, "Sprite");
+    Exercise<fx::Slider>(s, "Slider");
 }

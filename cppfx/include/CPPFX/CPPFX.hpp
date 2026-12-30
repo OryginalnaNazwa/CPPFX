@@ -32,7 +32,7 @@
  * @{
  */
 #define CPPFX_VERSION_MAJOR 0
-#define CPPFX_VERSION_MINOR 45
+#define CPPFX_VERSION_MINOR 46
 #define CPPFX_VERSION_PATCH 0
 #define CPPFX_VERSION ((CPPFX_VERSION_MAJOR * 10000) + (CPPFX_VERSION_MINOR * 100) + CPPFX_VERSION_PATCH)
 /** @} */
@@ -241,6 +241,10 @@ public:
      *  @copydoc AddTextField
      */
     Sprite* AddSprite(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    Slider* AddSlider(const std::string& ID = "");
 
     /**
      *  @brief Removes an item.
@@ -399,6 +403,10 @@ public:
      *  @copydoc GetTextField
      */
     Sprite* GetSprite(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    Slider* GetSlider(const std::string& ID) const;
 
     /**
      * @brief Checks whether ID already exists.
@@ -592,6 +600,7 @@ public:
     void SetGlobalCallback(const std::string& ID, const std::function<void()>& func);
     /**
      *  @overload
+     *  @param ID name of the callback, e.g. "onClick"
      *  @param func function that callbacks will call, gets the item the callback belongs to. Empty to clear them
      */
     void SetGlobalCallback(const std::string& ID, const std::function<void(Item*)>& func);
