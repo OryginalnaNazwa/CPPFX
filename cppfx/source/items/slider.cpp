@@ -12,13 +12,11 @@ void Slider::DoFocusAction(float /*dt*/) {
 }
 
 void Slider::DoFocusAction(float /*dt*/, Vector2 mousePosition) {
-    if (WasIClicked(mousePosition)) {
-        SetFromOffset(mousePosition.x - xAnchor);
-    }
+    SetFromOffset(mousePosition.x - xAnchor);
 }
 
 void Slider::DrawMyself() const {
-    DrawRectangleRec(::Rectangle{xAnchor, yAnchor + (height * (1.0f - barWidthFactor) * 0.5f), width, barWidthFactor * height}, barColour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor + (height * (1.0f - barThickness) * 0.5f), width, barThickness * height}, barColour.GetColour());
     const Vector2 handleCentre = Vector2{xAnchor + (width * GetFraction()), yAnchor + (height * 0.5f)};
     DrawCircleV(handleCentre, handleRadius, colour.GetColour());
     DrawCircleV(handleCentre, smallerCircleRadius, smallerCircleColour.GetColour());
@@ -61,11 +59,11 @@ void Slider::SetBarThickness(float factorOfHeight) {
     if (!(factorOfHeight > 0.0f && factorOfHeight <= 1.0f)) {
         CPPFX_THROW(std::invalid_argument, "Bar thickness outside (0, 1] - cannot set it.");
     }
-    barWidthFactor = factorOfHeight;
+    barThickness = factorOfHeight;
 }
 
 float Slider::GetBarThickness() const {
-    return barWidthFactor;
+    return barThickness;
 }
 
 void Slider::SetHandleRadius(float radius) {
@@ -90,6 +88,11 @@ void Slider::SetSmallerCircleRadius(float radius) {
 
 float Slider::GetSmallerCircleRadius() const {
     return smallerCircleRadius;
+}
+
+void Slider::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&numberFormat, &barColour, &smallerCircleColour});
 }
 
 std::string Slider::GetClassID() {

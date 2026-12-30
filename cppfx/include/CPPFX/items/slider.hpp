@@ -20,8 +20,8 @@ namespace CPPFX {
  */
 class Slider : public virtual Item, public virtual NumericBoundsLocked {
 public:
-    Colour barColour;           ///< colour of the bar
-    Colour smallerCircleColour; ///< colour of the circle inside the handle
+    Colour barColour{this, "barColour"};                     ///< colour of the bar
+    Colour smallerCircleColour{this, "smallerCircleColour"}; ///< colour of the circle inside the handle
 
     /**
      *  @brief Default size 200 x 20, bounds 0 - 1.
@@ -90,13 +90,15 @@ public:
     void SetSmallerCircleRadius(float radius);
     float GetSmallerCircleRadius() const; ///< radius of the circle inside the handle
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus numberFormat, barColour, smallerCircleColour
+
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
 
 protected:
-    float barWidthFactor = 0.25f;       ///< thickness of the bar as a fraction of the height
+    float barThickness = 0.25f;        ///< thickness of the bar as a fraction of the height
     float handleRadius = 20.0f;        ///< radius of the handle
     float smallerCircleRadius = 10.0f; ///< radius of the circle inside the handle
 

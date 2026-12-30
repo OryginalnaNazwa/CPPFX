@@ -241,6 +241,10 @@ public:
      *  @copydoc AddTextField
      */
     Sprite* AddSprite(const std::string& ID = "");
+    /**
+     *  @copydoc AddTextField
+     */
+    Slider* AddSlider(const std::string& ID = "");
 
     /**
      *  @brief Removes an item.
@@ -399,6 +403,10 @@ public:
      *  @copydoc GetTextField
      */
     Sprite* GetSprite(const std::string& ID) const;
+    /**
+     *  @copydoc GetTextField
+     */
+    Slider* GetSlider(const std::string& ID) const;
 
     /**
      * @brief Checks whether ID already exists.
