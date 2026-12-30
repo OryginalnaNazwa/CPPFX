@@ -45,7 +45,13 @@ float NumericValue::Round(float value, float step, float origin) {
 }
 
 void NumericValue::RoundTo(float step, float origin) {
-    SetValue(Round(value, step, origin));
+    float rounded = value;
+    try {
+        rounded = Round(value, step, origin);
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW(std::invalid_argument, e.what());
+    }
+    SetValue(rounded); // outside, its errors name the widget already
 }
 
 float NumericValue::Step(float value, float step, float origin) {
@@ -59,7 +65,13 @@ float NumericValue::Step(float value, float step, float origin) {
 }
 
 void NumericValue::StepTo(float step, float origin) {
-    SetValueSafe(Step(value, step, origin));
+    float stepped = value;
+    try {
+        stepped = Step(value, step, origin);
+    } catch (const std::invalid_argument& e) {
+        CPPFX_THROW(std::invalid_argument, e.what());
+    }
+    SetValueSafe(stepped);
 }
 
 bool NumericValue::IsValidValue(float value) {

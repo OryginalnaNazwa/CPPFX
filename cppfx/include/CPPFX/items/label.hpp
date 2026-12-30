@@ -22,10 +22,9 @@ namespace CPPFX {
  */
 class Label : public TextItem {
 public:
+    Alignment alignment{this, "alignment"}; ///< where the text is placed, CENTRE by default
 
-    Alignment alignment;
-
-    Label() : Item("Label"), TextItem("Label"), alignment(Alignment::CENTRE) {colour.SetColour(BLANK); LetClicksThrough();}
+    Label() : Item("Label"), TextItem("Label") {alignment.SetAlignment(Alignment::CENTRE); colour.SetColour(BLANK); LetClicksThrough();}
 
     /**
      *  @brief Draws a rectangle and text in it.
@@ -36,11 +35,12 @@ public:
      */
     void DoFocusAction(float dt) override;
 
+    void GetProperties(std::vector<Property*>& out) override; ///< TextItem's, plus alignment
+
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
-
 };
 
 }

@@ -14,6 +14,11 @@ void Label::DoFocusAction(float /*dt*/) {
     Defocus();
 }
 
+void Label::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&alignment});
+}
+
 std::string Label::GetClassID() {
     return "Label";
 }

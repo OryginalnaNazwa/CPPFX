@@ -4,7 +4,7 @@
 /**
  *  @file
  *  @brief Contains mixins that give widgets extra functionality.
- *  @details Circular, PersistentState, Padded and Embedded.
+ *  @details Circular, PersistentState, Padded, Embedded, HasPercentages, NumericValue and NumericBounds.
  */
 
 #include "mixins/circular.hpp"

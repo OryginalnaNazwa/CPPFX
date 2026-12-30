@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Rectangle : public Shape {
 public:
-
     Rectangle() : Item("Rectangle"), Shape("Rectangle") {}
 
     void DrawMyself() const override;

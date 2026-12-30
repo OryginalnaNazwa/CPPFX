@@ -33,19 +33,20 @@ void AnchorPane::SetX(float x) {
     previousX = xAnchor;
     Container::SetX(x);
 }
+
 void AnchorPane::SetY(float y) {
     previousY = yAnchor;
     Container::SetY(y);
 }
 
-void AnchorPane::SetHeight(float value) {
-    previousHeight = height;
-    Container::SetHeight(value);
-}
-
 void AnchorPane::SetWidth(float value) {
     previousWidth = width;
     Container::SetWidth(value);
+}
+
+void AnchorPane::SetHeight(float value) {
+    previousHeight = height;
+    Container::SetHeight(value);
 }
 
 std::string AnchorPane::GetClassID() {

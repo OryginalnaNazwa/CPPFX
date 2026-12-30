@@ -20,7 +20,6 @@ namespace CPPFX {
  */
 class Circular : public virtual Item {
 public:
-
     /**
      *  @brief Checks whether the item was clicked.
      *  @details Uses circle collision check.
@@ -127,7 +126,7 @@ protected:
      *  @details Sets a custom border drawing method.
      *  @see Border
      */
-    Circular() : Item(), xyIsCentre(false) {
+    Circular() {
         border.SetDrawingMethod([](const Border& b, float x, float y, float width, float){
             const float radius = width / 2.0f;
             DrawRing({x + radius, y + radius}, radius, radius + b.GetThickness(), 0.0f, 360.0f, 0, b.colour.GetColour());
@@ -135,7 +134,7 @@ protected:
     }
     ~Circular() = default;
 
-    bool xyIsCentre; ///< whether the x,y coordinates represent the centre of the circle or the top-left corner
+    bool xyIsCentre = false; ///< whether the x,y coordinates represent the centre of the circle or the top-left corner
 };
 
 }

@@ -16,7 +16,6 @@ namespace CPPFX {
  */
 class Padded : public virtual Item { // this doesn't need to be derived from Item - should be for simplicity, or decide per mixin?
 public:
-
     /**
      *  @brief Sets padding.
      *  @param value new padding value
@@ -33,10 +32,10 @@ protected:
     /**
      *  @brief Default padding is 10.
      */
-    Padded() : Item(), padding(10.0f) {}
+    Padded() = default;
     ~Padded() = default;
 
-    float padding; ///< distance between children
+    float padding = 10.0f; ///< distance between children
 };
 
 }

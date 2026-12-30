@@ -22,7 +22,7 @@ namespace CPPFX {
  */
 class Chart : public virtual Item {
 public:
-    Font font;
+    Font font{this, "font"}; ///< font of the labels and values
 
     /**
      *  @brief Adds a labelled value.
@@ -91,13 +91,20 @@ public:
      */
     size_t GetValuesSize() const;
 
+    void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus font
+
     /**
      *  @see Item::GetClassID()
      */
     static std::string GetClassID();
 
 protected:
-    explicit Chart(const std::string& i) : Item(i), font(height / 4.0f) {}
+    /**
+     *  @brief Constructor for derived charts.
+     *  @details Sets font size to a quarter of the height.
+     *  @param i fxID of the new item
+     */
+    explicit Chart(const std::string& i) : Item(i) { font.SetFontSize(height / 4.0f); }
 
     std::vector<std::string> labels; ///< labels, index-matched with values
     std::vector<double> values;      ///< values, index-matched with labels

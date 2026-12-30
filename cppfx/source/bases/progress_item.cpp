@@ -84,6 +84,11 @@ bool ProgressItem::IsDisplayingValue() const {
     return IsShowingPercentage();
 }
 
+void ProgressItem::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&font});
+}
+
 void ProgressItem::DrawValue() const {
     font.DrawAligned(FormatPercentage((float)GetFilledCount(1000) / 1000.0f), Alignment::CENTRE, xAnchor, yAnchor, width, height);
 }

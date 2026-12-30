@@ -8,10 +8,23 @@
 using namespace CPPFX;
 
 void RadioGroup::DrawMyself() const {
-    DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+    DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
     border.DrawMyself(xAnchor, yAnchor, width, height);
     for (const auto& button : buttonsInDrawingOrder) {
         button->DrawMyself();
+    }
+}
+
+void RadioGroup::DoPassiveAction(float /*dt*/) {
+    if (needsOrdering) {
+        SetButtonsPositions();
+    }
+}
+
+void RadioGroup::DoHoverAction(float /*dt*/, const Vector2 mousePosition) {
+    for (auto& button : buttonsInDrawingOrder) {
+        if (button->WasIClicked(mousePosition)) button->Hover();
+        else button->Dehover();
     }
 }
 
@@ -30,27 +43,6 @@ void RadioGroup::DoFocusAction(float /*dt*/, Vector2 mousePosition) {
     }
 }
 
-void RadioGroup::DoPassiveAction(float /*dt*/) {
-    if (needsOrdering) {
-        SetButtonsPositions();
-    }
-}
-
-void RadioGroup::GetCallbacks(std::vector<Callback*>& out) {
-    // buttons first: the group's own callbacks may remove buttons, so they must run last
-    for (auto& button : buttonsInDrawingOrder) {
-        out.insert(out.end(), {&button->onHover, &button->onDehover});
-    }
-    Item::GetCallbacks(out);
-}
-
-void RadioGroup::DoHoverAction(float /*dt*/, const Vector2 mousePosition) {
-    for (auto& button : buttonsInDrawingOrder) {
-        if (button->WasIClicked(mousePosition)) button->Hover();
-        else button->Dehover();
-    }
-}
-
 void RadioGroup::Dehover() {
     Item::Dehover();
     for (auto& button : buttonsInDrawingOrder) button->Dehover();
@@ -65,7 +57,7 @@ void RadioGroup::AddButton(const std::string& label) {
         CPPFX_THROW(std::invalid_argument, "Cannot add button - label " + label + " already taken.");
     }
 
-    auto button = std::make_unique<RadioButton>();
+    std::unique_ptr<EmbeddedRadioButton> button(new EmbeddedRadioButton(this, label)); // constructor is protected
     button->SetText(label);
     button->hoveredColour.BlendTo(GREY, 0.25f);
     button->SetHoverCallbacksToSwap();
@@ -83,7 +75,7 @@ void RadioGroup::RemoveButton(const std::string& label) {
     if (!IsLabelTaken(label)) {
         CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot remove it.");
     }
-    RadioButton* removed = buttons.at(label).get();
+    EmbeddedRadioButton* removed = buttons.at(label).get();
     const bool wasPressed = removed->IsPressed();
     std::erase(buttonsInDrawingOrder, removed);
     buttons.erase(label);
@@ -105,8 +97,25 @@ void RadioGroup::ChangeButtonLabel(const std::string& oldLabel, const std::strin
     auto node = buttons.extract(oldLabel);
     node.key() = newLabel;
     node.mapped()->SetText(newLabel);
+    node.mapped()->ID = newLabel;
     buttons.insert(std::move(node));
     needsOrdering = true;
+}
+
+bool RadioGroup::IsLabelTaken(const std::string& label) const {
+    return buttons.contains(label);
+}
+
+void RadioGroup::PressButton(const std::string& label) {
+    if (buttons.empty()) {
+        CPPFX_THROW(std::runtime_error, "Cannot press a button because there's none.");
+    }
+    if (!IsLabelTaken(label)) {
+        CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot press.");
+    }
+
+    UnpressButtons();
+    buttons.at(label)->Press();
 }
 
 bool RadioGroup::IsButtonPressed(const std::string& label) const {
@@ -127,16 +136,12 @@ std::string RadioGroup::WhichButtonIsCurrentlyPressed() const {
     CPPFX_THROW(std::runtime_error, "No pressed buttons found. Either there are no buttons or something went deeply wrong.");
 }
 
-void RadioGroup::PressButton(const std::string& label) {
-    if (buttons.empty()) {
-        CPPFX_THROW(std::runtime_error, "Cannot press a button because there's none.");
+std::string RadioGroup::GetHoveredButton() const {
+    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "No button can be hovered as there's none.");
+    for (const auto& [key, button] : buttons) {
+        if (button->IsHovered()) return key;
     }
-    if (!IsLabelTaken(label)) {
-        CPPFX_THROW(std::out_of_range, "No button with label " + label + " found - cannot press.");
-    }
-
-    UnpressButtons();
-    buttons.at(label)->Press();
+    return "";
 }
 
 void RadioGroup::SetButtonsBackgroundColour(const Color& colour) {
@@ -184,12 +189,28 @@ void RadioGroup::DisableButtonsHover() {
     }
 }
 
-std::string RadioGroup::GetHoveredButton() const {
-    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "No button can be hovered as there's none.");
-    for (const auto& [key, button] : buttons) {
-        if (button->IsHovered()) return key;
+void RadioGroup::SetButtonsFont(::Font font) {
+    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change font on no buttons.");
+    for (auto& [key, button] : buttons) {
+        button->font.SetFont(font);   // keeps each button's size/colour, swaps the atlas
     }
-    return "";
+    needsOrdering = true;             // total width/height depend on the font
+}
+
+void RadioGroup::SetButtonsFont(const CPPFX::Font& font) {
+    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change font on no buttons.");
+    for (auto& [key, button] : buttons) {
+        button->font = font;          // shares the atlas, also copies size, spacing and colour
+    }
+    needsOrdering = true;
+}
+
+void RadioGroup::SetButtonAlignment(Alignment::Alignments alignment) {
+    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change alignment on no buttons.");
+    for (auto& [key, button] : buttons) {
+        button->alignment.SetAlignment(alignment);
+    }
+    needsOrdering = true;
 }
 
 void RadioGroup::SetLabelMargins(float margin) {
@@ -212,28 +233,13 @@ void RadioGroup::SetTextMargins(float margin) {
     needsOrdering = true;
 }
 
-void RadioGroup::SetButtonAlignment(Alignment::Alignments alignment) {
-    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change alignment on no buttons.");
-    for (auto& [key, button] : buttons) {
-        button->alignment.SetAlignment(alignment);
-    }
-    needsOrdering = true;
+void RadioGroup::SetButtonMargin(float distance) {
+    if (distance < 0.0f) CPPFX_THROW(std::invalid_argument, "Cannot set button margin to a negative value.");
+    buttonMargin = distance;
 }
 
-void RadioGroup::SetButtonsFont(::Font font) {
-    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change font on no buttons.");
-    for (auto& [key, button] : buttons) {
-        button->font.SetFont(font);   // keeps each button's size/colour, swaps the atlas
-    }
-    needsOrdering = true;             // total width/height depend on the font
-}
-
-void RadioGroup::SetButtonsFont(const CPPFX::Font& font) {
-    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot change font on no buttons.");
-    for (auto& [key, button] : buttons) {
-        button->font = font;          // shares the atlas, also copies size, spacing and colour
-    }
-    needsOrdering = true;
+float RadioGroup::GetButtonMargin() const {
+    return buttonMargin;
 }
 
 void RadioGroup::SetToVertical() {
@@ -255,19 +261,38 @@ bool RadioGroup::IsVertical() const {
     return vertical;
 }
 
-std::string RadioGroup::GetClassID() {
-    return "RadioGroup";
+void RadioGroup::SetGroupsNumber(int number) {
+    if (number < 1) CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 group.");
+    groups = (size_t)(number);
+    needsOrdering = true;
 }
 
-bool RadioGroup::IsLabelTaken(const std::string& label) const {
-    return buttons.contains(label);
-}
-
-void RadioGroup::UnpressButtons() {
-    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot unpress nonexistent buttons.");
-    for (auto& [key, button] : buttons) {
-        button->Unpress();
+void RadioGroup::SetColumnsNumber(int number) {
+    try {
+        SetGroupsNumber(number);
+    } catch (const std::invalid_argument&) {
+        CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 column.");
     }
+}
+
+void RadioGroup::SetRowsNumber(int number) {
+    try {
+        SetGroupsNumber(number);
+    } catch (const std::invalid_argument&) {
+        CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 row.");
+    }
+}
+
+size_t RadioGroup::GetGroupsNumber() const {
+    return groups;
+}
+
+size_t RadioGroup::GetColumnsNumber() const {
+    return GetGroupsNumber();
+}
+
+size_t RadioGroup::GetRowsNumber() const {
+    return GetGroupsNumber();
 }
 
 void RadioGroup::SetX(float x) {
@@ -379,45 +404,26 @@ void RadioGroup::FitToButtons() {
     SetHeight(maxY - yAnchor + buttonMargin);
 }
 
-void RadioGroup::SetButtonMargin(float distance) {
-    if (distance < 0.0f) CPPFX_THROW(std::invalid_argument, "Cannot set button margin to a negative value.");
-    buttonMargin = distance;
-}
-
-float RadioGroup::GetButtonMargin() const {
-    return buttonMargin;
-}
-
-void RadioGroup::SetGroupsNumber(int number) {
-    if (number < 1) CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 group.");
-    groups = (size_t)(number);
-    needsOrdering = true;
-}
-
-void RadioGroup::SetColumnsNumber(int number) {
-    try {
-        SetGroupsNumber(number);
-    } catch (const std::invalid_argument&) {
-        CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 column.");
+void RadioGroup::GetCallbacks(std::vector<Callback*>& out) {
+    // buttons first: the group's own callbacks may remove buttons, so they must run last
+    for (auto& button : buttonsInDrawingOrder) {
+        out.insert(out.end(), {&button->onHover, &button->onDehover});
     }
+    Item::GetCallbacks(out);
 }
 
-void RadioGroup::SetRowsNumber(int number) {
-    try {
-        SetGroupsNumber(number);
-    } catch (const std::invalid_argument&) {
-        CPPFX_THROW(std::invalid_argument, "There's no way to have less than 1 row.");
+void RadioGroup::GetParts(std::vector<Item*>& out) {
+    Item::GetParts(out);
+    out.insert(out.end(), buttonsInDrawingOrder.begin(), buttonsInDrawingOrder.end());
+}
+
+std::string RadioGroup::GetClassID() {
+    return "RadioGroup";
+}
+
+void RadioGroup::UnpressButtons() {
+    if (buttons.empty()) CPPFX_THROW(std::runtime_error, "Cannot unpress nonexistent buttons.");
+    for (auto& [key, button] : buttons) {
+        button->Unpress();
     }
-}
-
-size_t RadioGroup::GetGroupsNumber() const {
-    return groups;
-}
-
-size_t RadioGroup::GetColumnsNumber() const {
-    return GetGroupsNumber();
-}
-
-size_t RadioGroup::GetRowsNumber() const {
-    return GetGroupsNumber();
 }

@@ -6,10 +6,10 @@ using namespace CPPFX;
 void PressedButton::DrawMyself() const {
     std::string textToDisplay;
     if (IsPressed()) {
-        DrawRectangle(xAnchor, yAnchor, width, height, PersistentState::pressedColour.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, PersistentState::pressedColour.GetColour());
         textToDisplay = pressedText;
     } else {
-        DrawRectangle(xAnchor, yAnchor, width, height, colour.GetColour());
+        DrawRectangleRec(::Rectangle{xAnchor, yAnchor, width, height}, colour.GetColour());
         textToDisplay = GetText();
     }
 
@@ -37,6 +37,11 @@ void PressedButton::ClearPressedText() {
 
 const std::string& PressedButton::GetPressedText() const {
     return pressedText;
+}
+
+void PressedButton::GetProperties(std::vector<Property*>& out) {
+    TextItem::GetProperties(out);
+    out.insert(out.end(), {&pressedColour});
 }
 
 std::string PressedButton::GetClassID() {

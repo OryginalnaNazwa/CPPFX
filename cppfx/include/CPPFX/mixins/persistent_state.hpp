@@ -20,7 +20,7 @@ namespace CPPFX {
  */
 class PersistentState : public virtual Item {
 public:
-    Colour pressedColour; ///< colour while pressed
+    Colour pressedColour{this, "pressedColour"}; ///< colour while pressed
 
     /**
      *  @brief Sets whether the item is pressed.
@@ -53,11 +53,17 @@ protected:
     /**
      *  @brief Sets pressed colour to GRAY (as darker default colour)
      */
-    PersistentState() : Item(), pressedColour(GRAY), pressed(false) {}
-    PersistentState(const std::string& id, float w, float h) : Item(id, w, h), pressedColour(GRAY), pressed(false) {}
+    PersistentState() { pressedColour.SetColour(GRAY); }
+    /**
+     *  @brief Same, for items with different dimensions than the default ones.
+     *  @param id fxID of the new item
+     *  @param w width
+     *  @param h height
+     */
+    PersistentState(const std::string& id, float w, float h) : Item(id, w, h) { pressedColour.SetColour(GRAY); }
     ~PersistentState() = default;
 
-    bool pressed; ///< whether the item is pressed.
+    bool pressed = false; ///< whether the item is pressed.
 };
 
 }

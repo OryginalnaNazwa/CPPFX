@@ -1,6 +1,6 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.42.0
+v0.46.0
 
 ## Based on raylib
 https://www.raylib.com/
@@ -49,7 +49,7 @@ int main() {
     ClearBackground(RAYWHITE);
     BeginMode2D(camera); // you should wrap it. You must if you're using screen based anything (widgets or GUI)
 
-    gui.DoUI(camera); //this renders items in the gui and handles interaction;
+    gui.DoUI(camera); //this renders items in the gui and handles interaction; you can also split it with UpdateUI() and DrawUI()
 
     EndMode2D();
     EndDrawing();
@@ -103,17 +103,19 @@ Built-in widgets:
 - Rectangle
 - Circle
 - Sprite
+- Slider
 
 ## Properties in some widgets
 You can create your own, compose them into your widgets.
 They also have lots of static methods that should be useful for other things!
+New properties need to be hooked up by overriding `GetProperties(std::vector<Property*>&)`, and embedded widgets by overriding `GetParts(std::vector<Item*>&)`.
 
 - Border
 - Font
 - Colour
-- Shape
 - Alignment
-- Callbacks
+- NumberFormat
+- Callback
 
 ## License
 CPPFX is licensed under zlib license, same as raylib. See raylib and LICENSE for more information.

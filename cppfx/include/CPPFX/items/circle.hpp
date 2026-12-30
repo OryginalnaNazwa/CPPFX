@@ -21,7 +21,6 @@ namespace CPPFX {
  */
 class Circle : public Shape, public virtual Circular {
 public:
-
     Circle() : Item("Circle"), Shape("Circle") {}
 
     void DrawMyself() const override;

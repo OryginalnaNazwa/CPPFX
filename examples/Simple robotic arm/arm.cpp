@@ -31,7 +31,7 @@ public:
     }
 
     void DrawMyself() const {
-        DrawCircle((int)baseX, (int)baseY, 10, BLACK);
+        DrawCircleV(Vector2{baseX, baseY}, 10, BLACK);
         DrawLineEx({baseX, baseY}, {endX, endY}, 6, DARKGRAY);
     }
 };

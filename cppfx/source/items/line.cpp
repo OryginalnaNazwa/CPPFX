@@ -5,13 +5,6 @@
 
 using namespace CPPFX;
 
-float Line::CalculateMyArea() const {
-    if (pointToPoint) {
-        return sqrt(pow((xEnd - xAnchor), 2) + pow((yEnd - yAnchor), 2));
-    }
-    return GetLength();
-}
-
 void Line::DrawMyself() const {
     if (pointToPoint) {
         DrawLineEx({xAnchor, yAnchor}, {xEnd, yEnd}, thickness, colour.GetColour());
@@ -23,6 +16,54 @@ void Line::DrawMyself() const {
     }
 }
 
+float Line::CalculateMyArea() const {
+    if (pointToPoint) {
+        return sqrt(pow((xEnd - xAnchor), 2) + pow((yEnd - yAnchor), 2));
+    }
+    return GetLength();
+}
+
+void Line::DrawPointToPoint() {
+    pointToPoint = true;
+}
+
+void Line::DrawLengthAndAngle() {
+    pointToPoint = false;
+}
+
+void Line::SetDrawingMethod(bool flag) {
+    pointToPoint = flag;
+}
+
+bool Line::GetDrawingMethod() const {
+    return pointToPoint;
+}
+
+void Line::SetEndPoint(float x, float y) {
+    if (x == xAnchor && y == yAnchor) {
+        CPPFX_WARN("In Line " + ID + ": new end coordinates are the same as the start coordinates. The line will not be visible.");
+    }
+    xEnd = x;
+    yEnd = y;
+    CalculateLength();
+}
+
+void Line::SetEndPoint(Vector2 coordinates) {
+    SetEndPoint(coordinates.x, coordinates.y);
+}
+
+float Line::GetEndX() const {
+    return xEnd;
+}
+
+float Line::GetEndY() const {
+    return yEnd;
+}
+
+Vector2 Line::GetEndPoint() const {
+    return Vector2{xEnd, yEnd};
+}
+
 void Line::SetLength(float length) {
     if (length < 0.0f) {
         CPPFX_THROW(std::invalid_argument, "Negative length.");
@@ -32,6 +73,38 @@ void Line::SetLength(float length) {
 
 float Line::GetLength() const {
     return width;
+}
+
+void Line::SetAngle(float angle) {
+    if (angle < 0.0f || angle > 360.0f) {
+        CPPFX_THROW(std::out_of_range, "Angle beyond the valid range [0 - 360].");
+    }
+    this->angle = angle;
+}
+
+void Line::IncreaseAngle(float change) {
+    angle += change;
+    if (angle < 0.0f || angle > 360.0f) {
+        angle = std::fmod(angle, 360.0f);
+    }
+    if (angle < 0.0f) {
+        angle = 360.0f + angle;
+    }
+}
+
+float Line::GetAngle() const {
+    return angle;
+}
+
+void Line::SetThickness(float thickness) {
+    if (thickness < 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "Negative thickness of the line.");
+    }
+    this->thickness = thickness;
+}
+
+float Line::GetThickness() const {
+    return thickness;
 }
 
 void Line::SetWidth(float value) {
@@ -66,14 +139,6 @@ float Line::GetHeight() const {
     }
 }
 
-float Line::GetTotalHeight() const {
-    if (pointToPoint) {
-        return std::abs(yEnd - yAnchor) + thickness;
-    } else {
-        return std::abs(std::sin(angle * DEG2RAD) * width) + thickness;
-    }
-}
-
 float Line::GetTotalWidth() const {
     if (pointToPoint) {
         return std::abs(xEnd - xAnchor) + thickness;
@@ -82,83 +147,18 @@ float Line::GetTotalWidth() const {
     }
 }
 
-void Line::SetAngle(float angle) {
-    if (angle < 0.0f || angle > 360.0f) {
-        CPPFX_THROW(std::out_of_range, "Angle beyond the valid range [0 - 360].");
+float Line::GetTotalHeight() const {
+    if (pointToPoint) {
+        return std::abs(yEnd - yAnchor) + thickness;
+    } else {
+        return std::abs(std::sin(angle * DEG2RAD) * width) + thickness;
     }
-    this->angle = angle;
-}
-
-void Line::IncreaseAngle(float change) {
-    angle += change;
-    if (angle < 0.0f || angle > 360.0f) {
-        angle = std::fmod(angle, 360.0f);
-    }
-    if (angle < 0.0f) {
-        angle = 360.0f + angle;
-    }
-}
-
-float Line::GetAngle() const {
-    return angle;
-}
-
-void Line::SetEndPoint(float x, float y) {
-    if (x == xAnchor && y == yAnchor) {
-        CPPFX_WARN("In Line " + ID + ": new end coordinates are the same as the start coordinates. The line will not be visible.");
-    }
-    xEnd = x;
-    yEnd = y;
-    CalculateLength();
-}
-
-void Line::SetEndPoint(Vector2 coordinates) {
-    SetEndPoint(coordinates.x, coordinates.y);
-}
-
-void Line::CalculateLength() {
-    width = CalculateMyArea();
-}
-
-float Line::GetEndX() const {
-    return xEnd;
-}
-
-float Line::GetEndY() const {
-    return yEnd;
-}
-
-Vector2 Line::GetEndPoint() const {
-    return Vector2{xEnd, yEnd};
-}
-
-void Line::SetThickness(float thickness) {
-    if (thickness < 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Negative thickness of the line.");
-    }
-    this->thickness = thickness;
-}
-
-float Line::GetThickness() const {
-    return thickness;
-}
-
-void Line::DrawPointToPoint() {
-    pointToPoint = true;
-}
-
-void Line::DrawLengthAndAngle() {
-    pointToPoint = false;
-}
-
-void Line::SetDrawingMethod(bool flag) {
-    pointToPoint = flag;
-}
-
-bool Line::GetDrawingMethod() const {
-    return pointToPoint;
 }
 
 std::string Line::GetClassID() {
     return "Line";
+}
+
+void Line::CalculateLength() {
+    width = CalculateMyArea();
 }

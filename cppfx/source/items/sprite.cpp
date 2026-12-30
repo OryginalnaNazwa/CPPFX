@@ -81,28 +81,6 @@ bool Sprite::IsTextureValid() const {
     return ::IsTextureValid(texture);
 }
 
-void Sprite::SetRotation(float rotation) {
-    this->rotation = rotation;
-}
-
-float Sprite::GetRotation() const {
-    return rotation;
-}
-
-void Sprite::SetScale(float scale) {
-    if (scale == 0.0f) {
-        CPPFX_THROW(std::invalid_argument, "Scale cannot be 0.");
-    }
-
-    this->scale = scale;
-
-    if (autoFits && textureHasBeenLoaded) FitToTexture();
-}
-
-float Sprite::GetScale() const {
-    return scale;
-}
-
 void Sprite::SetTexture(const Texture2D& texture) {
     if (!::IsTextureValid(texture)) {
         CPPFX_THROW(std::invalid_argument, "New texture was not loaded correctly.");
@@ -148,6 +126,28 @@ void Sprite::SetAutoFitting(bool value) {
 
 bool Sprite::IsAutoFitting() const {
     return autoFits;
+}
+
+void Sprite::SetRotation(float rotation) {
+    this->rotation = rotation;
+}
+
+float Sprite::GetRotation() const {
+    return rotation;
+}
+
+void Sprite::SetScale(float scale) {
+    if (scale == 0.0f) {
+        CPPFX_THROW(std::invalid_argument, "Scale cannot be 0.");
+    }
+
+    this->scale = scale;
+
+    if (autoFits && textureHasBeenLoaded) FitToTexture();
+}
+
+float Sprite::GetScale() const {
+    return scale;
 }
 
 void Sprite::SetXShift(float shift) {

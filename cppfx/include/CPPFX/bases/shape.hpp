@@ -19,7 +19,6 @@ namespace CPPFX {
  */
 class Shape : public virtual Item {
 public:
-
     /**
      *  @brief Calculates area.
      *  @returns Area of the shape.
@@ -33,6 +32,10 @@ public:
     static std::string GetClassID();
 
 protected:
+    /**
+     *  @brief Constructor for derived shapes.
+     *  @param i fxID of the new item
+     */
     explicit Shape(const std::string& i) : Item(i) {}
 };
 

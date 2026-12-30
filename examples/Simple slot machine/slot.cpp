@@ -34,9 +34,8 @@ void DrawReel(const std::vector<int>& reelsIndexes) {
 
     float currentReelX = REELS_X_START;
     for (size_t i = 0; i < NUMBER_OF_REELS; ++i) {
-        DrawRectangleLines(currentReelX, REELS_Y, REEL_WIDTH, REEL_HEIGHT, BLACK);
-        DrawRectangle(currentReelX + (REEL_WIDTH * 0.5f) - (SYMBOL_WIDTH * 0.5f), REELS_Y + (REEL_HEIGHT * 0.5f) - (SYMBOL_WIDTH * 0.5f),
-                      SYMBOL_WIDTH, SYMBOL_WIDTH, REEL[reelsIndexes[i]]);
+        DrawRectangleLinesEx(::Rectangle{currentReelX, REELS_Y, REEL_WIDTH, REEL_HEIGHT}, 1.0f, BLACK);
+        DrawRectangleRec(::Rectangle{currentReelX + (REEL_WIDTH * 0.5f) - (SYMBOL_WIDTH * 0.5f), REELS_Y + (REEL_HEIGHT * 0.5f) - (SYMBOL_WIDTH * 0.5f), SYMBOL_WIDTH, SYMBOL_WIDTH}, REEL[reelsIndexes[i]]);
         currentReelX += REEL_WIDTH;
     }
 }
@@ -64,7 +63,7 @@ void DrawLever(const Vector2& END) {
     const Vector2 BEGIN = {1500.0f, 700.0f};
     const float LEVER_THICKNESS = 25.0f;
     DrawLineEx(BEGIN, END, LEVER_THICKNESS, GRAY);
-    DrawCircle(END.x, END.y, HEAD_RADIUS, MAROON);
+    DrawCircleV(END, HEAD_RADIUS, MAROON);
 }
 
 /**

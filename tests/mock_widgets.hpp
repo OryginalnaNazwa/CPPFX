@@ -35,7 +35,7 @@ public:
 
     static inline int alive = 0; ///< instances that currently exist
 
-    fx::Callback onPoke{"onPoke"}; ///< a callback Item knows nothing about
+    fx::Callback onPoke{this, "onPoke"}; ///< a callback Item knows nothing about
     void Poke() { onPoke.Arm(); }
 
     mutable int drawn = 0;
@@ -117,7 +117,7 @@ public:
     std::vector<std::unique_ptr<fx::Callback>> extras;
 
     fx::Callback* AddExtra() {
-        extras.push_back(std::make_unique<fx::Callback>("extra"));
+        extras.push_back(std::make_unique<fx::Callback>(this, "extra"));
         callbackCacheDirty = true;
         return extras.back().get();
     }

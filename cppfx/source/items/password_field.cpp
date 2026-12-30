@@ -7,14 +7,6 @@
 
 using namespace CPPFX;
 
-std::string PasswordField::ShownFromTo(size_t from, size_t to) const {
-    if (IsPasswordVisible()) return StringFromTo(from, to);
-    to = std::min(to, Length());
-    std::string out;
-    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)mask);
-    return out;
-}
-
 void PasswordField::SetMask(char32_t character) {
     mask = character;
     if (!font.HasGlyph((int)mask)) {
@@ -59,4 +51,12 @@ bool PasswordField::IsPasswordVisible() const {
 
 std::string PasswordField::GetClassID() {
     return "PasswordField";
+}
+
+std::string PasswordField::ShownFromTo(size_t from, size_t to) const {
+    if (IsPasswordVisible()) return StringFromTo(from, to);
+    to = std::min(to, Length());
+    std::string out;
+    for (size_t i = from; i < to; ++i) Font::AppendCodepoint(out, (int)mask);
+    return out;
 }

@@ -3,6 +3,8 @@
 
 #include <string>  // for string
 
+#include "property.hpp"
+
 /**
  *  @file
  *  @brief Contains NumberFormat.
@@ -17,7 +19,7 @@ namespace CPPFX {
  *           Ignores the locale, so the decimal point is always a dot.
  *           Usable without a widget through the static functions.
  */
-class NumberFormat {
+class NumberFormat : public Property {
 public:
     /**
      *  @brief What happens to zeros at the end of the decimals.
@@ -34,7 +36,11 @@ public:
      *  @note Prints a warning if precision is above 7.
      *  @see SetPrecision
      */
-    explicit NumberFormat(int precision = 2, TrailingZeros zeros = TrailingZeros::TRIM_WHOLE);
+    explicit NumberFormat(int precision, TrailingZeros zeros = TrailingZeros::TRIM_WHOLE);
+    /**
+     *  @brief Sets 2 decimals and TRIM_WHOLE.
+     */
+    explicit NumberFormat(Item* owner = nullptr, const std::string& ID = "") : Property("NumberFormat", owner, ID) {}
 
     /**
      *  @brief Sets the number of decimals.
@@ -60,22 +66,12 @@ public:
      */
     TrailingZeros GetTrailingZeros() const;
 
-    bool operator==(const NumberFormat&) const = default; ///< same precision and trailing zeros mode
-
     /**
      *  @brief Formats a value with this format's settings.
      *  @param value value to format
      *  @returns the value as text
      */
     std::string Format(float value) const;
-    /**
-     *  @brief Formats a fraction as a percentage with this format's settings.
-     *  @details 0.425 at precision 1 gives "42.5%".
-     *  @param fraction 1 is 100%
-     *  @returns the percentage as text, with the % sign
-     */
-    std::string FormatPercentage(float fraction) const;
-
     /**
      *  @brief Formats a value.
      *  @details Rounds to the precision. A value that rounds to zero loses its minus sign.
@@ -86,6 +82,13 @@ public:
      *  @throws std::out_of_range if precision is outside 0 - 9
      */
     static std::string Format(float value, int precision, TrailingZeros zeros);
+    /**
+     *  @brief Formats a fraction as a percentage with this format's settings.
+     *  @details 0.425 at precision 1 gives "42.5%".
+     *  @param fraction 1 is 100%
+     *  @returns the percentage as text, with the % sign
+     */
+    std::string FormatPercentage(float fraction) const;
 
     /**
      *  @brief Rounds a value to this format's precision.
@@ -102,9 +105,11 @@ public:
      */
     static float Round(float value, int precision);
 
+    bool operator==(const NumberFormat& other) const; ///< same precision and trailing zeros mode
+
 private:
-    int precision;               ///< number of decimals
-    TrailingZeros trailingZeros; ///< what happens to trailing zeros
+    int precision = 2;                        ///< number of decimals
+    TrailingZeros trailingZeros = TRIM_WHOLE; ///< what happens to trailing zeros
 
     static void CheckPrecision(int digits); ///< throws if digits is outside 0 - MAX_PRECISION
 };
