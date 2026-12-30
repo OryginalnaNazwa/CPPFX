@@ -71,7 +71,7 @@ public:
     /**
      *  @brief Sets the thickness of the bar.
      *  @param factorOfHeight thickness as a fraction of the height
-     *  @throws std::invalid_argument if it's outside (0, 1]
+     *  @throws std::invalid_argument if it's outside [0, 1]
      */
     void SetBarThickness(float factorOfHeight);
     float GetBarThickness() const; ///< thickness of the bar as a fraction of the height
@@ -108,7 +108,7 @@ protected:
     float barThickness = 0.25f;        ///< thickness of the bar as a fraction of the height
     float handleRadius = 20.0f;        ///< radius of the handle
     float smallerCircleRadius = 10.0f; ///< radius of the circle inside the handle
-    bool followsHover = false; ///< whether the handle follows the cursor while hovered
+    bool followsHover = false;         ///< whether the handle follows the cursor while hovered
 
     /**
      *  @brief Sets the value from a distance from the left edge.

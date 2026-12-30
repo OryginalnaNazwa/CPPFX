@@ -89,11 +89,6 @@ float Slider::GetSmallerCircleRadius() const {
     return smallerCircleRadius;
 }
 
-void Slider::GetProperties(std::vector<Property*>& out) {
-    Item::GetProperties(out);
-    out.insert(out.end(), {&numberFormat, &barColour, &smallerCircleColour});
-}
-
 void Slider::DoFollowHover() {
     followsHover = true;
 }
@@ -108,6 +103,11 @@ void Slider::SetFollowingHover(bool flag) {
 
 bool Slider::IsFollowingHover() const {
     return followsHover;
+}
+
+void Slider::GetProperties(std::vector<Property*>& out) {
+    Item::GetProperties(out);
+    out.insert(out.end(), {&numberFormat, &barColour, &smallerCircleColour});
 }
 
 std::string Slider::GetClassID() {

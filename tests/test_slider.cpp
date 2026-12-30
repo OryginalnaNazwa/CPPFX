@@ -12,8 +12,8 @@
  *  Tests for Slider.
  *
  *  Headless: nothing here draws, and dragging needs a held mouse button,
- *  so only clicks are tested - through the real DoFocusAction(dt,
- *  mousePosition). Default geometry: x 0, y 0, 200 x 40, handle
+ *  so only clicks and hover are tested - through the real
+ *  DoFocusAction(dt, mousePosition) and DoHoverAction. Default geometry: x 0, y 0, 200 x 40, handle
  *  radius 20.
  **********************************************************************/
 
@@ -175,6 +175,46 @@ TEST(slider_click_with_no_width_does_nothing) {
     CHECK(!s.onChange.IsArmed());
 }
 
+// --- Following hover -----------------------------------------------
+
+TEST(slider_does_not_follow_hover_by_default) {
+    fx::Slider s;
+    CHECK(!s.IsFollowingHover());
+    s.DoHoverAction(0.0f, {100.0f, 20.0f});
+    CHECK_EQ(s.GetFraction(), 0.0f);
+}
+
+TEST(slider_following_hover_moves_the_handle_to_the_cursor) {
+    fx::Slider s;
+    s.DoFollowHover();
+    CHECK(s.IsFollowingHover());
+    s.DoHoverAction(0.0f, {50.0f, 20.0f});
+    CHECK_EQ(s.GetFraction(), 0.25f);
+    s.DoHoverAction(0.0f, {300.0f, 20.0f});                // clamped
+    CHECK_EQ(s.GetFraction(), 1.0f);
+}
+
+TEST(slider_follow_hover_quartet) {
+    fx::Slider s;
+    s.SetFollowingHover(true);
+    CHECK(s.IsFollowingHover());
+    s.DoNotFollowHover();
+    CHECK(!s.IsFollowingHover());
+    s.DoHoverAction(0.0f, {100.0f, 20.0f});
+    CHECK_EQ(s.GetFraction(), 0.0f);
+    s.SetFollowingHover(false);
+    CHECK(!s.IsFollowingHover());
+}
+
+TEST(slider_following_hover_with_no_width_does_nothing) {
+    fx::Slider s;
+    s.SetValue(0.5f);
+    s.SetWidth(0.0f);
+    s.DoFollowHover();
+    s.DoHoverAction(0.0f, {0.0f, 20.0f});
+    CHECK_EQ(s.GetValue(), 0.5f);
+}
+
 // --- Hit area and totals ---------------------------------------------
 
 TEST(slider_hit_area_covers_the_handle_past_the_ends) {
@@ -217,12 +257,14 @@ TEST(slider_totals_count_the_handle) {
 
 TEST(slider_bar_thickness_must_be_in_0_to_1) {
     fx::Slider s;
-    CHECK_THROWS_AS(s.SetBarThickness(0.0f), std::invalid_argument);
+    CHECK_THROWS_AS(s.SetBarThickness(-0.5f), std::invalid_argument);
     CHECK_THROWS_AS(s.SetBarThickness(1.5f), std::invalid_argument);
     CHECK_THROWS_AS(s.SetBarThickness(NAN_F), std::invalid_argument);
     CHECK_EQ(s.GetBarThickness(), 0.25f);
     s.SetBarThickness(1.0f);
     CHECK_EQ(s.GetBarThickness(), 1.0f);
+    s.SetBarThickness(0.0f);                               // hides the bar
+    CHECK_EQ(s.GetBarThickness(), 0.0f);
 }
 
 TEST(slider_radii_must_be_non_negative) {
