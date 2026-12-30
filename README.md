@@ -38,6 +38,7 @@ sudo apt-get install libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-me
 
 ### Without CMake
 Download a release and set these in your compiler or IDE:
+
 Compiler path: ../CPPFX/include (append /CPPFX if you're sure there won't be include conflicts with files named the same. Then in the code just #include <CPPFX.hpp>)
 
 Linker path: ../CPPFX/lib
