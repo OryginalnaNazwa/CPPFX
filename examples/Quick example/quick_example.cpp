@@ -6,30 +6,46 @@
  */
 
 int main() {
-  //raylib initialisation
-  InitWindow(800, 800, "CPPFX basic example");
-  Camera2D camera = {};
-  camera.zoom = 1.0f;
+    InitWindow(800, 450, "CPPFX quick example");
+    SetTargetFPS(60);
+    Camera2D camera = {};
+    camera.zoom = 1.0f;
 
-  CPPFX::GUI gui; // this is used for managing widgets
+    CPPFX::GUI gui; // creates, updates, draws and destroys the widgets
 
-  auto helloLabel = gui.AddLabel(); // returns a pointer
-  helloLabel->SetXY(400.0f, 400.0f); // or use SetX and SetY
-  helloLabel->SetText("Hello world!");
-  helloLabel->border.SetThickness(10.0f); // border draws only if the thickness is greater than 0.0f
+    auto nameField = gui.AddTextField(); // returns a pointer, the GUI owns the widget
+    nameField->SetPromptText("Your name");
+    nameField->border.SetThickness(2.0f);
 
-  while (!WindowShouldClose()) {
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    BeginMode2D(camera); // you should wrap it. You must if using screen based widgets or GUI
+    auto greeting = gui.AddLabel();
+    greeting->SetText("Who's there?");
 
-    gui.DoUI(camera); //this renders items in the gui and handles interaction; you can also split it with UpdateUI() and DrawUI()
+    auto button = gui.AddButton();
+    button->SetText("Greet");
+    button->border.SetThickness(2.0f);
+    button->onClick.Set([nameField, greeting]() {
+        greeting->SetText("Hello, " + nameField->GetText() + "!");
+    });
 
-    EndMode2D();
-    EndDrawing();
-  }
+    auto column = gui.AddVBox(); // positions its children for you
+    column->SetXY(300.0f, 100.0f);
+    column->SetPadding(20.0f);
+    column->AddItem(nameField);
+    column->AddItem(button);
+    column->AddItem(greeting);
 
-  gui.Close();
-  CloseWindow();
-  return 0;
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+        BeginMode2D(camera);
+
+        gui.DoUI(camera); // handles input, runs callbacks and draws everything
+
+        EndMode2D();
+        EndDrawing();
+    }
+
+    gui.Close(); // before CloseWindow()
+    CloseWindow();
+    return 0;
 }

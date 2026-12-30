@@ -76,6 +76,7 @@ jobs:
         run: |
           v=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build/CMakeCache.txt)
           [ "$v" = "${GITHUB_REF_NAME#v}" ] || { echo "Tag $GITHUB_REF_NAME does not match $v"; exit 1; }
+          grep -q "GIT_TAG *v$v)" README.md || { echo "README's GIT_TAG is not v$v"; exit 1; }
 
       # Builds the library, the tests and the examples.
       - name: Build
