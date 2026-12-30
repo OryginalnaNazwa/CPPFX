@@ -27,7 +27,7 @@ public:
      *  @brief Default size 200 x 20, bounds 0 - 1.
      */
     Slider() : Item("Slider") {
-        height = 20.0f;
+        height = 40.0f;
         barColour.SetColour(GREY);
         smallerCircleColour.SetColour(DARKGREY);
         SetUpperBound(1.0f);
@@ -96,8 +96,8 @@ public:
     static std::string GetClassID();
 
 protected:
-    float barWidthFactor = 0.5f;       ///< thickness of the bar as a fraction of the height
-    float handleRadius = 10.0f;        ///< radius of the handle
+    float barWidthFactor = 0.25f;       ///< thickness of the bar as a fraction of the height
+    float handleRadius = 20.0f;        ///< radius of the handle
     float smallerCircleRadius = 10.0f; ///< radius of the circle inside the handle
 
     /**
