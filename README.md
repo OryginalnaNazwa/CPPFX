@@ -1,3 +1,4 @@
+
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
 
@@ -53,9 +54,9 @@ Remember to also link raylib!
 raylib's paths should be after CPPFX's
 
 ## Quick example
-This is a basic example that will display a text field and a button, both surrounded by a black border, and a label, all around the middle of the window. Pressing the button changes the text on the label to the one from the text field through a callback.
+This is a basic example that will display a text field and a button, both surrounded by a black border, and a label, all around the middle of the window. Pressing the button changes the text on the label to the one from the text field through a callback. Below is a screenshot of the form after being filled and the button pressed.
 
-<img width="801" height="451" alt="quick_example" src="https://github.com/user-attachments/assets/7b8f7dd1-62a9-4ad3-b183-e5457de89150" />
+<img width="800" height="450" alt="quick_example" src="https://github.com/user-attachments/assets/c01c5f27-d1f1-4139-be72-19e9fc51efa4" />
 
 ```cpp
 #include <CPPFX/CPPFX.hpp>
