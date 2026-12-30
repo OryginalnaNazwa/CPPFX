@@ -1,6 +1,9 @@
 # CPPFX
 A retained mode GUI library for raylib, inspired by JavaFX, written in C++.
-v0.46.0
+
+You create widgets once, before the main loop, and CPPFX updates and draws them every frame. Each widget keeps its own state, such as the text in a field or the value of a slider, so you don't have to store it yourself. You react to clicks and changes with callbacks, and containers like VBox and HBox position widgets for you.
+
+It runs inside an ordinary raylib window, so you can add it to an existing project and keep drawing everything else with raylib.
 
 ## Based on raylib
 https://www.raylib.com/
@@ -15,8 +18,6 @@ raylib 6.0, mingw-w64 64bit or GNU C++ Compiler (those were tested), C++20
 ```cmake
 cmake_minimum_required(VERSION 3.23)
 project(my_app LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 20)
 
 include(FetchContent)
 FetchContent_Declare(CPPFX
