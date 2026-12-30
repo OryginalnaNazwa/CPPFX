@@ -49,8 +49,8 @@ float Slider::GetTotalWidth() const {
 }
 
 void Slider::SetBarThickness(float factorOfHeight) {
-    if (!(factorOfHeight > 0.0f && factorOfHeight <= 1.0f)) {
-        CPPFX_THROW(std::invalid_argument, "Bar thickness outside (0, 1] - cannot set it.");
+    if (!(factorOfHeight >= 0.0f && factorOfHeight <= 1.0f)) {
+        CPPFX_THROW(std::invalid_argument, "Bar thickness outside [0, 1] - cannot set it.");
     }
     barThickness = factorOfHeight;
 }
