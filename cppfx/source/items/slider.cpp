@@ -5,6 +5,12 @@
 
 using namespace CPPFX;
 
+void Slider::DoHoverAction(float /*dt*/, const Vector2 mousePosition) {
+    if (!followsHover) return;
+    if (focused && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) return; // dragging moves it already
+    SetFromOffset(mousePosition.x - xAnchor);
+}
+
 void Slider::DoFocusAction(float /*dt*/) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
         SetFromOffset((width * GetFraction()) + GetMouseDelta().x);
@@ -86,6 +92,22 @@ float Slider::GetSmallerCircleRadius() const {
 void Slider::GetProperties(std::vector<Property*>& out) {
     Item::GetProperties(out);
     out.insert(out.end(), {&numberFormat, &barColour, &smallerCircleColour});
+}
+
+void Slider::DoFollowHover() {
+    followsHover = true;
+}
+
+void Slider::DoNotFollowHover() {
+    followsHover = false;
+}
+
+void Slider::SetFollowingHover(bool flag) {
+    followsHover = flag;
+}
+
+bool Slider::IsFollowingHover() const {
+    return followsHover;
 }
 
 std::string Slider::GetClassID() {

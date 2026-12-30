@@ -38,6 +38,7 @@ public:
         SetLowerBound(0.0f);
     }
 
+    void DoHoverAction(float dt, const Vector2 mousePosition) override; ///< follows the cursor if enabled
     void DoFocusAction(float dt) override; ///< drags the handle while the mouse button is held
     void DoFocusAction(float dt, Vector2 mousePosition) override; ///< moves the handle to the click
     void DrawMyself() const override;
@@ -91,6 +92,11 @@ public:
     void SetSmallerCircleRadius(float radius);
     float GetSmallerCircleRadius() const; ///< radius of the circle inside the handle
 
+    void DoFollowHover();                ///< handle follows the cursor while hovered
+    void DoNotFollowHover();             ///< handle moves only on click and drag. Default
+    void SetFollowingHover(bool flag);   ///< true - follows the cursor while hovered
+    bool IsFollowingHover() const;       ///< true if the handle follows the cursor while hovered
+
     void GetProperties(std::vector<Property*>& out) override; ///< Item's, plus numberFormat, barColour, smallerCircleColour
 
     /**
@@ -102,6 +108,7 @@ protected:
     float barThickness = 0.25f;        ///< thickness of the bar as a fraction of the height
     float handleRadius = 20.0f;        ///< radius of the handle
     float smallerCircleRadius = 10.0f; ///< radius of the circle inside the handle
+    bool followsHover = false; ///< whether the handle follows the cursor while hovered
 
     /**
      *  @brief Sets the value from a distance from the left edge.
