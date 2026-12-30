@@ -20,6 +20,10 @@ namespace CPPFX {
 class NumericBounds : virtual public NumericValue {
 public:
     /**
+     *  @brief Clamps the value
+     */
+    void SetValue(float value) override;
+    /**
      *  @brief Sets the upper bound and enables it.
      *  @param bound new upper bound
      *  @throws std::invalid_argument if the bound is NaN or infinite
@@ -174,6 +178,39 @@ private:
      *  @brief Prints a warning if both bounds are enabled and the upper one is below the lower one.
      */
     void WarnIfBoundsInverted() const;
+};
+
+// --- NumericBoundsLocked ---
+
+/**
+ *  @class NumericBoundsLocked
+ *  @brief NumericBounds with both bounds always enabled.
+ *  @details For widgets that can't work without both bounds, like Slider.
+ */
+class NumericBoundsLocked : public NumericBounds {
+public:
+    /**
+     *  @brief Enables the upper bound.
+     *  @param flag must be true
+     *  @throws std::invalid_argument if flag is false - the bound can't be disabled
+     */
+    void SetUpperBoundEnabled(bool flag) override;
+    /**
+     *  @brief Enables the lower bound.
+     *  @param flag must be true
+     *  @throws std::invalid_argument if flag is false - the bound can't be disabled
+     */
+    void SetLowerBoundEnabled(bool flag) override;
+
+protected:
+    /**
+     *  @brief Both bounds enabled, upper at 100, lower at 0.
+     */
+    NumericBoundsLocked() {
+        upperBoundEnabled = true;
+        lowerBoundEnabled = true;
+    }
+    ~NumericBoundsLocked() = default;
 };
 
 }

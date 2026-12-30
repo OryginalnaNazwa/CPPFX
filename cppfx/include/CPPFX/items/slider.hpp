@@ -2,11 +2,11 @@
 #define SLIDER_HPP_INCLUDED
 
 #include "../base_item.hpp"
-#include "../mixins/numeric_value.hpp"
+#include "../mixins/numeric_bounds.hpp"
 
 namespace CPPFX {
 
-class Slider : public virtual Item, public virtual NumericValue {
+class Slider : public virtual Item, public virtual NumericBoundsLocked {
 public:
     Colour barColour;
     Colour smallerCircleColour;
@@ -15,6 +15,8 @@ public:
         height = 20.0f;
         barColour.SetColour(GREY);
         smallerCircleColour.SetColour(DARKGREY);
+        SetUpperBound(1.0f);
+        SetLowerBound(0.0f);
     }
 
     void DoFocusAction(float dt) override;
@@ -22,7 +24,8 @@ public:
     void DrawMyself() const override;
     bool WasIClicked(Vector2 mousePosition) const override;
 
-    void SetValue(float value) override;
+    void SetFraction(float fraction);
+    float GetFraction() const;
 
     float GetTotalHeight() const override;
     float GetTotalWidth() const override;
@@ -41,7 +44,7 @@ protected:
     float handleRadius = 20.0f;
     float smallerCircleRadius = 10.0f;
 
-    void GuardedSet(float numerator);
+    void SetFromOffset(float offset);
 };
 
 }

@@ -1,26 +1,27 @@
 #include "../../include/CPPFX/items/slider.hpp"
-#include "../../include/CPPFX/mixins/numeric_bounds.hpp"
 #include "../../include/CPPFX/macros.hpp"
-#include <algorithm>
+#include <algorithm> // for max, min
 #include <stdexcept>
 
 using namespace CPPFX;
 
 void Slider::DoFocusAction(float /*dt*/) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        GuardedSet((width * value) + GetMouseDelta().x);
+        SetFromOffset((width * GetFraction()) + GetMouseDelta().x);
     }
 }
+
 void Slider::DoFocusAction(float /*dt*/, Vector2 mousePosition) {
     if (WasIClicked(mousePosition)) {
-        GuardedSet(mousePosition.x - xAnchor);
+        SetFromOffset(mousePosition.x - xAnchor);
     }
 }
 
 void Slider::DrawMyself() const {
     DrawRectangleRec(::Rectangle{xAnchor, yAnchor + (height * (1.0f - barWidthFactor) * 0.5f), width, barWidthFactor * height}, barColour.GetColour());
-    DrawCircleV(Vector2{xAnchor + (width * value), yAnchor + (height * 0.5f)}, handleRadius, colour.GetColour());
-    DrawCircleV(Vector2{xAnchor + (width * value), yAnchor + (height * 0.5f)}, smallerCircleRadius, smallerCircleColour.GetColour());
+    const Vector2 handleCentre = Vector2{xAnchor + (width * GetFraction()), yAnchor + (height * 0.5f)};
+    DrawCircleV(handleCentre, handleRadius, colour.GetColour());
+    DrawCircleV(handleCentre, smallerCircleRadius, smallerCircleColour.GetColour());
     border.DrawMyself(xAnchor - handleRadius, std::min(yAnchor, yAnchor + (height * 0.5f) - handleRadius), width + (2.0f * handleRadius), std::max(height, 2.0f * handleRadius));
 }
 
@@ -39,16 +40,21 @@ float Slider::GetTotalWidth() const {
     return Item::GetTotalWidth() + (2.0f * handleRadius);
 }
 
-void Slider::SetValue(float value) {
-    NumericValue::SetValue(NumericBounds::ClampTo(value, 0.0f, 1.0f));
+float Slider::GetFraction() const {
+    const float range = upperBound - lowerBound;
+    if (range <= 0.0f) return 0.0f;
+    return ClampTo((value - lowerBound) / range, 0.0f, 1.0f);
 }
 
-void Slider::GuardedSet(float numerator) {
+void Slider::SetFraction(float fraction) {
+    SetValue(lowerBound + (fraction * (upperBound - lowerBound)));
+}
+
+void Slider::SetFromOffset(float offset) {
     if (width == 0.0f) {
-        value = 0.0f;
         return;
     }
-    SetValue(numerator / width);
+    SetFraction(offset / width);
 }
 
 void Slider::SetBarThickness(float factorOfHeight) {
