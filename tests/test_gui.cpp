@@ -257,6 +257,7 @@ TEST(gui_adds_and_gets_every_builtin) {
     CHECK_ADD_GET(RadioButton, "CheckBox"); // a CheckBox with other defaults
     CHECK_ADD_GET(RadioGroup, "RadioGroup");
     CHECK_ADD_GET(Sprite, "Sprite");
+    CHECK_ADD_GET(Slider, "Slider");
 }
 
 TEST(gui_gets_widgets_through_their_bases) {

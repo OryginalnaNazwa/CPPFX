@@ -82,9 +82,9 @@ std::vector<fx::Item*> AddEveryWidget(GUI& gui) {
         gui.AddNumericField("NumericField"), gui.AddPasswordField("PasswordField"), gui.AddPieChart("PieChart"),
         gui.AddPressedButton("PressedButton"), gui.AddProgressBar("ProgressBar"),
         gui.AddProgressIndicator("ProgressIndicator"), gui.AddRadioButton("RadioButton"),
-        gui.AddRectangle("Rectangle"), gui.AddSearchableDropDown("SearchableDropDown"), gui.AddSpinner("Spinner"),
-        gui.AddSprite("Sprite"), gui.AddSquare("Square"), gui.AddTextField("TextField"), gui.AddVBox("VBox"),
-        gui.AddWorkspace("Workspace"),
+        gui.AddRectangle("Rectangle"), gui.AddSearchableDropDown("SearchableDropDown"), gui.AddSlider("Slider"),
+        gui.AddSpinner("Spinner"), gui.AddSprite("Sprite"), gui.AddSquare("Square"), gui.AddTextField("TextField"),
+        gui.AddVBox("VBox"), gui.AddWorkspace("Workspace"),
     };
 }
 
@@ -518,6 +518,7 @@ TEST(registry_lists_properties_of_every_widget) {
     CHECK_EQ(PropertyNames(gui.AddRadioGroup()), item);
     CHECK_EQ(PropertyNames(gui.AddRectangle()), item);
     CHECK_EQ(PropertyNames(gui.AddSearchableDropDown()), item + " font header list");
+    CHECK_EQ(PropertyNames(gui.AddSlider()), item + " numberFormat barColour smallerCircleColour");
     CHECK_EQ(PropertyNames(gui.AddSpinner()), item + " numberFormat font showBorder");
     CHECK_EQ(PropertyNames(gui.AddSprite()), item);
     CHECK_EQ(PropertyNames(gui.AddSquare()), item);

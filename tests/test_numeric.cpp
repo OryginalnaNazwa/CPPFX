@@ -59,6 +59,13 @@ struct BoundsProbe : fx::NumericBounds {
     void DoFocusAction(float) override {}
 };
 
+struct LockedProbe : fx::NumericBoundsLocked {
+    LockedProbe() : Item("LockedProbe") {}
+    using Item::SetID;
+    void DrawMyself() const override {}
+    void DoFocusAction(float) override {}
+};
+
 struct FieldProbe : fx::NumericField {
     FieldProbe() : Item("NumericField") {}
     using Item::SetID;
@@ -679,6 +686,77 @@ TEST(bounds_warn_when_enabling_leaves_them_inverted) {
 #ifndef NDEBUG
     CHECK(cerr.Contains("upper bound is below lower bound"));
 #endif
+}
+
+TEST(bounds_set_value_clamps_to_enabled_bounds) {
+    BoundsProbe b;
+    b.SetUpperBound(10.0f);
+    b.SetValue(50.0f);
+    CHECK_EQ(b.GetValue(), 10.0f);
+    b.SetValue(-50.0f);                                    // lower bound is disabled
+    CHECK_EQ(b.GetValue(), -50.0f);
+    b.SetLowerBound(-10.0f);
+    b.SetValue(-50.0f);
+    CHECK_EQ(b.GetValue(), -10.0f);
+}
+
+TEST(bounds_set_value_still_rejects_non_finite_values) {
+    BoundsProbe b;
+    b.SetUpperBound(10.0f);
+    b.SetValue(5.0f);
+    CHECK_THROWS_AS(b.SetValue(NAN_F), std::invalid_argument);
+    CHECK_THROWS_AS(b.SetValue(INF_F), std::invalid_argument); // not clamped to 10
+    CHECK_EQ(b.GetValue(), 5.0f);
+}
+
+TEST(bounds_set_value_clamped_to_the_same_value_does_not_arm) {
+    BoundsProbe b;
+    b.SetUpperBound(10.0f);
+    b.SetValue(10.0f);
+    b.onChange.Set([] {});
+    b.onChange.Disarm();
+    b.SetValue(50.0f);
+    CHECK(!b.onChange.IsArmed());
+}
+
+// --- NumericBoundsLocked ---------------------------------------------
+
+TEST(locked_bounds_start_enabled_at_0_and_100) {
+    LockedProbe b;
+    CHECK(b.IsUpperBoundEnabled());
+    CHECK(b.IsLowerBoundEnabled());
+    CHECK_EQ(b.GetUpperBound(), 100.0f);
+    CHECK_EQ(b.GetLowerBound(), 0.0f);
+}
+
+TEST(locked_bounds_cannot_be_disabled) {
+    LockedProbe b;
+    CHECK_THROWS_AS(b.DisableUpperBound(), std::invalid_argument);
+    CHECK_THROWS_AS(b.DisableLowerBound(), std::invalid_argument);
+    CHECK_THROWS_AS(b.SetUpperBoundEnabled(false), std::invalid_argument);
+    CHECK_THROWS_AS(b.SetLowerBoundEnabled(false), std::invalid_argument);
+    CHECK(b.IsUpperBoundEnabled());
+    CHECK(b.IsLowerBoundEnabled());
+}
+
+TEST(locked_bounds_can_still_be_enabled_and_moved) {
+    LockedProbe b;
+    b.EnableUpperBound();
+    b.SetLowerBoundEnabled(true);
+    b.SetUpperBound(20.0f);
+    b.SetLowerBound(10.0f);
+    CHECK_EQ(b.GetUpperBound(), 20.0f);
+    CHECK_EQ(b.GetLowerBound(), 10.0f);
+    b.SetValue(0.0f);
+    CHECK_EQ(b.GetValue(), 10.0f);
+}
+
+TEST(locked_bounds_error_names_the_widget) {
+    LockedProbe b;
+    b.SetID("locked");
+    std::string message;
+    try { b.DisableUpperBound(); } catch (const std::invalid_argument& e) { message = e.what(); }
+    CHECK_EQ(message, std::string("In LockedProbe locked: upper bound can't be disabled."));
 }
 
 // =====================================================================

@@ -67,8 +67,8 @@ struct EveryWidget {
             gui.AddPasswordField("PasswordField"), gui.AddPieChart("PieChart"), gui.AddPressedButton("PressedButton"),
             gui.AddProgressBar("ProgressBar"), gui.AddProgressIndicator("ProgressIndicator"),
             gui.AddRadioButton("RadioButton"), gui.AddRectangle("Rectangle"),
-            gui.AddSearchableDropDown("SearchableDropDown"), gui.AddSpinner("Spinner"), gui.AddSprite("Sprite"),
-            gui.AddSquare("Square"), gui.AddTextField("TextField"), gui.AddWorkspace("Workspace"),
+            gui.AddSearchableDropDown("SearchableDropDown"), gui.AddSlider("Slider"), gui.AddSpinner("Spinner"),
+            gui.AddSprite("Sprite"), gui.AddSquare("Square"), gui.AddTextField("TextField"), gui.AddWorkspace("Workspace"),
             gui.AddItem<CustomWidget>("CustomWidget"),
         };
         CHECK_EQ(gui.GetItemsIDs().size(), items.size());
@@ -293,7 +293,7 @@ TEST(global_setters_change_nothing_when_they_throw) {
 TEST(global_number_format_changes_every_items_own_format_and_nothing_else) {
     EveryWidget all;
     const auto formats = Which(all, [&](fx::Property* p) { return dynamic_cast<fx::NumberFormat*>(p) && IsOwn(all, p); });
-    CHECK_EQ(formats.size(), size_t(4)); // Spinner, EditableSpinner, NumericField, the custom one
+    CHECK_EQ(formats.size(), size_t(5)); // Slider, Spinner, EditableSpinner, NumericField, the custom one
     const fx::NumberFormat format(5, fx::NumberFormat::KEEP);
     CheckSame(Changed(all, [&] { all.gui.SetGlobalNumberFormat(format); }), formats);
     for (auto* property : formats) CHECK(*dynamic_cast<fx::NumberFormat*>(property) == format);
