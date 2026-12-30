@@ -76,6 +76,8 @@ target_sources(CPPFX PUBLIC
 
 target_link_libraries(CPPFX PUBLIC raylib)
 
+target_compile_features(CPPFX PUBLIC cxx_std_20)
+
 cppfx_warnings(CPPFX)
 
 # --- tests ----------------------------------------------------------------
