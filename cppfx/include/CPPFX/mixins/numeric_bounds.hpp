@@ -185,8 +185,6 @@ private:
     void WarnIfBoundsInverted() const;
 };
 
-// --- NumericBoundsLocked ---
-
 /**
  *  @class NumericBoundsLocked
  *  @brief NumericBounds with both bounds always enabled.

@@ -1,7 +1,12 @@
-#ifndef CPPFX_SLIDER_HPP_INCLUDED
-#define CPPFX_SLIDER_HPP_INCLUDED
+#ifndef CPPFX_SLIDER_H
+#define CPPFX_SLIDER_H
+
+#include <string>    // for string
+#include <vector>    // for vector
+#include <raylib.h>
 
 #include "../base_item.hpp"
+#include "../properties/colour.hpp"
 #include "../mixins/numeric_bounds.hpp"
 
 /**
@@ -24,23 +29,19 @@ public:
     Colour smallerCircleColour{this, "smallerCircleColour"}; ///< colour of the circle inside the handle
 
     /**
-     *  @brief Default size 200 x 20, bounds 0 - 1.
+     *  @brief Default size 200 x 40, bounds 0 - 1.
      */
-    Slider() : Item("Slider") {
-        height = 40.0f;
+    Slider() : Item("Slider", 200.0f, 40.0f) {
         barColour.SetColour(GREY);
         smallerCircleColour.SetColour(DARKGREY);
         SetUpperBound(1.0f);
         SetLowerBound(0.0f);
     }
 
-    /** @details Drags the handle while the mouse button is held. */
-    void DoFocusAction(float dt) override;
-    /** @details Moves the handle to the click. */
-    void DoFocusAction(float dt, Vector2 mousePosition) override;
+    void DoFocusAction(float dt) override; ///< drags the handle while the mouse button is held
+    void DoFocusAction(float dt, Vector2 mousePosition) override; ///< moves the handle to the click
     void DrawMyself() const override;
-    /** @details Covers the whole handle, also where it sticks out past the ends of the bar. */
-    bool WasIClicked(Vector2 mousePosition) const override;
+    bool WasIClicked(Vector2 mousePosition) const override; ///< covers the whole handle, also where it sticks out past the ends of the bar
 
     /**
      *  @brief Sets the value as a fraction of the way from the lower bound to the upper one.
@@ -112,4 +113,4 @@ protected:
 
 }
 
-#endif // CPPFX_SLIDER_HPP_INCLUDED
+#endif // CPPFX_SLIDER_H

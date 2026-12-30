@@ -30,12 +30,8 @@ bool Slider::WasIClicked(Vector2 mousePosition) const {
         && mousePosition.y >= top && mousePosition.y <= bottom;
 }
 
-float Slider::GetTotalHeight() const {
-    return std::max(Item::GetTotalHeight(), (2.0f * handleRadius) + (border.GetThickness() * 2.0f));
-}
-
-float Slider::GetTotalWidth() const {
-    return Item::GetTotalWidth() + (2.0f * handleRadius);
+void Slider::SetFraction(float fraction) {
+    SetValue(lowerBound + (fraction * (upperBound - lowerBound)));
 }
 
 float Slider::GetFraction() const {
@@ -44,15 +40,12 @@ float Slider::GetFraction() const {
     return ClampTo((value - lowerBound) / range, 0.0f, 1.0f);
 }
 
-void Slider::SetFraction(float fraction) {
-    SetValue(lowerBound + (fraction * (upperBound - lowerBound)));
+float Slider::GetTotalHeight() const {
+    return std::max(Item::GetTotalHeight(), (2.0f * handleRadius) + (border.GetThickness() * 2.0f));
 }
 
-void Slider::SetFromOffset(float offset) {
-    if (width == 0.0f) {
-        return;
-    }
-    SetFraction(offset / width);
+float Slider::GetTotalWidth() const {
+    return Item::GetTotalWidth() + (2.0f * handleRadius);
 }
 
 void Slider::SetBarThickness(float factorOfHeight) {
@@ -97,4 +90,11 @@ void Slider::GetProperties(std::vector<Property*>& out) {
 
 std::string Slider::GetClassID() {
     return "Slider";
+}
+
+void Slider::SetFromOffset(float offset) {
+    if (width == 0.0f) {
+        return;
+    }
+    SetFraction(offset / width);
 }

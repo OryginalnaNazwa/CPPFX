@@ -5,6 +5,8 @@
 
 using namespace CPPFX;
 
+// --- NumericBounds ---
+
 void NumericBounds::SetValue(float value) {
     NumericValue::SetValue(ClampValue(value));
 }
