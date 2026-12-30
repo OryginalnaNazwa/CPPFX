@@ -10,6 +10,32 @@ https://github.com/raysan5/raylib
 raylib 6.0, mingw-w64 64bit or GNU C++ Compiler (those were tested), C++20
 
 ## Setup
+
+### CMake (3.23 or newer)
+```cmake
+cmake_minimum_required(VERSION 3.23)
+project(my_app LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+
+include(FetchContent)
+FetchContent_Declare(CPPFX
+    GIT_REPOSITORY https://github.com/OryginalnaNazwa/CPPFX.git
+    GIT_TAG        v0.46.0)
+FetchContent_MakeAvailable(CPPFX)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE CPPFX::CPPFX)
+```
+
+If raylib 6.0 isn't installed, it's downloaded and built automatically. On Linux, that needs raylib's build dependencies:
+
+```sh
+sudo apt-get install libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
+```
+
+### Without CMake
+Download a release and set these in your compiler or IDE:
 Compiler path: ../CPPFX/include (append /CPPFX if you're sure there won't be include conflicts with files named the same. Then in the code just #include <CPPFX.hpp>)
 
 Linker path: ../CPPFX/lib
