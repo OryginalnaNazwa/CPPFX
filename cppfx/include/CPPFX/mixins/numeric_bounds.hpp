@@ -20,7 +20,9 @@ namespace CPPFX {
 class NumericBounds : virtual public NumericValue {
 public:
     /**
-     *  @brief Clamps the value
+     *  @brief Sets the value, clamped to the enabled bounds.
+     *  @param value new value
+     *  @throws std::invalid_argument if the value is NaN or infinite
      */
     void SetValue(float value) override;
     /**
