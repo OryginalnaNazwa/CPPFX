@@ -70,6 +70,7 @@ public:
 
     /**
      *  @brief Sets the thickness of the bar.
+     *  @details 0 hides the bar
      *  @param factorOfHeight thickness as a fraction of the height
      *  @throws std::invalid_argument if it's outside [0, 1]
      */
