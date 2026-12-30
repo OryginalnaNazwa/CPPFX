@@ -70,7 +70,7 @@ void Slider::SetHandleRadius(float radius) {
     if (!(radius >= 0.0f)) {
         CPPFX_THROW(std::invalid_argument, "Handle radius must be non-negative - cannot set it.");
     }
-    if (radius <= smallerCircleRadius) CPPFX_WARN("In " + fxID + " " + ID + ": smaller radius covers the handle.");
+    if (smallerCircleRadius > 0.0f && radius <= smallerCircleRadius) CPPFX_WARN("In " + fxID + " " + ID + ": smaller radius covers the handle.");
     handleRadius = radius;
 }
 
@@ -82,7 +82,7 @@ void Slider::SetSmallerCircleRadius(float radius) {
     if (!(radius >= 0.0f)) {
         CPPFX_THROW(std::invalid_argument, "Smaller circle radius must be non-negative - cannot set it.");
     }
-    if (radius >= handleRadius) CPPFX_WARN("In " + fxID + " " + ID + ": smaller radius covers the handle.");
+    if (radius > 0.0f && radius >= handleRadius) CPPFX_WARN("In " + fxID + " " + ID + ": smaller radius covers the handle.");
     smallerCircleRadius = radius;
 }
 

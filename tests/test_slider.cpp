@@ -258,6 +258,18 @@ TEST(slider_warns_when_the_smaller_circle_covers_the_handle) {
 #endif
 }
 
+TEST(slider_no_warning_when_the_smaller_circle_is_not_drawn) {
+#ifdef NDEBUG
+    SKIP("CPPFX_WARN compiles to nothing under NDEBUG");
+#else
+    fx::Slider s;
+    CerrCapture cap;
+    s.SetSmallerCircleRadius(0.0f);
+    s.SetHandleRadius(0.0f);
+    CHECK(cap.Empty());
+#endif
+}
+
 // --- GUI -------------------------------------------------------------
 
 TEST(slider_can_be_added_to_the_gui) {
