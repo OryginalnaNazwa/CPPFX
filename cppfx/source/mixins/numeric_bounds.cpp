@@ -6,8 +6,7 @@
 using namespace CPPFX;
 
 void NumericBounds::SetValue(float value) {
-    NumericValue::SetValue(value);
-    Clamp();
+    NumericValue::SetValue(ClampValue(value));
 }
 
 void NumericBounds::SetUpperBound(float bound) {

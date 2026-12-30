@@ -1,5 +1,5 @@
-#ifndef SLIDER_HPP_INCLUDED
-#define SLIDER_HPP_INCLUDED
+#ifndef CPPFX_SLIDER_HPP_INCLUDED
+#define CPPFX_SLIDER_HPP_INCLUDED
 
 #include "../base_item.hpp"
 #include "../mixins/numeric_bounds.hpp"
