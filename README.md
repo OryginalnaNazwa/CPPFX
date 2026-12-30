@@ -66,17 +66,6 @@ See raylib for full explanation of how main loop works.
 Check out the examples provided in the `examples` folder for more.
 
 ## Widget list
-You can also create your own:
-- make sure they derive from `Item`
-- they must call `Item("YourWidgetName")` in the constructor
-- define static `GetClassID()` for proper error reports if something goes wrong
-- every widget must implement `DrawMyself()` and `DoFocusAction(float)` at the very least
-- animations should add the time passed to `timer` in `DoPassiveAction(float)` or `DoFocusAction(float)` - `DrawMyself()` only reads it
-- custom Containers require definition of `SetPositionsOfItems()`
-- new callbacks need to be hooked up by overriding `GetCallbacks(std::vector<Callback*>&)`
-- callbacks added at runtime need to dirty the callback cache
-
-Built-in widgets:
 - Label
 - TextField
 - PasswordField
@@ -105,17 +94,27 @@ Built-in widgets:
 - Sprite
 - Slider
 
-## Properties in some widgets
-You can create your own, compose them into your widgets.
-They also have lots of static methods that should be useful for other things!
-New properties need to be hooked up by overriding `GetProperties(std::vector<Property*>&)`, and embedded widgets by overriding `GetParts(std::vector<Item*>&)`.
+You can also create your own:
+- make sure they derive from `Item`
+- they must call `Item("YourWidgetName")` in the constructor
+- define static `GetClassID()` for proper error reports if something goes wrong
+- every widget must implement `DrawMyself()` and `DoFocusAction(float)` at the very least
+- animations should add the time passed to `timer` in `DoPassiveAction(float)` or `DoFocusAction(float)` - `DrawMyself()` only reads it
+- custom Containers require definition of `SetPositionsOfItems()`
+- new callbacks need to be hooked up by overriding `GetCallbacks(std::vector<Callback*>&)`
+- callbacks added at runtime need to dirty the callback cache
 
+## Properties in some widgets
 - Border
 - Font
 - Colour
 - Alignment
 - NumberFormat
 - Callback
+
+You can create your own, compose them into your widgets.
+They also have lots of static methods that should be useful for other things!
+New properties need to be hooked up by overriding `GetProperties(std::vector<Property*>&)`, and embedded widgets by overriding `GetParts(std::vector<Item*>&)`.
 
 ## License
 CPPFX is licensed under zlib license, same as raylib. See raylib and LICENSE for more information.
